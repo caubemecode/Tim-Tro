@@ -1,0 +1,699 @@
+-- =====================================================================
+-- SAFESTAY SYSTEM - COMPLETE SCHEMA DEFINITION
+-- Description: DDL script creating all core and extended relational tables
+-- RDBMS: Microsoft SQL Server 2022
+-- =====================================================================
+
+USE [SafeStay];
+GO
+
+-- 1. BẢNG NGƯỜI DÙNG (Tài khoản gốc của hệ thống)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'NGUOIDUNG')
+BEGIN
+    CREATE TABLE [dbo].[NGUOIDUNG] (
+        [MaNguoiDung] INT IDENTITY(1,1) PRIMARY KEY,
+        [HoTen] NVARCHAR(100) NOT NULL,
+        [Email] VARCHAR(100) NOT NULL CONSTRAINT UQ_NGUOIDUNG_Email UNIQUE,
+        [SoDienThoai] VARCHAR(20) NULL,
+        [MatKhauHash] VARCHAR(255) NULL, -- Có thể null nếu đăng nhập hoàn toàn bằng OAuth/Passkey
+        [VaiTro] VARCHAR(20) NOT NULL DEFAULT 'SINHVIEN' 
+            CONSTRAINT CK_NGUOIDUNG_VaiTro CHECK ([VaiTro] IN ('KHACH', 'SINHVIEN', 'CHUTRO', 'QUANTRIVIEN')),
+        [LoaiHoSo] VARCHAR(20) DEFAULT 'SINHVIEN'
+            CONSTRAINT CK_NGUOIDUNG_LoaiHoSo CHECK ([LoaiHoSo] IN ('SINHVIEN', 'NGUOI_DI_LAM', 'KHAC')),
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'CHO_XAC_MINH'
+            CONSTRAINT CK_NGUOIDUNG_TrangThai CHECK ([TrangThai] IN ('CHO_XAC_MINH', 'HOAT_DONG', 'KHOA')),
+        [AnhDaiDien] NVARCHAR(500) NULL,
+        [EmailXacMinh] BIT NOT NULL DEFAULT 0,
+        [HoanThienHoSo] BIT NOT NULL DEFAULT 0,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table NGUOIDUNG';
+END
+GO
+
+-- 2. BẢNG SINH VIÊN (Mở rộng cho người tìm thuê là sinh viên)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'SINHVIEN')
+BEGIN
+    CREATE TABLE [dbo].[SINHVIEN] (
+        [MaNguoiDung] INT PRIMARY KEY CONSTRAINT FK_SINHVIEN_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [MaSinhVien] VARCHAR(50) NULL,
+        [TruongHoc] NVARCHAR(150) NULL,
+        [NganhHoc] NVARCHAR(100) NULL,
+        [NamHoc] INT NULL,
+        [TheSinhVienAnh] NVARCHAR(500) NULL,
+        [DaXacMinh] BIT NOT NULL DEFAULT 0,
+        [NgayXacMinh] DATETIME NULL
+    );
+    PRINT N'>> Created table SINHVIEN';
+END
+GO
+
+-- 3. BẢNG CHỦ TRỌ (Mở rộng cho chủ nhà trọ)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CHUTRO')
+BEGIN
+    CREATE TABLE [dbo].[CHUTRO] (
+        [MaNguoiDung] INT PRIMARY KEY CONSTRAINT FK_CHUTRO_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [SoCCCD] VARCHAR(20) NULL,
+        [NgayCap] DATE NULL,
+        [NoiCap] NVARCHAR(100) NULL,
+        [AnhCCCDTruoc] NVARCHAR(500) NULL,
+        [AnhCCCDSau] NVARCHAR(500) NULL,
+        [DaXacMinh] BIT NOT NULL DEFAULT 0,
+        [NgayXacMinh] DATETIME NULL,
+        [DanhGiaTrungBinh] DECIMAL(3,2) NOT NULL DEFAULT 0.0,
+        [TongSoDanhGia] INT NOT NULL DEFAULT 0
+    );
+    PRINT N'>> Created table CHUTRO';
+END
+GO
+
+-- 4. BẢNG QUẢN TRỊ VIÊN
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'QUANTRIVIEN')
+BEGIN
+    CREATE TABLE [dbo].[QUANTRIVIEN] (
+        [MaNguoiDung] INT PRIMARY KEY CONSTRAINT FK_QUANTRIVIEN_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [CapBac] NVARCHAR(50) DEFAULT N'Quản trị viên hệ thống',
+        [BoPhan] NVARCHAR(100) DEFAULT N'Ban Kiểm duyệt & Vận hành'
+    );
+    PRINT N'>> Created table QUANTRIVIEN';
+END
+GO
+
+-- 5. BẢNG MÃ OTP (Xác thực đăng ký, quên mật khẩu)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'MAOTP')
+BEGIN
+    CREATE TABLE [dbo].[MAOTP] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [Email] VARCHAR(100) NOT NULL,
+        [MaOTP] VARCHAR(10) NOT NULL,
+        [LoaiOTP] VARCHAR(30) NOT NULL DEFAULT 'DANG_KY'
+            CONSTRAINT CK_MAOTP_LoaiOTP CHECK ([LoaiOTP] IN ('DANG_KY', 'QUEN_MAT_KHAU', 'XAC_THUC')),
+        [HetHanLuc] DATETIME NOT NULL,
+        [DaSuDung] BIT NOT NULL DEFAULT 0,
+        [SoLanThu] INT NOT NULL DEFAULT 0,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table MAOTP';
+END
+GO
+
+-- 6. BẢNG YÊU CẦU XÁC MINH (Chủ trọ, Sinh viên gửi tài liệu xác minh cho Admin)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'YEUCAUXACMINH')
+BEGIN
+    CREATE TABLE [dbo].[YEUCAUXACMINH] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_YEUCAU_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [LoaiXacMinh] VARCHAR(30) NOT NULL 
+            CONSTRAINT CK_YEUCAU_Loai CHECK ([LoaiXacMinh] IN ('CHUTRO', 'SINHVIEN')),
+        [TaiLieuDinhKem] NVARCHAR(MAX) NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'CHO_DUYET'
+            CONSTRAINT CK_YEUCAU_TrangThai CHECK ([TrangThai] IN ('CHO_DUYET', 'DA_DUYET', 'TU_CHOI')),
+        [LyDoTuChoi] NVARCHAR(500) NULL,
+        [NguoiDuyet] INT NULL CONSTRAINT FK_YEUCAU_QUANTRIVIEN FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [NgayDuyet] DATETIME NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table YEUCAUXACMINH';
+END
+GO
+
+-- 7. BẢNG KHU VỰC
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHUVUC')
+BEGIN
+    CREATE TABLE [dbo].[KHUVUC] (
+        [MaKhuVuc] INT IDENTITY(1,1) PRIMARY KEY,
+        [TenKhuVuc] NVARCHAR(100) NOT NULL,
+        [QuanHuyen] NVARCHAR(100) NOT NULL,
+        [TinhThanh] NVARCHAR(100) NOT NULL DEFAULT N'Hà Nội'
+    );
+    PRINT N'>> Created table KHUVUC';
+END
+GO
+
+-- 8. BẢNG TRƯỜNG ĐẠI HỌC (Trung tâm tính năng tìm trọ theo trường)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TRUONGDAIHOC')
+BEGIN
+    CREATE TABLE [dbo].[TRUONGDAIHOC] (
+        [MaTruong] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaVietTat] VARCHAR(20) NOT NULL,
+        [TenTruong] NVARCHAR(200) NOT NULL,
+        [CoSo] NVARCHAR(100) NOT NULL,
+        [DiaChi] NVARCHAR(300) NOT NULL,
+        [ViDo] FLOAT NOT NULL,
+        [KinhDo] FLOAT NOT NULL,
+        [MaKhuVuc] INT NULL CONSTRAINT FK_TRUONG_KHUVUC FOREIGN KEY REFERENCES [dbo].[KHUVUC]([MaKhuVuc]),
+        [TrangThaiHienThi] BIT NOT NULL DEFAULT 1
+    );
+    PRINT N'>> Created table TRUONGDAIHOC';
+END
+GO
+
+-- 9. BẢNG LOẠI PHÒNG
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LOAIPHONG')
+BEGIN
+    CREATE TABLE [dbo].[LOAIPHONG] (
+        [MaLoaiPhong] INT IDENTITY(1,1) PRIMARY KEY,
+        [TenLoaiPhong] NVARCHAR(100) NOT NULL,
+        [MoTa] NVARCHAR(255) NULL
+    );
+    PRINT N'>> Created table LOAIPHONG';
+END
+GO
+
+-- 10. BẢNG TIỆN ÍCH
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TIENICH')
+BEGIN
+    CREATE TABLE [dbo].[TIENICH] (
+        [MaTienIch] INT IDENTITY(1,1) PRIMARY KEY,
+        [TenTienIch] NVARCHAR(100) NOT NULL,
+        [BieuTuong] VARCHAR(50) NULL
+    );
+    PRINT N'>> Created table TIENICH';
+END
+GO
+
+-- 11. BẢNG TIN ĐĂNG PHÒNG TRỌ
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINDANG')
+BEGIN
+    CREATE TABLE [dbo].[TINDANG] (
+        [MaTin] INT IDENTITY(1,1) PRIMARY KEY,
+        [TieuDe] NVARCHAR(255) NOT NULL,
+        [MoTa] NVARCHAR(MAX) NOT NULL,
+        [MaChutro] INT NOT NULL CONSTRAINT FK_TINDANG_CHUTRO FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [MaLoaiPhong] INT NOT NULL CONSTRAINT FK_TINDANG_LOAIPHONG FOREIGN KEY REFERENCES [dbo].[LOAIPHONG]([MaLoaiPhong]),
+        [MaKhuVuc] INT NOT NULL CONSTRAINT FK_TINDANG_KHUVUC FOREIGN KEY REFERENCES [dbo].[KHUVUC]([MaKhuVuc]),
+        [DiaChiChiTiet] NVARCHAR(300) NOT NULL,
+        [ViDo] FLOAT NOT NULL,
+        [KinhDo] FLOAT NOT NULL,
+        [DienTich] FLOAT NOT NULL,
+        [GiaThue] DECIMAL(12,2) NOT NULL,
+        [TienCoc] DECIMAL(12,2) NOT NULL DEFAULT 0,
+        [GiaDien] DECIMAL(10,2) NOT NULL DEFAULT 0,
+        [GiaNuoc] DECIMAL(10,2) NOT NULL DEFAULT 0,
+        [PhiDichVu] DECIMAL(10,2) NOT NULL DEFAULT 0,
+        [PhiGuiXe] DECIMAL(10,2) NOT NULL DEFAULT 0,
+        [ChiPhiKhac] NVARCHAR(255) NULL,
+        [SoNguoiToiDa] INT NOT NULL DEFAULT 2,
+        [GioGiacTuDo] BIT NOT NULL DEFAULT 1,
+        [ChoNuoiThuCung] BIT NOT NULL DEFAULT 0,
+        [ChungChu] BIT NOT NULL DEFAULT 0,
+        [PhongTrong] BIT NOT NULL DEFAULT 1,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'NHAP'
+            CONSTRAINT CK_TINDANG_TrangThai CHECK ([TrangThai] IN ('NHAP', 'CHO_DUYET', 'DA_DUYET', 'BI_TU_CHOI', 'TAM_AN', 'HET_HAN', 'DA_CHO_THUE')),
+        [LyDoTuChoi] NVARCHAR(500) NULL,
+        [LuotXem] INT NOT NULL DEFAULT 0,
+        [LuotLuu] INT NOT NULL DEFAULT 0,
+        [LuotLienHe] INT NOT NULL DEFAULT 0,
+        [NgayDuyet] DATETIME NULL,
+        [NgayHetHan] DATETIME NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table TINDANG';
+END
+GO
+
+-- 12. BẢNG QUAN HỆ TIN ĐĂNG - TIỆN ÍCH
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINDANG_TIENICH')
+BEGIN
+    CREATE TABLE [dbo].[TINDANG_TIENICH] (
+        [MaTin] INT NOT NULL CONSTRAINT FK_TT_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]) ON DELETE CASCADE,
+        [MaTienIch] INT NOT NULL CONSTRAINT FK_TT_TIENICH FOREIGN KEY REFERENCES [dbo].[TIENICH]([MaTienIch]) ON DELETE CASCADE,
+        CONSTRAINT PK_TINDANG_TIENICH PRIMARY KEY ([MaTin], [MaTienIch])
+    );
+    PRINT N'>> Created table TINDANG_TIENICH';
+END
+GO
+
+-- 13. BẢNG HÌNH ẢNH TIN ĐĂNG (3 - 10 ảnh / phòng)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HINHANHTIN')
+BEGIN
+    CREATE TABLE [dbo].[HINHANHTIN] (
+        [MaHinhAnh] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaTin] INT NOT NULL CONSTRAINT FK_HINHANH_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]) ON DELETE CASCADE,
+        [DuongDan] NVARCHAR(500) NOT NULL,
+        [LaAnhChinh] BIT NOT NULL DEFAULT 0,
+        [ThuTu] INT NOT NULL DEFAULT 0
+    );
+    PRINT N'>> Created table HINHANHTIN';
+END
+GO
+
+-- 14. BẢNG PHÒNG YÊU THÍCH
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHONGYEUTHICH')
+BEGIN
+    CREATE TABLE [dbo].[PHONGYEUTHICH] (
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_YEUTHICH_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [MaTin] INT NOT NULL CONSTRAINT FK_YEUTHICH_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]) ON DELETE CASCADE,
+        [NgayLuu] DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT PK_PHONGYEUTHICH PRIMARY KEY ([MaNguoiDung], [MaTin])
+    );
+    PRINT N'>> Created table PHONGYEUTHICH';
+END
+GO
+
+-- 15. BẢNG BỘ LỌC ĐÃ LƯU
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'BOLOCDALUU')
+BEGIN
+    CREATE TABLE [dbo].[BOLOCDALUU] (
+        [MaBoLoc] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_BOLOC_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [TenBoLoc] NVARCHAR(100) NOT NULL,
+        [TieuChiJSON] NVARCHAR(MAX) NOT NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table BOLOCDALUU';
+END
+GO
+
+-- 16. BẢNG LỊCH XEM PHÒNG
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LICHXEMPHONG')
+BEGIN
+    CREATE TABLE [dbo].[LICHXEMPHONG] (
+        [MaLich] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaTin] INT NOT NULL CONSTRAINT FK_LICH_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]),
+        [MaNguoiThue] INT NOT NULL CONSTRAINT FK_LICH_THUE FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [MaChutro] INT NOT NULL CONSTRAINT FK_LICH_CHUTRO FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [NgayXem] DATE NOT NULL,
+        [GioXem] TIME NOT NULL,
+        [LoiNhan] NVARCHAR(500) NULL,
+        [SoDienThoaiLienHe] VARCHAR(20) NOT NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'CHO_XAC_NHAN'
+            CONSTRAINT CK_LICH_TrangThai CHECK ([TrangThai] IN ('CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI', 'DE_XUAT_GIO_KHAC', 'DA_HOAN_THANH', 'DA_HUY')),
+        [LyDo] NVARCHAR(500) NULL,
+        [GioDeXuatMoi] VARCHAR(50) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table LICHXEMPHONG';
+END
+GO
+
+-- 17. BẢNG ĐÁNH GIÁ PHÒNG TRỌ
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'DANHGIA')
+BEGIN
+    CREATE TABLE [dbo].[DANHGIA] (
+        [MaDanhGia] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaTin] INT NOT NULL CONSTRAINT FK_DANHGIA_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]) ON DELETE CASCADE,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_DANHGIA_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [DiemDanhGia] INT NOT NULL CONSTRAINT CK_DANHGIA_Diem CHECK ([DiemDanhGia] BETWEEN 1 AND 5),
+        [NhanXet] NVARCHAR(MAX) NOT NULL,
+        [AnhMinhChung] NVARCHAR(MAX) NULL,
+        [PhanHoiChutro] NVARCHAR(MAX) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table DANHGIA';
+END
+GO
+
+-- 18. BẢNG HỒ SƠ Ở GHÉP
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HOSOOGHEP')
+BEGIN
+    CREATE TABLE [dbo].[HOSOOGHEP] (
+        [MaHoSo] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT UQ_HOSO_NGUOIDUNG UNIQUE 
+            CONSTRAINT FK_HOSO_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [KhuVucMongMuon] NVARCHAR(200) NOT NULL,
+        [NganSachToiDa] DECIMAL(12,2) NOT NULL,
+        [NgayChuyenDen] DATE NULL,
+        [GioiThieu] NVARCHAR(MAX) NULL,
+        [GioNgu] VARCHAR(50) NOT NULL DEFAULT '23:00 - 07:00',
+        [ThoiQuenNauAn] VARCHAR(50) NOT NULL DEFAULT 'THUONG_XUYEN'
+            CONSTRAINT CK_HOSO_NauAn CHECK ([ThoiQuenNauAn] IN ('KHONG_NAU', 'THINH_THOANG', 'THUONG_XUYEN')),
+        [MucDoGonGang] INT NOT NULL DEFAULT 4 CONSTRAINT CK_HOSO_GonGang CHECK ([MucDoGonGang] BETWEEN 1 AND 5),
+        [HutThuoc] BIT NOT NULL DEFAULT 0,
+        [NuoiThuCung] BIT NOT NULL DEFAULT 0,
+        [TiepKhach] BIT NOT NULL DEFAULT 0,
+        [ChiaSeThongTin] BIT NOT NULL DEFAULT 1,
+        [TrangThaiHoatDong] BIT NOT NULL DEFAULT 1,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table HOSOOGHEP';
+END
+GO
+
+-- 19. BẢNG LỜI MỜI KẾT NỐI Ở GHÉP
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LOIMOIKETNOI')
+BEGIN
+    CREATE TABLE [dbo].[LOIMOIKETNOI] (
+        [MaLoiMoi] INT IDENTITY(1,1) PRIMARY KEY,
+        [NguoiGui] INT NOT NULL CONSTRAINT FK_LOIMOI_NGUOIGUI FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [NguoiNhan] INT NOT NULL CONSTRAINT FK_LOIMOI_NGUOINHAN FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [DiemTuongThich] FLOAT NOT NULL DEFAULT 0,
+        [LoiNhan] NVARCHAR(500) NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'CHO_PHAN_HOI'
+            CONSTRAINT CK_LOIMOI_TrangThai CHECK ([TrangThai] IN ('CHO_PHAN_HOI', 'DA_DONG_Y', 'TU_CHOI', 'DA_HUY', 'HET_HAN')),
+        [NgayHetHan] DATETIME NOT NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table LOIMOIKETNOI';
+END
+GO
+
+-- 20. BẢNG CUỘC TRÒ CHUYỆN (Nhắn tin thời gian thực)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CUOCTROCHUYEN')
+BEGIN
+    CREATE TABLE [dbo].[CUOCTROCHUYEN] (
+        [MaCuocTroChuyen] INT IDENTITY(1,1) PRIMARY KEY,
+        [Loai] VARCHAR(20) NOT NULL DEFAULT 'HAI_NGUOI'
+            CONSTRAINT CK_CUOCTROCHUYEN_Loai CHECK ([Loai] IN ('HAI_NGUOI', 'NHOM')),
+        [TieuDe] NVARCHAR(100) NULL,
+        [TinNhanCuoi] NVARCHAR(500) NULL,
+        [ThoiGianTinNhanCuoi] DATETIME NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table CUOCTROCHUYEN';
+END
+GO
+
+-- 21. BẢNG THÀNH VIÊN CUỘC TRÒ CHUYỆN
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'THANHVIENCUOCTROCHUYEN')
+BEGIN
+    CREATE TABLE [dbo].[THANHVIENCUOCTROCHUYEN] (
+        [MaCuocTroChuyen] INT NOT NULL CONSTRAINT FK_TV_CUOCTROCHUYEN FOREIGN KEY REFERENCES [dbo].[CUOCTROCHUYEN]([MaCuocTroChuyen]) ON DELETE CASCADE,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_TV_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [DaDoc] BIT NOT NULL DEFAULT 1,
+        CONSTRAINT PK_THANHVIENCUOCTROCHUYEN PRIMARY KEY ([MaCuocTroChuyen], [MaNguoiDung])
+    );
+    PRINT N'>> Created table THANHVIENCUOCTROCHUYEN';
+END
+GO
+
+-- 22. BẢNG TIN NHẮN TRONG CUỘC TRÒ CHUYỆN
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINNHAN')
+BEGIN
+    CREATE TABLE [dbo].[TINNHAN] (
+        [MaTinNhan] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaCuocTroChuyen] INT NOT NULL CONSTRAINT FK_TINNHAN_CUOC FOREIGN KEY REFERENCES [dbo].[CUOCTROCHUYEN]([MaCuocTroChuyen]) ON DELETE CASCADE,
+        [MaNguoiGui] INT NOT NULL CONSTRAINT FK_TINNHAN_NGUOIGUI FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [HinhAnh] NVARCHAR(500) NULL,
+        [DaDoc] BIT NOT NULL DEFAULT 0,
+        [NgayGui] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table TINNHAN';
+END
+GO
+
+-- 23. BẢNG PHIÊN CHATBOT AI
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHIENCHATBOT')
+BEGIN
+    CREATE TABLE [dbo].[PHIENCHATBOT] (
+        [MaPhien] VARCHAR(100) PRIMARY KEY,
+        [MaNguoiDung] INT NULL CONSTRAINT FK_PHIEN_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [TieuDe] NVARCHAR(200) NOT NULL DEFAULT N'Hội thoại SafeStay AI',
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table PHIENCHATBOT';
+END
+GO
+
+-- 24. BẢNG TIN NHẮN CHATBOT AI
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINNHANCHATBOT')
+BEGIN
+    CREATE TABLE [dbo].[TINNHANCHATBOT] (
+        [MaTinNhan] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaPhien] VARCHAR(100) NOT NULL CONSTRAINT FK_TNCB_PHIEN FOREIGN KEY REFERENCES [dbo].[PHIENCHATBOT]([MaPhien]) ON DELETE CASCADE,
+        [VaiTro] VARCHAR(20) NOT NULL
+            CONSTRAINT CK_TNCB_VaiTro CHECK ([VaiTro] IN ('user', 'assistant', 'system')),
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [DuLieuDinhKem] NVARCHAR(MAX) NULL, -- JSON lưu danh sách mã phòng trích xuất hoặc tiêu chí lọc
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table TINNHANCHATBOT';
+END
+GO
+
+-- 25. BẢNG KHO TRI THỨC AI (RAG / Cung cấp kiến thức thuê trọ an toàn cho Gemini)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHOTRITHUC')
+BEGIN
+    CREATE TABLE [dbo].[KHOTRITHUC] (
+        [MaTriThuc] INT IDENTITY(1,1) PRIMARY KEY,
+        [ChuDe] NVARCHAR(100) NOT NULL,
+        [TieuDe] NVARCHAR(200) NOT NULL,
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [TuKhoa] NVARCHAR(255) NULL,
+        [KichHoat] BIT NOT NULL DEFAULT 1,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table KHOTRITHUC';
+END
+GO
+
+-- 26. BẢNG CẤU HÌNH HỆ THỐNG
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CAUHINHHETHONG')
+BEGIN
+    CREATE TABLE [dbo].[CAUHINHHETHONG] (
+        [MaCauHinh] VARCHAR(50) PRIMARY KEY,
+        [GiaTri] NVARCHAR(MAX) NOT NULL,
+        [MoTa] NVARCHAR(255) NULL
+    );
+    PRINT N'>> Created table CAUHINHHETHONG';
+END
+GO
+
+-- 27. BẢNG BÁO CÁO VI PHẠM
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'BAOCAOVIPHAM')
+BEGIN
+    CREATE TABLE [dbo].[BAOCAOVIPHAM] (
+        [MaBaoCao] INT IDENTITY(1,1) PRIMARY KEY,
+        [NguoiBaoCao] INT NOT NULL CONSTRAINT FK_BAOCAO_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [LoaiDoiTuong] VARCHAR(30) NOT NULL
+            CONSTRAINT CK_BAOCAO_Loai CHECK ([LoaiDoiTuong] IN ('TINDANG', 'NGUOIDUNG', 'DANHGIA', 'PHANANH')),
+        [MaDoiTuong] INT NOT NULL,
+        [LyDo] NVARCHAR(500) NOT NULL,
+        [BangChung] NVARCHAR(MAX) NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'CHO_XU_LY'
+            CONSTRAINT CK_BAOCAO_TrangThai CHECK ([TrangThai] IN ('CHO_XU_LY', 'DA_XU_LY', 'TU_CHOI')),
+        [GhiChuXuLy] NVARCHAR(500) NULL,
+        [NguoiXuLy] INT NULL CONSTRAINT FK_BAOCAO_NGUOIXULY FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayXuLy] DATETIME NULL
+    );
+    PRINT N'>> Created table BAOCAOVIPHAM';
+END
+GO
+
+-- 28. BẢNG THÔNG BÁO
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'THONGBAO')
+BEGIN
+    CREATE TABLE [dbo].[THONGBAO] (
+        [MaThongBao] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_THONGBAO_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [TieuDe] NVARCHAR(200) NOT NULL,
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [LoaiThongBao] VARCHAR(50) NOT NULL DEFAULT 'HE_THONG',
+        [DuongDan] NVARCHAR(255) NULL,
+        [DaDoc] BIT NOT NULL DEFAULT 0,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table THONGBAO';
+END
+GO
+
+-- 29. BẢNG NHẬT KÝ HỆ THỐNG (Audit Log)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'NHATKYHETHONG')
+BEGIN
+    CREATE TABLE [dbo].[NHATKYHETHONG] (
+        [MaNhatKy] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NULL,
+        [HanhDong] NVARCHAR(100) NOT NULL,
+        [ChiTiet] NVARCHAR(MAX) NULL,
+        [DiaChiIP] VARCHAR(50) NULL,
+        [UserAgent] NVARCHAR(255) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table NHATKYHETHONG';
+END
+GO
+
+-- 30. BẢNG AUTH PROVIDERS (Google / Facebook OAuth)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AUTH_PROVIDERS')
+BEGIN
+    CREATE TABLE [dbo].[AUTH_PROVIDERS] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_AUTH_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [Provider] VARCHAR(20) NOT NULL CONSTRAINT CK_AUTH_Provider CHECK ([Provider] IN ('google', 'facebook')),
+        [ProviderId] VARCHAR(100) NOT NULL,
+        [Email] VARCHAR(100) NULL,
+        [NgayLienKet] DATETIME NOT NULL DEFAULT GETDATE(),
+        CONSTRAINT UQ_Provider_User UNIQUE ([Provider], [ProviderId])
+    );
+    PRINT N'>> Created table AUTH_PROVIDERS';
+END
+GO
+
+-- 31. BẢNG WEBAUTHN CREDENTIALS (Passkeys: Vân tay / FaceID)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'WEBAUTHN_CREDENTIALS')
+BEGIN
+    CREATE TABLE [dbo].[WEBAUTHN_CREDENTIALS] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaNguoiDung] INT NOT NULL CONSTRAINT FK_PASSKEY_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE CASCADE,
+        [CredentialId] VARCHAR(255) NOT NULL CONSTRAINT UQ_Passkey_Cred UNIQUE,
+        [PublicKey] NVARCHAR(MAX) NOT NULL,
+        [Counter] BIGINT NOT NULL DEFAULT 0,
+        [DeviceName] NVARCHAR(100) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table WEBAUTHN_CREDENTIALS';
+END
+GO
+
+-- 32. BẢNG ĐIỂM / KHU VỰC CẢNH BÁO NGẬP LỤT
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHUYENVUNGNGAP')
+BEGIN
+    CREATE TABLE [dbo].[KHUYENVUNGNGAP] (
+        [MaDiemNgap] INT IDENTITY(1,1) PRIMARY KEY,
+        [TenDiemNgap] NVARCHAR(200) NOT NULL,
+        [ViDo] FLOAT NOT NULL,
+        [KinhDo] FLOAT NOT NULL,
+        [DoanDuong] NVARCHAR(300) NOT NULL,
+        [MucDoNgap] VARCHAR(30) NOT NULL DEFAULT 'TRUNG_BINH'
+            CONSTRAINT CK_NGAP_MucDo CHECK ([MucDoNgap] IN ('NHE', 'TRUNG_BINH', 'NGHIEM_TRONG')),
+        [MoTa] NVARCHAR(MAX) NULL,
+        [NguonDuLieu] NVARCHAR(100) NOT NULL DEFAULT N'Cộng đồng sinh viên HaUI & SafeStay',
+        [XacMinhChinhThuc] BIT NOT NULL DEFAULT 0,
+        [KichHoat] BIT NOT NULL DEFAULT 1,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table KHUYENVUNGNGAP';
+END
+GO
+
+-- 33. BẢNG PHẢN ÁNH CỘNG ĐỒNG (Hỗ trợ ẩn danh 48h & phản ánh dài hạn)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHANANHCONGDONG')
+BEGIN
+    CREATE TABLE [dbo].[PHANANHCONGDONG] (
+        [MaPhanAnh] INT IDENTITY(1,1) PRIMARY KEY,
+        [TieuDe] NVARCHAR(255) NOT NULL,
+        [NoiDung] NVARCHAR(MAX) NOT NULL,
+        [LoaiPhanAnh] VARCHAR(50) NOT NULL
+            CONSTRAINT CK_PHANANH_Loai CHECK ([LoaiPhanAnh] IN ('DUONG_NGAP', 'UN_TAC', 'PHONG_KHAC_HINH', 'DOI_CHI_PHI', 'LUA_DAO_COC', 'ON_AO', 'KINH_NGHIEM', 'KHAC')),
+        [MaNguoiDung] INT NULL CONSTRAINT FK_PHANANH_NGUOIDUNG FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]) ON DELETE SET NULL,
+        [TenNguoiGui] NVARCHAR(100) NOT NULL DEFAULT N'Thành viên SafeStay',
+        [ViDo] FLOAT NULL,
+        [KinhDo] FLOAT NULL,
+        [DiaChi] NVARCHAR(300) NULL,
+        [LaAnDanh] BIT NOT NULL DEFAULT 0,
+        [HetHanLuc] DATETIME NULL, -- Dùng cho phản ánh ẩn danh hết hạn sau 48h
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'DA_DUYET'
+            CONSTRAINT CK_PHANANH_TrangThai CHECK ([TrangThai] IN ('CHO_DUYET', 'DA_DUYET', 'BI_TU_CHOI', 'HET_HAN')),
+        [DoTinCay] VARCHAR(20) NOT NULL DEFAULT 'CHUA_XAC_MINH'
+            CONSTRAINT CK_PHANANH_DoTinCay CHECK ([DoTinCay] IN ('CHUA_XAC_MINH', 'TRUNG_BINH', 'CAO')),
+        [SoXacNhan] INT NOT NULL DEFAULT 0,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table PHANANHCONGDONG';
+END
+GO
+
+-- 34. BẢNG HÌNH ẢNH MINH CHỨNG PHẢN ÁNH
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HINHANHPHANANH')
+BEGIN
+    CREATE TABLE [dbo].[HINHANHPHANANH] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaPhanAnh] INT NOT NULL CONSTRAINT FK_HAPA_PHANANH FOREIGN KEY REFERENCES [dbo].[PHANANHCONGDONG]([MaPhanAnh]) ON DELETE CASCADE,
+        [DuongDan] NVARCHAR(500) NOT NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table HINHANHPHANANH';
+END
+GO
+
+-- 35. BẢNG XÁC NHẬN PHẢN ÁNH (Upvote / Downvote từ cộng đồng)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'XACNHANPHANANH')
+BEGIN
+    CREATE TABLE [dbo].[XACNHANPHANANH] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaPhanAnh] INT NOT NULL CONSTRAINT FK_XNPA_PHANANH FOREIGN KEY REFERENCES [dbo].[PHANANHCONGDONG]([MaPhanAnh]) ON DELETE CASCADE,
+        [MaNguoiDung] INT NULL,
+        [DongY] BIT NOT NULL DEFAULT 1,
+        [NhanXet] NVARCHAR(255) NULL,
+        [NgayXacNhan] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table XACNHANPHANANH';
+END
+GO
+
+-- 36. BẢNG ĐẶT CỌC (Phân hệ mở rộng)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'DATCOC')
+BEGIN
+    CREATE TABLE [dbo].[DATCOC] (
+        [MaDatCoc] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaTin] INT NOT NULL CONSTRAINT FK_DATCOC_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]),
+        [MaNguoiThue] INT NOT NULL CONSTRAINT FK_DATCOC_THUE FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [MaChutro] INT NOT NULL CONSTRAINT FK_DATCOC_CHUTRO FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [SoTienCoc] DECIMAL(12,2) NOT NULL,
+        [DieuKien] NVARCHAR(MAX) NULL,
+        [TrangThai] VARCHAR(30) NOT NULL DEFAULT 'CHO_XAC_NHAN'
+            CONSTRAINT CK_DATCOC_TrangThai CHECK ([TrangThai] IN ('CHO_XAC_NHAN', 'CHO_THANH_TOAN', 'DA_THANH_TOAN', 'CHUTRO_XAC_NHAN', 'HOAN_COC', 'HUY_COC')),
+        [MaGiaoDich] VARCHAR(100) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE(),
+        [NgayCapNhat] DATETIME NULL
+    );
+    PRINT N'>> Created table DATCOC';
+END
+GO
+
+-- 37. BẢNG GIAO DỊCH THANH TOÁN (QR / Sandbox)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'GIAODICH')
+BEGIN
+    CREATE TABLE [dbo].[GIAODICH] (
+        [MaGiaoDich] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaDatCoc] INT NOT NULL CONSTRAINT FK_GIAODICH_DATCOC FOREIGN KEY REFERENCES [dbo].[DATCOC]([MaDatCoc]) ON DELETE CASCADE,
+        [SoTien] DECIMAL(12,2) NOT NULL,
+        [PhuongThuc] VARCHAR(30) NOT NULL DEFAULT 'CHUYEN_KHOAN_QR'
+            CONSTRAINT CK_GD_PhuongThuc CHECK ([PhuongThuc] IN ('CHUYEN_KHOAN_QR', 'SANDBOX_MOCK', 'CONG_THANH_TOAN')),
+        [MaGiaoDichNgoai] VARCHAR(100) NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'DANG_XU_LY'
+            CONSTRAINT CK_GD_TrangThai CHECK ([TrangThai] IN ('DANG_XU_LY', 'THANH_CONG', 'THAT_BAI')),
+        [ThongTinQR] NVARCHAR(MAX) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table GIAODICH';
+END
+GO
+
+-- 38. BẢNG HỢP ĐỒNG THUÊ TRỌ
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HOPDONG')
+BEGIN
+    CREATE TABLE [dbo].[HOPDONG] (
+        [MaHopDong] INT IDENTITY(1,1) PRIMARY KEY,
+        [MaDatCoc] INT NULL CONSTRAINT FK_HOPDONG_DATCOC FOREIGN KEY REFERENCES [dbo].[DATCOC]([MaDatCoc]),
+        [MaTin] INT NOT NULL CONSTRAINT FK_HOPDONG_TINDANG FOREIGN KEY REFERENCES [dbo].[TINDANG]([MaTin]),
+        [MaNguoiThue] INT NOT NULL CONSTRAINT FK_HOPDONG_THUE FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [MaChutro] INT NOT NULL CONSTRAINT FK_HOPDONG_CHUTRO FOREIGN KEY REFERENCES [dbo].[NGUOIDUNG]([MaNguoiDung]),
+        [GiaThue] DECIMAL(12,2) NOT NULL,
+        [TienCoc] DECIMAL(12,2) NOT NULL,
+        [NgayBatDau] DATE NOT NULL,
+        [NgayKetThuc] DATE NOT NULL,
+        [DieuKhoan] NVARCHAR(MAX) NULL,
+        [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'BAN_NHAP'
+            CONSTRAINT CK_HOPDONG_TrangThai CHECK ([TrangThai] IN ('BAN_NHAP', 'CHO_KY', 'DA_KY', 'DANG_HIEU_LUC', 'HET_HAN', 'DA_HUY')),
+        [FilePDF] NVARCHAR(500) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table HOPDONG';
+END
+GO
+
+-- 39. BẢNG LỊCH SỬ THAY ĐỔI TRẠNG THÁI
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LICHSUTRANGTHAI')
+BEGIN
+    CREATE TABLE [dbo].[LICHSUTRANGTHAI] (
+        [Id] INT IDENTITY(1,1) PRIMARY KEY,
+        [LoaiDoiTuong] VARCHAR(50) NOT NULL,
+        [MaDoiTuong] INT NOT NULL,
+        [TrangThaiCu] VARCHAR(50) NULL,
+        [TrangThaiMoi] VARCHAR(50) NOT NULL,
+        [NguoiThucHien] INT NULL,
+        [LyDo] NVARCHAR(500) NULL,
+        [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
+    );
+    PRINT N'>> Created table LICHSUTRANGTHAI';
+END
+GO

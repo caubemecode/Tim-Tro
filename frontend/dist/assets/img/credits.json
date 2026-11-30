@@ -1,0 +1,79 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f10005632.jpg",
+   "files": [
+    "photo-f10005632-500.jpg",
+    "photo-f10005632-960.jpg",
+    "photo-f10005632.jpg"
+   ],
+   "id": "f10005632",
+   "alt": "Montpellier studio icade",
+   "by": "Icade",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Montpellier_studio_icade.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f147942740-960.jpg",
+   "files": [
+    "photo-f147942740-500.jpg",
+    "photo-f147942740-960.jpg"
+   ],
+   "id": "f147942740",
+   "alt": "Studio apartment in Finland",
+   "by": "Aaaatu",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Studio_apartment_in_Finland.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f187101714.jpg",
+   "files": [
+    "photo-f187101714-500.jpg",
+    "photo-f187101714-960.jpg",
+    "photo-f187101714.jpg"
+   ],
+   "id": "f187101714",
+   "alt": "Modern bedroom design in a stylish hotel room featuring geometric patterns and soft linens",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Modern_bedroom_design_in_a_stylish_hotel_room_featuring_geometric_patterns_and_soft_linens.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f84844625.jpg",
+   "files": [
+    "photo-f84844625-500.jpg",
+    "photo-f84844625-960.jpg",
+    "photo-f84844625.jpg"
+   ],
+   "id": "f84844625",
+   "alt": "Typical dorm room",
+   "by": "LorfHostelsChain",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Typical_dorm_room.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f27294315.jpg",
+   "files": [
+    "photo-f27294315-500.jpg",
+    "photo-f27294315-960.jpg",
+    "photo-f27294315.jpg"
+   ],
+   "id": "f27294315",
+   "alt": "Apartment hotel Nice",
+   "by": "Paikan06",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Apartment_hotel_Nice.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

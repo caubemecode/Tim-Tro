@@ -1,103 +1,251 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { 
-  MapPin, ShieldCheck, Heart, AlertTriangle, CheckCircle2, 
-  Calendar, Phone, Clock, DollarSign, Calculator, UserCheck, 
-  Share2, ArrowLeft, Send, Sparkles, Navigation
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  MapPin,
+  ShieldCheck,
+  Heart,
+  AlertTriangle,
+  CheckCircle2,
+  Calendar,
+  Phone,
+  Calculator,
+  ArrowLeft,
+  Tag,
+  MessageSquare,
+  ImageOff,
+  RefreshCw,
+  Star,
+  Clock,
+  Flag,
+  Building2,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { FALLBACK_ROOMS } from '../data/fallbackData';
+import { formatVndPrice } from '../components/rooms/RoomCard';
+
+const APPT_STATUS_TEXT = {
+  CHO_XAC_NHAN: 'Đang chờ chủ trọ',
+  DA_XAC_NHAN: 'Đã xác nhận lịch',
+  DE_XUAT_GIO_KHAC: 'Chủ trọ hẹn giờ khác',
+  DA_HOAN_THANH: 'Đã xem phòng',
+  DA_HUY: 'Đã hủy',
+  TU_CHOI: 'Chủ trọ từ chối',
+};
+
+const LISTING_STATUS_TEXT = {
+  DA_DUYET: 'Đang hiển thị công khai',
+  CHO_DUYET: 'Đang chờ quản trị viên duyệt',
+  BI_TU_CHOI: 'Chưa được duyệt',
+  VI_PHAM: 'Đã ẩn do vi phạm',
+  TAM_AN: 'Đang tạm ẩn',
+  NHAP: 'Bản nháp',
+};
 
 export default function RoomDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { user, isAuthenticated, isAdmin } = useAuth();
 
   const [room, setRoom] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const [brokenPhotos, setBrokenPhotos] = useState({});
 
-  // Cost calculator interactive state
-  const [occupants, setOccupants] = useState(2);
-  const [estKwh, setEstKwh] = useState(120);
+  const [occupants, setOccupants] = useState(1);
+  const [vehicles, setVehicles] = useState(1);
+  const [estKwh, setEstKwh] = useState(100);
   const [estM3, setEstM3] = useState(2.5);
+  const [costCalc, setCostCalc] = useState(null);
+  const [costLoading, setCostLoading] = useState(false);
+  const costReqSeq = useRef(0);
 
-  // Booking Modal
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [manualVoucherCode, setManualVoucherCode] = useState('');
+  const [claimingVoucher, setClaimingVoucher] = useState(false);
+  const [voucherFeedback, setVoucherFeedback] = useState({ type: '', text: '' });
+  const [claimedRecord, setClaimedRecord] = useState(null);
+  const [saved, setSaved] = useState(false);
+
+  const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingDate, setBookingDate] = useState('');
   const [bookingTime, setBookingTime] = useState('09:00');
-  const [bookingPhone, setBookingPhone] = useState(user?.SoDienThoai || '');
+  const [bookingPhone, setBookingPhone] = useState('');
   const [bookingNote, setBookingNote] = useState('');
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingError, setBookingError] = useState('');
+  const [bookingSuccessMsg, setBookingSuccessMsg] = useState('');
+
+  const [chatOpening, setChatOpening] = useState(false);
+  const [reviewStars, setReviewStars] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewFeedback, setReviewFeedback] = useState({ type: '', text: '' });
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('Phòng đã cho thuê nhưng chưa gỡ');
+  const [reportDetail, setReportDetail] = useState('');
+  const [reportMsg, setReportMsg] = useState({ type: '', text: '' });
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+
+  const [adminModMsg, setAdminModMsg] = useState('');
+  const [adminRejectReason, setAdminRejectReason] = useState('');
+  const [adminRejectOpen, setAdminRejectOpen] = useState(false);
+
+  const loadRoom = async () => {
+    setLoading(true);
+    setNotFound(false);
+    setLoadError('');
+    try {
+      const res = await api.get(`/rooms/${id}`);
+      if (res.data?.success) {
+        const r = res.data.room;
+        setRoom(r);
+        setCostCalc(r.costCalculation);
+        setSaved(Boolean(r.isSaved));
+        setClaimedRecord(r.userVoucherClaim || null);
+        if (user?.SoDienThoai) setBookingPhone(user.SoDienThoai);
+      } else {
+        setNotFound(true);
+      }
+    } catch (err) {
+      if (err.response?.status === 404) {
+        setNotFound(true);
+      } else {
+        setLoadError('Chưa tải được thông tin phòng. Kiểm tra kết nối và thử lại.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function loadRoom() {
-      setLoading(true);
-      try {
-        const res = await api.get(`/rooms/${id}`, { timeout: 2500 });
-        if (res.data.success) {
-          setRoom(res.data.room);
-          if (user?.SoDienThoai) setBookingPhone(user.SoDienThoai);
-        }
-      } catch (err) {
-        const found = FALLBACK_ROOMS.find((r) => String(r.PhongTroId) === String(id)) || FALLBACK_ROOMS[0];
-        setRoom({
-          ...found,
-          MaTin: found.PhongTroId,
-          GiaThue: found.GiaThueThang,
-          PhiGuiXe: 0,
-          DiaChiChiTiet: found.TenKhuVuc,
-          MoTa: `${found.LoaiPhong} tại ${found.TenKhuVuc}. ${found.TuyenDuong}. ${found.CanhBaoTuyen}.`,
-          AnhPhong: [found.photo.src],
-          TienIch: ['Điều hòa', 'Nóng lạnh', 'Wifi', 'Chỗ để xe'],
-          ChuTro: { HoTen: 'Chủ trọ đã xác minh', DaXacMinh: true },
-        });
-      } finally {
-        setLoading(false);
-      }
-    }
     loadRoom();
-  }, [id, user]);
+  }, [id, user?.MaNguoiDung]);
 
-  if (loading) {
-    return (
-      <div className="max-w-6xl mx-auto px-4 py-12 animate-pulse space-y-6">
-        <div className="h-96 bg-slate-200 rounded-3xl"></div>
-        <div className="h-10 bg-slate-200 rounded-xl w-2/3"></div>
-        <div className="h-40 bg-slate-200 rounded-2xl"></div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (room && isAuthenticated && searchParams.get('action') === 'book') {
+      setBookingOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('action');
+      setSearchParams(next, { replace: true });
+    }
+  }, [room, isAuthenticated, searchParams]);
 
-  if (!room) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-xl font-bold text-slate-800">Không tìm thấy phòng trọ này</h2>
-        <Link to="/rooms" className="text-brand-600 font-semibold mt-4 inline-block">Quay lại danh sách</Link>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!room) return;
+    const seq = ++costReqSeq.current;
+    const controller = new AbortController();
+    setCostLoading(true);
 
-  // Dynamic cost calculation based on sliders
-  const rent = parseFloat(room.GiaThue) || 0;
-  const deposit = parseFloat(room.TienCoc) || 0;
-  const electCost = (parseFloat(room.GiaDien) || 0) * estKwh;
-  const waterCost = (parseFloat(room.GiaNuoc) > 5000 ? parseFloat(room.GiaNuoc) * estM3 * occupants : parseFloat(room.GiaNuoc) * occupants);
-  const serviceCost = (parseFloat(room.PhiDichVu) || 0) * occupants;
-  const parkingCost = (parseFloat(room.PhiGuiXe) || 0) * occupants;
-  const monthlyTotal = Math.round(rent + electCost + waterCost + serviceCost + parkingCost);
-  const perPerson = Math.round(monthlyTotal / occupants);
+    const timer = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({
+          occupantCount: String(occupants),
+          vehicleCount: String(vehicles),
+          estimatedKwh: String(estKwh),
+          estimatedM3: String(estM3),
+        });
+        const res = await api.get(`/rooms/${room.MaTin}/cost-estimate?${qs.toString()}`, {
+          signal: controller.signal,
+        });
+        if (seq === costReqSeq.current && res.data?.success) {
+          setCostCalc(res.data.costCalculation);
+        }
+      } catch {
+      } finally {
+        if (seq === costReqSeq.current) setCostLoading(false);
+      }
+    }, 150);
 
-  const handleBookingSubmit = async (e) => {
-    e.preventDefault();
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [room?.MaTin, occupants, vehicles, estKwh, estM3]);
+
+  const handleToggleSave = async () => {
     if (!isAuthenticated) {
-      alert('Vui lòng đăng nhập tài khoản sinh viên trước khi đặt lịch xem phòng.');
-      navigate('/login');
+      navigate(`/login?next=${encodeURIComponent(`/rooms/${id}`)}`);
+      return;
+    }
+    try {
+      const res = await api.post(`/rooms/${room.MaTin}/favorite`);
+      if (res.data?.success) setSaved(res.data.saved);
+    } catch {
+    }
+  };
+
+  const handleClaimVoucher = async (voucherObj = null, codeOverride = null) => {
+    const targetVoucherId = voucherObj?.maUuDai || null;
+    const targetCode = codeOverride ? codeOverride.trim().toUpperCase() : null;
+
+    if (!isAuthenticated) {
+      const returnUrl = `/rooms/${id}${targetVoucherId ? `?voucherId=${targetVoucherId}` : ''}`;
+      navigate(`/login?next=${encodeURIComponent(returnUrl)}`);
       return;
     }
 
+    setVoucherFeedback({ type: '', text: '' });
+    setClaimingVoucher(true);
+    try {
+      const idemKey = `claim-${room.MaTin}-${targetVoucherId || targetCode}-${user.MaNguoiDung}`;
+      const res = await api.post('/vouchers/claim', {
+        maTin: room.MaTin,
+        maUuDai: targetVoucherId,
+        maCode: targetCode,
+        idempotencyKey: idemKey,
+      });
+      if (res.data?.success) {
+        setClaimedRecord(res.data.claim);
+        setVoucherFeedback({ type: 'success', text: res.data.message });
+        setManualVoucherCode('');
+        const refreshed = await api.get(`/rooms/${room.MaTin}`);
+        if (refreshed.data?.success) setRoom(refreshed.data.room);
+      }
+    } catch (err) {
+      setVoucherFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Chưa giữ được ưu đãi lúc này. Bạn vẫn có thể liên hệ chủ trọ theo giá thường.',
+      });
+    } finally {
+      setClaimingVoucher(false);
+    }
+  };
+
+  const handleStartChatWithLandlord = async () => {
+    if (!isAuthenticated) {
+      navigate(`/login?next=${encodeURIComponent(`/rooms/${id}`)}`);
+      return;
+    }
+    setChatOpening(true);
+    try {
+      const res = await api.post('/messages/start', { maTin: room.MaTin });
+      if (res.data?.success) {
+        navigate(`/profile?tab=messages&conv=${res.data.conversationId}`);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Chưa mở được hội thoại với chủ trọ.');
+    } finally {
+      setChatOpening(false);
+    }
+  };
+
+  const handleOpenBooking = () => {
+    if (!isAuthenticated) {
+      navigate(`/login?next=${encodeURIComponent(`/rooms/${id}?action=book`)}`);
+      return;
+    }
+    setBookingError('');
+    setBookingSuccessMsg('');
+    setBookingOpen(true);
+  };
+
+  const handleBookingSubmit = async (e) => {
+    e.preventDefault();
+    setBookingError('');
+    setBookingSuccessMsg('');
     setBookingLoading(true);
     try {
       const res = await api.post('/appointments', {
@@ -105,388 +253,1002 @@ export default function RoomDetailPage() {
         ngayXem: bookingDate,
         gioXem: bookingTime,
         soDienThoaiLienHe: bookingPhone,
-        loiNhan: bookingNote
+        loiNhan: bookingNote,
       });
-
-      if (res.data.success) {
-        setBookingSuccess(true);
-        setTimeout(() => {
-          setBookingModalOpen(false);
-          setBookingSuccess(false);
-        }, 2000);
+      if (res.data?.success) {
+        setBookingSuccessMsg(res.data.message);
+        loadRoom();
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Lỗi khi đặt lịch: ' + err.message);
+      setBookingError(err.response?.data?.message || 'Chưa gửi được lịch. Thử lại.');
     } finally {
       setBookingLoading(false);
     }
   };
 
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    setReviewFeedback({ type: '', text: '' });
+    setReviewSubmitting(true);
+    try {
+      const res = await api.post(`/rooms/${room.MaTin}/reviews`, {
+        soSao: reviewStars,
+        binhLuan: reviewComment,
+      });
+      if (res.data?.success) {
+        setReviewFeedback({ type: 'success', text: res.data.message });
+        setReviewComment('');
+        loadRoom();
+      }
+    } catch (err) {
+      setReviewFeedback({
+        type: 'error',
+        text: err.response?.data?.message || 'Chưa gửi được đánh giá.',
+      });
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
+
+  const handleReportSubmit = async (e) => {
+    e.preventDefault();
+    if (!isAuthenticated) {
+      navigate(`/login?next=${encodeURIComponent(`/rooms/${room.MaTin}`)}`);
+      return;
+    }
+    setReportMsg({ type: '', text: '' });
+    setReportSubmitting(true);
+    try {
+      const fullReason = reportDetail.trim() ? `${reportReason} — ${reportDetail.trim()}` : reportReason;
+      const res = await api.post(`/rooms/${room.MaTin}/report`, {
+        lyDo: fullReason,
+        bangChung: reportDetail.trim() || null,
+      });
+      if (res.data?.success) {
+        setReportMsg({ type: 'success', text: res.data.message });
+        setReportDetail('');
+      }
+    } catch (err) {
+      setReportMsg({ type: 'error', text: err.response?.data?.message || 'Chưa gửi được báo cáo.' });
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
+  const handleAdminModerateHere = async (action, reason = '') => {
+    try {
+      const res = await api.put(`/admin/listings/${room.MaTin}/moderate`, { action, reason });
+      if (res.data?.success) {
+        setAdminModMsg(res.data.message);
+        setAdminRejectOpen(false);
+        setAdminRejectReason('');
+        loadRoom();
+      }
+    } catch (err) {
+      setAdminModMsg(err.response?.data?.message || 'Chưa cập nhật được trạng thái tin.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto px-4 py-8 space-y-5 animate-pulse">
+        <div className="h-72 sm:h-96 bg-slate-200 rounded-2xl" />
+        <div className="h-8 bg-slate-200 rounded w-2/3" />
+        <div className="h-44 bg-slate-200 rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 space-y-3">
+          <h1 className="text-xl font-bold text-[#1b1b4d]">Tin không còn hiển thị</h1>
+          <p className="text-sm text-[#545a6b]">
+            Tin phòng này có thể đã hết phòng, tạm ẩn hoặc không tồn tại trên hệ thống.
+          </p>
+          <Link
+            to="/rooms"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+          >
+            Xem phòng đang còn trống
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center">
+        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 space-y-3">
+          <AlertTriangle className="w-8 h-8 text-rose-500 mx-auto" />
+          <p className="text-sm font-semibold text-[#15162e]">{loadError}</p>
+          <button
+            type="button"
+            onClick={loadRoom}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+          >
+            <RefreshCw className="w-4 h-4" /> Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const images = Array.isArray(room.images) ? room.images : [];
+  const currentImg = images[selectedPhoto] || images[0] || null;
+  const bestVoucher = room.bestVoucher || null;
+  const activeVouchers = room.activeVouchers || [];
+  const totals = costCalc?.totals;
+  const components = costCalc?.components;
+  const isAvailable = Boolean(room.isPubliclyAvailable);
+  const isOwner = user && Number(user.MaNguoiDung) === Number(room.MaChutro);
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      
-      {/* Back button & Title */}
-      <div>
-        <Link to="/rooms" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-brand-600 mb-3">
-          <ArrowLeft className="w-4 h-4" /> Quay lại danh sách phòng
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <Link to="/rooms" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#545a6b] hover:text-[#0e3a2c]">
+          <ArrowLeft className="w-4 h-4" /> Danh sách phòng
         </Link>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleSave}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${
+              saved
+                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                : 'bg-white border-[rgba(27,27,77,0.1)] text-[#1b1b4d] hover:border-[#1b1b4d]'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
+            <span>{saved ? 'Đã lưu' : 'Lưu phòng'}</span>
+          </button>
+          <Link
+            to={`/compare?ids=${room.MaTin}`}
+            className="px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)] bg-white text-xs font-semibold text-[#1b1b4d] hover:border-[#1b1b4d]"
+          >
+            So sánh
+          </Link>
+        </div>
+      </div>
+
+      {!isAvailable && (
+        <div role="status" className="p-4 rounded-2xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-[#1b1b4d] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{room.TieuDe}</h1>
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mt-2">
-              <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-              <span>{room.DiaChiChiTiet}</span>
-            </div>
+            <strong>Trạng thái tin: {room.availabilityStatus?.label || 'Không còn trống'}.</strong>{' '}
+            Bạn vẫn có thể xem lại trạng thái lịch hẹn hoặc phiếu ưu đãi đã tạo trước đó.
           </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => {
-                navigator.clipboard.writeText(window.location.href);
-                alert('Đã sao chép liên kết phòng trọ!');
-              }}
-              className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
-              title="Chia sẻ liên kết"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-            <div className="text-right">
-              <span className="text-2xl sm:text-3xl font-extrabold text-brand-700">
-                {room.GiaThue.toLocaleString('vi-VN')} <span className="text-xs font-normal text-slate-500">đ/tháng</span>
-              </span>
-              <span className="block text-[11px] text-slate-400 font-medium">Tiền cọc: {room.TienCoc ? room.TienCoc.toLocaleString('vi-VN') + ' đ' : 'Thỏa thuận'}</span>
-            </div>
-          </div>
+          <Link to="/profile" className="text-xs font-semibold text-[#0e3a2c] hover:underline shrink-0">
+            Mở Lịch hẹn & Mã của tôi →
+          </Link>
         </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div className="lg:col-span-8 aspect-[16/10] bg-[#e8ece6] rounded-2xl overflow-hidden border border-[rgba(27,27,77,0.1)]">
+          {currentImg && !brokenPhotos[selectedPhoto] ? (
+            <img
+              src={currentImg}
+              alt={room.TieuDe}
+              onError={() => setBrokenPhotos((prev) => ({ ...prev, [selectedPhoto]: true }))}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400">
+              <ImageOff className="w-10 h-10" />
+              <span className="text-sm font-medium text-[#6b7182]">Chưa có ảnh</span>
+            </div>
+          )}
+        </div>
+        {images.length > 1 && (
+          <div className="lg:col-span-4 flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-y-auto lg:max-h-[420px]">
+            {images.map((img, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setSelectedPhoto(idx)}
+                className={`rounded-xl overflow-hidden aspect-[16/10] lg:aspect-auto lg:h-28 w-36 lg:w-full shrink-0 border-2 ${
+                  selectedPhoto === idx ? 'border-[#1b1b4d]' : 'border-[rgba(27,27,77,0.1)] opacity-75 hover:opacity-100'
+                }`}
+              >
+                {brokenPhotos[idx] ? (
+                  <div className="w-full h-full bg-[#e8ece6] flex items-center justify-center text-[11px] text-slate-400">
+                    Ảnh lỗi
+                  </div>
+                ) : (
+                  <img
+                    src={img}
+                    alt={`Ảnh ${idx + 1}`}
+                    onError={() => setBrokenPhotos((prev) => ({ ...prev, [idx]: true }))}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* PHOTO GALLERY */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Main Photo */}
-        <div className="lg:col-span-8 aspect-[16/10] bg-slate-100 rounded-3xl overflow-hidden border border-slate-200">
-          <img
-            src={room.images[selectedPhoto] || room.images[0]}
-            alt={room.TieuDe}
-            className="w-full h-full object-cover transition-all duration-300"
-          />
-        </div>
-
-        {/* Thumbnails */}
-        <div className="lg:col-span-4 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto max-h-[480px] pr-1">
-          {room.images.map((img, idx) => (
-            <button
-              key={idx}
-              onClick={() => setSelectedPhoto(idx)}
-              className={`rounded-2xl overflow-hidden aspect-[16/10] lg:aspect-auto lg:h-32 shrink-0 border-2 transition ${
-                selectedPhoto === idx ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200 opacity-70 hover:opacity-100'
-              }`}
-            >
-              <img src={img} alt={`Ảnh ${idx + 1}`} className="w-full h-full object-cover" />
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* MAIN TWO-COLUMN DETAILS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* LEFT COLUMN: SPECS, CALCULATOR, FLOOD WARNING */}
-        <div className="lg:col-span-8 space-y-8">
-          
-          {/* Quick Specs Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 rounded-2xl bg-white border border-slate-200">
-            <div>
-              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">Diện tích</span>
-              <span className="text-base font-bold text-slate-800">{room.DienTich} m²</span>
-            </div>
-            <div>
-              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">Loại phòng</span>
-              <span className="text-base font-bold text-slate-800">{room.TenLoaiPhong}</span>
-            </div>
-            <div>
-              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">Sức chứa</span>
-              <span className="text-base font-bold text-slate-800">Tối đa {room.SoNguoiToiDa || 2} người</span>
-            </div>
-            <div>
-              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">Chung chủ</span>
-              <span className="text-base font-bold text-slate-800">{room.ChungChu ? 'Có chung chủ' : 'Không chung chủ'}</span>
-            </div>
-          </div>
-
-          {/* TRANSPARENT COST CALCULATOR (Formula from data) */}
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-brand-50/60 to-slate-50 border border-brand-200 space-y-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-brand-600" />
-                <h3 className="font-bold text-slate-900 text-lg">Bảng dự toán chi phí sinh hoạt hàng tháng</h3>
-              </div>
-              <span className="text-[11px] font-semibold bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full">
-                Tính toán minh bạch
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6">
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span
+                className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                  isAvailable ? 'bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)]' : 'bg-[#e8ece6] text-[#1b1b4d]'
+                }`}
+              >
+                {room.availabilityStatus?.label || (isAvailable ? 'Còn phòng' : 'Hết phòng')}
               </span>
+              {room.TenLoaiPhong && (
+                <span className="px-2.5 py-0.5 rounded-full bg-[#e8ece6] text-[#1b1b4d] font-medium">
+                  {room.TenLoaiPhong}
+                </span>
+              )}
+              <span className="text-[#6b7182]">Mã tin #{room.MaTin}</span>
             </div>
 
-            <p className="text-xs text-slate-500">
-              Tổng chi phí được tính bằng công thức toán học từ biểu phí thực tế do chủ trọ công bố, không làm tròn ảo:
+            <h1 className="text-xl sm:text-2xl font-bold text-[#1b1b4d] leading-snug">{room.TieuDe}</h1>
+            <p className="text-sm text-[#545a6b] flex items-start gap-1.5">
+              <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+              <span>
+                {room.DiaChiChiTiet}
+                {room.TenKhuVuc ? ` (${room.TenKhuVuc})` : ''}
+              </span>
             </p>
 
-            {/* Interactive Sliders */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white p-4 rounded-2xl border border-slate-200/80">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs">
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Số người ở cùng: <span className="text-brand-600 font-bold">{occupants} bạn</span>
-                </label>
-                <input
-                  type="range" min="1" max="4" value={occupants}
-                  onChange={(e) => setOccupants(parseInt(e.target.value, 10))}
-                  className="w-full accent-brand-600"
-                />
+                <span className="text-[#6b7182] block">Giá thuê gốc</span>
+                <strong className="text-base text-[#0e3a2c] font-mono">{formatVndPrice(room.GiaThue)}</strong>
               </div>
-
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Điện dự kiến: <span className="text-brand-600 font-bold">{estKwh} kWh</span>
-                </label>
-                <input
-                  type="range" min="30" max="300" step="10" value={estKwh}
-                  onChange={(e) => setEstKwh(parseInt(e.target.value, 10))}
-                  className="w-full accent-brand-600"
-                />
+                <span className="text-[#6b7182] block">Diện tích</span>
+                <strong className="text-sm text-[#1b1b4d]">{room.DienTich} m²</strong>
               </div>
-
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Nước / người: <span className="text-brand-600 font-bold">{estM3} m³</span>
-                </label>
-                <input
-                  type="range" min="1" max="5" step="0.5" value={estM3}
-                  onChange={(e) => setEstM3(parseFloat(e.target.value))}
-                  className="w-full accent-brand-600"
-                />
+                <span className="text-[#6b7182] block">Sức chứa</span>
+                <strong className="text-sm text-[#1b1b4d]">Tối đa {room.SoNguoiToiDa || 2} người</strong>
               </div>
-            </div>
-
-            {/* Calculations Breakdown */}
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-slate-200/60">
-                <span className="text-slate-600">Tiền thuê phòng:</span>
-                <span className="font-semibold text-slate-800">{rent.toLocaleString('vi-VN')} đ</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-200/60">
-                <span className="text-slate-600">Tiền điện ({estKwh} số × {room.GiaDien?.toLocaleString('vi-VN')}đ/số):</span>
-                <span className="font-semibold text-slate-800">{Math.round(electCost).toLocaleString('vi-VN')} đ</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-200/60">
-                <span className="text-slate-600">Tiền nước sinh hoạt ({occupants} người):</span>
-                <span className="font-semibold text-slate-800">{Math.round(waterCost).toLocaleString('vi-VN')} đ</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-200/60">
-                <span className="text-slate-600">Dịch vụ & Gửi xe ({occupants} người):</span>
-                <span className="font-semibold text-slate-800">{Math.round(serviceCost + parkingCost).toLocaleString('vi-VN')} đ</span>
-              </div>
-            </div>
-
-            {/* Total highlights */}
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              <div className="p-3.5 bg-white rounded-xl border border-brand-200">
-                <span className="text-[11px] text-slate-500 font-medium block">Tổng tiền phòng cả tháng:</span>
-                <span className="text-lg font-bold text-slate-900">~{monthlyTotal.toLocaleString('vi-VN')} đ</span>
-              </div>
-              <div className="p-3.5 bg-brand-600 text-white rounded-xl shadow-sm">
-                <span className="text-[11px] text-brand-100 font-medium block">Chi phí trung bình / người:</span>
-                <span className="text-lg font-bold">~{perPerson.toLocaleString('vi-VN')} đ</span>
+              <div>
+                <span className="text-[#6b7182] block">Chung chủ</span>
+                <strong className="text-sm text-[#1b1b4d]">{room.ChungChu ? 'Có chung chủ' : 'Không chung chủ'}</strong>
               </div>
             </div>
           </div>
 
-          {/* ROUTE FLOOD RISK ASSESSMENT */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-4">
-            <div className="flex items-center gap-2">
-              <Navigation className="w-5 h-5 text-brand-600" />
-              <h3 className="font-bold text-slate-900 text-lg">Đánh giá rủi ro ngập lụt trên tuyến đường đi học</h3>
-            </div>
-
-            {/* University distances */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {room.nearbyUniversities?.slice(0, 4).map(u => (
-                <div key={u.id} className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-700">{u.name}</span>
-                  <div className="text-right">
-                    <span className="font-bold text-brand-700">{u.distanceKm} km</span>
-                    <span className="text-[11px] text-slate-400 block">~{u.travelTime.motorbikeMinutes}p xe máy</span>
+          {(bestVoucher || claimedRecord) && (
+            <div className="bg-[#ecfbcf]/70 rounded-2xl border border-[rgba(14,58,44,0.18)] p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0e3a2c]">
+                    <Tag className="w-4 h-4" />
+                    <span>Ưu đãi tiền thuê tháng đầu</span>
                   </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Route flood notice */}
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-amber-800">
-                <AlertTriangle className="w-4 h-4" />
-                <span>Khuyến cáo an toàn mùa mưa:</span>
-              </div>
-              <p>
-                Đoạn đường từ phòng đến trường ĐH Công nghiệp Hà Nội đi qua trục Cầu Diễn - Phố Nhổn. Khi có mưa to kéo dài, hãy tránh đoạn trũng giao Văn Tiến Dũng và lưu ý đi làn giữa ở ngã tư ga Metro Nhổn.
-              </p>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-4">
-            <h3 className="font-bold text-slate-900 text-lg">Mô tả chi tiết phòng trọ</h3>
-            <div className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">
-              {room.MoTa}
-            </div>
-          </div>
-
-          {/* Amenities Grid */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-4">
-            <h3 className="font-bold text-slate-900 text-lg">Tiện nghi sẵn có</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {room.amenities.map(am => (
-                <div key={am.MaTienIch} className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs font-semibold text-slate-700">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{am.TenTienIch}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-
-        {/* RIGHT COLUMN: LANDLORD PROFILE & BOOKING ACTION */}
-        <div className="lg:col-span-4 space-y-6">
-          
-          {/* Landlord Card */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 space-y-5 sticky top-20 shadow-sm">
-            <div className="flex items-center gap-3">
-              <img
-                src={room.AnhChuTro || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150'}
-                alt={room.TenChuTro}
-                className="w-14 h-14 rounded-2xl object-cover border border-slate-200"
-              />
-              <div>
-                <h4 className="font-bold text-slate-900 text-base">{room.TenChuTro}</h4>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  {room.ChuTroXacMinh ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      <ShieldCheck className="w-3.5 h-3.5" /> CCCD chính chủ
-                    </span>
-                  ) : (
-                    <span className="text-xs text-slate-400">Chủ phòng</span>
+                  {bestVoucher && (
+                    <>
+                      <h2 className="text-lg font-bold text-[#1b1b4d]">{bestVoucher.shortHeadline}</h2>
+                      <p className="text-sm text-[#15162e]">
+                        Tiền thuê tháng đầu còn{' '}
+                        <strong className="font-mono text-[#0e3a2c]">
+                          {formatVndPrice(bestVoucher.firstMonthRentAfterDiscount)}
+                        </strong>{' '}
+                        · Từ tháng thứ 2: <strong className="font-mono">{formatVndPrice(room.GiaThue)}</strong>/tháng.
+                      </p>
+                      <p className="text-xs text-[#545a6b]">
+                        {bestVoucher.benTaiTroLabel} · Kỳ áp dụng: {bestVoucher.kyApDung} · Còn{' '}
+                        <strong>{bestVoucher.remainingSlots}/{bestVoucher.tongSoSuat} suất</strong> · Giữ suất {bestVoucher.thoiGianGiuGio} giờ.
+                      </p>
+                      {bestVoucher.moTaDieuKien && (
+                        <p className="text-xs text-[#545a6b] bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                          Điều kiện: {bestVoucher.moTaDieuKien}
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
+
+                {!claimedRecord && bestVoucher && isAvailable && !isOwner && !isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleClaimVoucher(bestVoucher)}
+                    disabled={claimingVoucher}
+                    className="h-11 px-5 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-400 text-white text-sm font-semibold shrink-0 transition-colors"
+                  >
+                    {claimingVoucher ? 'Đang giữ suất...' : 'Dùng ưu đãi'}
+                  </button>
+                )}
+              </div>
+
+              {voucherFeedback.text && (
+                <div
+                  role="alert"
+                  className={`p-3 rounded-xl text-xs sm:text-sm border ${
+                    voucherFeedback.type === 'success'
+                      ? 'bg-white border-[rgba(14,58,44,0.26)] text-[#0e3a2c]'
+                      : 'bg-red-50 border-red-200 text-red-700'
+                  }`}
+                >
+                  {voucherFeedback.text}
+                </div>
+              )}
+
+              {claimedRecord && (
+                <div className="bg-white rounded-xl border border-[rgba(14,58,44,0.26)] p-4 space-y-2 text-xs sm:text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-[#1b1b4d]">
+                      Mã tham chiếu: <span className="font-mono text-[#0e3a2c]">{claimedRecord.MaThamChieu}</span>
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] font-semibold text-xs">
+                      {claimedRecord.TrangThai === 'DANG_GIU'
+                        ? 'Chờ xác nhận thuê'
+                        : claimedRecord.TrangThai === 'CHO_DOI_SOAT'
+                        ? 'Chờ hai bên xác nhận'
+                        : claimedRecord.TrangThai === 'DA_DUNG'
+                        ? 'Đã áp dụng ưu đãi'
+                        : claimedRecord.TrangThai}
+                    </span>
+                  </div>
+                  <p className="text-[#1b1b4d]">
+                    Cam kết giảm <strong className="font-mono">{formatVndPrice(claimedRecord.SoTienGiam)}</strong> (tiền thuê tháng đầu còn{' '}
+                    <strong className="font-mono">{formatVndPrice(claimedRecord.GiaThueThangDau)}</strong>). Không bị thay đổi nếu tin đổi giá sau này.
+                  </p>
+                  <Link
+                    to="/profile?tab=vouchers"
+                    className="inline-block text-xs font-semibold text-[#0e3a2c] hover:underline"
+                  >
+                    Mở phiếu xác nhận số tiền →
+                  </Link>
+                </div>
+              )}
+
+              {!claimedRecord && isAvailable && !isOwner && !isAdmin && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (manualVoucherCode.trim()) handleClaimVoucher(null, manualVoucherCode);
+                  }}
+                  className="flex gap-2 pt-1"
+                >
+                  <input
+                    type="text"
+                    value={manualVoucherCode}
+                    onChange={(e) => setManualVoucherCode(e.target.value)}
+                    placeholder="Có mã khác? Nhập mã ưu đãi (tuỳ chọn)"
+                    className="flex-1 h-9 px-3 rounded-xl border border-[rgba(14,58,44,0.18)] bg-white text-xs text-[#1b1b4d]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={claimingVoucher || !manualVoucherCode.trim()}
+                    className="h-9 px-3.5 rounded-xl border border-[#0e3a2c] text-[#0e3a2c] text-xs font-semibold hover:bg-[#c4f26a] disabled:opacity-50"
+                  >
+                    Áp dụng mã
+                  </button>
+                </form>
+              )}
+
+              {activeVouchers.length > 1 && (
+                <p className="text-[11px] text-[#545a6b]">
+                  Mỗi giao dịch áp dụng tối đa một mã; hệ thống đang đề xuất mã có mức giảm thực tế cao nhất.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d] flex items-center gap-2">
+                <Calculator className="w-5 h-5 text-[#0e3a2c]" />
+                <span>Chi phí tháng đầu, tháng sau và tiền cọc</span>
+              </h2>
+              {costLoading && <span className="text-xs text-[#6b7182]">Đang tính...</span>}
+            </div>
+
+            {costCalc?.hasMissingFees && (
+              <div className="p-3 rounded-xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-xs text-[#1b1b4d] space-y-1">
+                <p className="font-semibold">Một số khoản phí chưa rõ đơn giá/đơn vị (không tự quy về 0 đ):</p>
+                <p>{costCalc.missingFees.join(' · ')}. Hãy hỏi chủ trọ trước khi ký thuê.</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f2f4f1] p-3.5 rounded-xl border border-[rgba(27,27,77,0.1)] text-xs">
+              <div>
+                <label htmlFor="calc-occ" className="font-semibold text-[#1b1b4d] block mb-1">
+                  Số người ở
+                </label>
+                <input
+                  id="calc-occ"
+                  type="number"
+                  min={1}
+                  max={6}
+                  value={occupants}
+                  onChange={(e) => setOccupants(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                />
+              </div>
+              <div>
+                <label htmlFor="calc-veh" className="font-semibold text-[#1b1b4d] block mb-1">
+                  Số xe gửi
+                </label>
+                <input
+                  id="calc-veh"
+                  type="number"
+                  min={0}
+                  max={6}
+                  value={vehicles}
+                  onChange={(e) => setVehicles(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                />
+              </div>
+              <div>
+                <label htmlFor="calc-kwh" className="font-semibold text-[#1b1b4d] block mb-1">
+                  Điện dự kiến (kWh)
+                </label>
+                <input
+                  id="calc-kwh"
+                  type="number"
+                  min={0}
+                  max={500}
+                  step={10}
+                  value={estKwh}
+                  onChange={(e) => setEstKwh(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                />
+              </div>
+              <div>
+                <label htmlFor="calc-m3" className="font-semibold text-[#1b1b4d] block mb-1">
+                  Nước / người (m³)
+                </label>
+                <input
+                  id="calc-m3"
+                  type="number"
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  value={estM3}
+                  onChange={(e) => setEstM3(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                />
               </div>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-slate-100">
-              <button
-                onClick={() => setBookingModalOpen(true)}
-                className="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Đặt lịch hẹn xem phòng</span>
-              </button>
+            {components && (
+              <div className="divide-y divide-slate-100 text-xs sm:text-sm">
+                <div className="py-2 flex justify-between gap-2">
+                  <span className="text-[#545a6b]">Tiền thuê phòng gốc</span>
+                  <strong className="font-mono text-[#1b1b4d]">{formatVndPrice(components.rent.amount)}</strong>
+                </div>
+                <div className="py-2 flex justify-between gap-2">
+                  <span className="text-[#545a6b]">
+                    Tiền điện <span className="text-slate-400 text-xs">({components.electric.formula})</span>
+                  </span>
+                  <strong className={`font-mono ${components.electric.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                    {components.electric.isMissing ? 'Chưa rõ' : formatVndPrice(components.electric.amount)}
+                  </strong>
+                </div>
+                <div className="py-2 flex justify-between gap-2">
+                  <span className="text-[#545a6b]">
+                    Tiền nước <span className="text-slate-400 text-xs">({components.water.formula})</span>
+                  </span>
+                  <strong className={`font-mono ${components.water.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                    {components.water.isMissing ? 'Chưa rõ' : formatVndPrice(components.water.amount)}
+                  </strong>
+                </div>
+                <div className="py-2 flex justify-between gap-2">
+                  <span className="text-[#545a6b]">
+                    Phí dịch vụ <span className="text-slate-400 text-xs">({components.service.formula})</span>
+                  </span>
+                  <strong className={`font-mono ${components.service.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                    {components.service.isMissing ? 'Chưa rõ' : formatVndPrice(components.service.amount)}
+                  </strong>
+                </div>
+                <div className="py-2 flex justify-between gap-2">
+                  <span className="text-[#545a6b]">
+                    Phí gửi xe <span className="text-slate-400 text-xs">({components.parking.formula})</span>
+                  </span>
+                  <strong className={`font-mono ${components.parking.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                    {components.parking.isMissing ? 'Chưa rõ' : formatVndPrice(components.parking.amount)}
+                  </strong>
+                </div>
+              </div>
+            )}
 
-              <button
-                onClick={() => {
-                  alert(`Số điện thoại liên hệ chủ trọ: ${room.SdtChuTro || '0988776655'}`);
-                }}
-                className="w-full py-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-sm flex items-center justify-center gap-2 transition"
-              >
-                <Phone className="w-4 h-4 text-slate-500" />
-                <span>Gọi điện cho chủ trọ</span>
-              </button>
+            {totals && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div className="p-3.5 rounded-xl bg-[#ecfbcf]/80 border border-[rgba(14,58,44,0.2)] space-y-1">
+                  <span className="text-xs font-semibold text-[#1b1b4d] block">Tháng đầu tiên (ước tính)</span>
+                  <strong className="text-lg font-bold text-[#0e3a2c] font-mono block">
+                    {formatVndPrice(totals.firstMonth.estimatedTotal)}
+                  </strong>
+                  <span className="text-[11px] text-[#545a6b] block">
+                    {totals.firstMonth.discount > 0
+                      ? `Đã trừ ${formatVndPrice(totals.firstMonth.discount)} ưu đãi vào tiền thuê`
+                      : 'Chưa áp dụng ưu đãi tháng đầu'}{' '}
+                    · Tiền thuê + phí cố định: {formatVndPrice(totals.firstMonth.withFixedFees)}
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1">
+                  <span className="text-xs font-semibold text-[#1b1b4d] block">Từ tháng thứ hai (ước tính)</span>
+                  <strong className="text-lg font-bold text-[#1b1b4d] font-mono block">
+                    {formatVndPrice(totals.subsequentMonth.estimatedTotal)}
+                  </strong>
+                  <span className="text-[11px] text-[#545a6b] block">
+                    Tiền thuê + phí cố định: {formatVndPrice(totals.subsequentMonth.withFixedFees)} + điện/nước theo dùng
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1">
+                  <span className="text-xs font-semibold text-[#1b1b4d] block">Tiền đặt cọc hoàn lại (tách riêng)</span>
+                  <strong className="text-base font-bold text-[#1b1b4d] font-mono block">
+                    {totals.deposit !== null ? formatVndPrice(totals.deposit) : 'Chưa ghi rõ'}
+                  </strong>
+                  <span className="text-[11px] text-[#6b7182] block">Không tham gia phép giảm ưu đãi tháng đầu</span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#1b1b4d] text-white space-y-1">
+                  <span className="text-xs text-slate-300 block">Cần chuẩn bị lúc nhận phòng</span>
+                  <strong className="text-base font-bold font-mono block">
+                    {formatVndPrice(totals.firstMonth.moveInCashWithDepositExclMetered)}
+                  </strong>
+                  <span className="text-[11px] text-slate-300 block">
+                    Tháng đầu + phí cố định + cọc (chưa gồm điện nước theo đồng hồ)
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">Khoảng cách và điểm từng ghi nhận ngập</h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              {room.nearbyUniversities?.slice(0, 4).map((u) => (
+                <div key={u.id} className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex items-center justify-between gap-2">
+                  <span className="font-medium text-[#15162e]">{u.name}</span>
+                  <span className="font-semibold text-[#0e3a2c] shrink-0">
+                    {u.distanceKm !== null ? `~${String(u.distanceKm).replace('.', ',')} km đường thẳng` : 'Chưa có tọa độ'}
+                  </span>
+                </div>
+              ))}
             </div>
+            <p className="text-[11px] text-[#6b7182]">
+              Khoảng cách đo theo đường thẳng (Haversine), chưa gồm quãng đường di chuyển thực tế qua các ngõ/nút giao.
+            </p>
 
-            {/* Safe rental pledge */}
-            <div className="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1.5">
-              <p className="font-semibold text-slate-700">Cam kết an toàn từ SafeStay:</p>
-              <p>• Không tự động thanh toán cọc khi chưa có xác nhận từ hai bên.</p>
-              <p>• Dữ liệu phòng trọ cập nhật trực tiếp từ hệ thống CSDL máy chủ SQL Server.</p>
+            <div className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-2 text-xs">
+              <p className="font-bold text-[#1b1b4d]">{room.floodAssessment?.label || 'Chưa có thông tin'}</p>
+              <p className="text-[#545a6b]">{room.floodAssessment?.message}</p>
+              {room.floodAssessment?.points?.length > 0 && (
+                <ul className="space-y-1.5 pt-1">
+                  {room.floodAssessment.points.map((fp) => (
+                    <li key={fp.maDiemNgap} className="p-2.5 rounded-lg bg-white border border-[rgba(154,91,0,0.22)] text-[#1b1b4d]">
+                      <strong>{fp.tenDiemNgap}</strong> ({fp.distanceFromRoomKm} km) — {fp.moTa || 'Từng ghi nhận đọng nước'}.{' '}
+                      <span className="text-[#6b7182]">Nguồn: {fp.nguonDuLieu}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">Thông tin chi tiết phòng</h2>
+            <p className="text-sm text-[#1b1b4d] whitespace-pre-line leading-relaxed">
+              {room.MoTa || 'Chủ trọ chưa nhập mô tả chi tiết.'}
+            </p>
+            {room.ThongTinPCCC && (
+              <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs text-[#1b1b4d]">
+                <strong>Thông tin PCCC (do chủ trọ cung cấp):</strong> {room.ThongTinPCCC}
+              </div>
+            )}
+            {room.amenities?.length > 0 && (
+              <div className="pt-2 border-t border-slate-100">
+                <h3 className="text-xs font-semibold text-[#6b7182] uppercase mb-2.5">Tiện nghi trong phòng</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {room.amenities.map((am) => (
+                    <div key={am.MaTienIch} className="flex items-center gap-2 p-2.5 rounded-xl bg-[#f2f4f1] text-xs font-medium text-[#15162e]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#17694a] shrink-0" />
+                      <span>{am.TenTienIch}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">
+              Đánh giá từ người đã xem / đã thuê ({room.reviews?.length || 0})
+            </h2>
+
+            {room.reviewEligibility?.canReview && (
+              <form onSubmit={handleSubmitReview} className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-3 text-xs">
+                <p className="font-semibold text-[#15162e]">
+                  Viết đánh giá thực tế ({room.reviewEligibility.proofLabel}):
+                </p>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="rev-stars" className="font-medium text-[#1b1b4d]">Số sao:</label>
+                  <select
+                    id="rev-stars"
+                    value={reviewStars}
+                    onChange={(e) => setReviewStars(parseInt(e.target.value, 10))}
+                    className="h-8 px-2 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white"
+                  >
+                    {[5, 4, 3, 2, 1].map((s) => (
+                      <option key={s} value={s}>{s} sao</option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  rows={2}
+                  required
+                  minLength={5}
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Chia sẻ trải nghiệm thực tế về phòng, chi phí và chủ trọ..."
+                  className="w-full p-2.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs"
+                />
+                {reviewFeedback.text && (
+                  <p className={reviewFeedback.type === 'success' ? 'text-[#0e3a2c] font-medium' : 'text-red-600 font-medium'}>
+                    {reviewFeedback.text}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={reviewSubmitting}
+                  className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white font-semibold"
+                >
+                  {reviewSubmitting ? 'Đang gửi...' : 'Gửi đánh giá'}
+                </button>
+              </form>
+            )}
+
+            {room.reviews?.length === 0 ? (
+              <p className="text-xs text-[#6b7182]">Chưa có đánh giá nào cho phòng này.</p>
+            ) : (
+              <div className="space-y-3">
+                {room.reviews.map((rev) => (
+                  <div key={rev.MaDanhGia} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <strong className="text-[#1b1b4d]">{rev.TenNguoiDanhGia}</strong>
+                        <span className="px-2 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] text-[11px] font-semibold">
+                          {rev.LoaiBangChung === 'DA_THUE' || rev.DaXacThucThue ? 'Đã thuê' : 'Đã xem phòng'}
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
+                        <Star className="w-3.5 h-3.5 fill-current" /> {rev.SoSao}/5
+                      </span>
+                    </div>
+                    <p className="text-[#1b1b4d]">{rev.BinhLuan}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-4 space-y-4">
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4 lg:sticky lg:top-20 shadow-sm">
+            <div className="space-y-1">
+              <p className="text-xs text-[#6b7182]">Chủ trọ phụ trách</p>
+              <h2 className="text-base font-bold text-[#1b1b4d]">{room.TenChuTro || 'Chủ nhà'}</h2>
+              <div>
+                {room.ChuTroXacMinh ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#ecfbcf] px-2.5 py-0.5 rounded-full border border-[rgba(14,58,44,0.18)]">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Đã xác minh chủ trọ
+                  </span>
+                ) : (
+                  <span className="text-xs text-[#6b7182]">Thông tin do chủ trọ cung cấp</span>
+                )}
+              </div>
+            </div>
+
+            {room.userAppointment && (
+              <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs text-[#15162e] space-y-1">
+                <p className="font-semibold text-[#0e3a2c]">Bạn đã có lịch hẹn cho phòng này</p>
+                <p>
+                  Ngày {String(room.userAppointment.NgayXem).slice(0, 10)} lúc{' '}
+                  {String(room.userAppointment.GioXem).slice(0, 5)} ·{' '}
+                  <strong>{APPT_STATUS_TEXT[room.userAppointment.TrangThai] || room.userAppointment.TrangThai}</strong>
+                </p>
+                <Link to="/profile?tab=appointments" className="text-[#0e3a2c] font-semibold hover:underline inline-block">
+                  Quản lý lịch hẹn →
+                </Link>
+              </div>
+            )}
+
+            {isOwner && (
+              <div className="p-3.5 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-xs space-y-2">
+                <p className="font-bold text-[#0a2a20] flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-[#0e3a2c]" />
+                  <span>Tin đăng của bạn</span>
+                </p>
+                <p className="text-[#0e3a2c]">
+                  Trạng thái: <strong>{LISTING_STATUS_TEXT[room.TrangThai] || room.TrangThai}</strong> ·{' '}
+                  {room.PhongTrong ? 'Còn phòng' : 'Đã hết phòng'}
+                </p>
+                <Link
+                  to="/landlord"
+                  className="w-full h-9 rounded-lg bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold inline-flex items-center justify-center"
+                >
+                  Quản lý trong Kênh chủ trọ
+                </Link>
+              </div>
+            )}
+
+            {isAdmin && (
+              <div className="p-3.5 rounded-xl bg-[#ecfbcf]/80 border border-[rgba(14,58,44,0.2)] text-xs space-y-2.5">
+                <p className="font-bold text-[#1b1b4d]">
+                  Kiểm duyệt tin · <span className="text-[#0e3a2c]">{LISTING_STATUS_TEXT[room.TrangThai] || room.TrangThai}</span>
+                </p>
+                {adminModMsg && <p className="text-[#0e3a2c] font-semibold">{adminModMsg}</p>}
+                <div className="flex flex-wrap gap-2">
+                  {room.TrangThai !== 'DA_DUYET' && (
+                    <button
+                      type="button"
+                      onClick={() => handleAdminModerateHere('APPROVE')}
+                      className="flex-1 h-9 px-3 rounded-lg bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold"
+                    >
+                      Duyệt hiển thị
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAdminRejectOpen((v) => !v)}
+                    className="flex-1 h-9 px-3 rounded-lg border border-rose-300 bg-white text-rose-700 font-semibold"
+                  >
+                    {room.TrangThai === 'DA_DUYET' ? 'Ẩn vi phạm' : 'Từ chối'}
+                  </button>
+                </div>
+                {adminRejectOpen && (
+                  <div className="space-y-2 pt-1">
+                    <input
+                      type="text"
+                      value={adminRejectReason}
+                      onChange={(e) => setAdminRejectReason(e.target.value)}
+                      placeholder="Nhập lý do gửi chủ trọ..."
+                      className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-xs"
+                    />
+                    <button
+                      type="button"
+                      disabled={adminRejectReason.trim().length < 3}
+                      onClick={() =>
+                        handleAdminModerateHere(
+                          room.TrangThai === 'DA_DUYET' ? 'HIDE_VIOLATION' : 'REJECT',
+                          adminRejectReason.trim()
+                        )
+                      }
+                      className="w-full h-8 rounded-lg bg-rose-700 disabled:bg-slate-300 text-white font-semibold"
+                    >
+                      Xác nhận thực hiện
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-2.5 pt-2 border-t border-slate-100">
+              {isAvailable && !isOwner && !isAdmin && (
+                <button
+                  type="button"
+                  onClick={handleOpenBooking}
+                  className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Hẹn xem phòng</span>
+                </button>
+              )}
+
+              {!isOwner && (
+                <button
+                  type="button"
+                  onClick={handleStartChatWithLandlord}
+                  disabled={chatOpening}
+                  className="w-full h-11 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:border-[#1b1b4d] hover:text-[#0e3a2c] text-[#15162e] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>{chatOpening ? 'Đang mở hội thoại...' : 'Nhắn chủ trọ'}</span>
+                </button>
+              )}
+
+              {room.SdtChuTro && (
+                <a
+                  href={`tel:${room.SdtChuTro}`}
+                  className="w-full h-10 rounded-xl bg-[#e8ece6] hover:bg-slate-200 text-[#15162e] font-semibold text-xs inline-flex items-center justify-center gap-2"
+                >
+                  <Phone className="w-4 h-4 text-[#545a6b]" />
+                  <span>Gọi {room.SdtChuTro}</span>
+                </a>
+              )}
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-[11px] text-[#545a6b] space-y-1">
+              <p className="font-semibold text-[#15162e] flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-[#0e3a2c]" /> Quy định đặt lịch xem phòng:
+              </p>
+              <p>• Khung giờ xem: 07:00 – 21:00 (giờ Việt Nam).</p>
+              <p>• Đặt trước tối thiểu 2 giờ và trong vòng 14 ngày tới.</p>
+              <p>• Xem phòng trực tiếp, không chuyển cọc online trước khi kiểm tra phòng.</p>
+            </div>
+
+            {!isOwner && !isAdmin && (
+              <div className="pt-1 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      navigate(`/login?next=${encodeURIComponent(`/rooms/${room.MaTin}`)}`);
+                      return;
+                    }
+                    setReportMsg({ type: '', text: '' });
+                    setReportOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7182] hover:text-rose-600"
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  <span>Báo tin chưa đúng thực tế</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* BOOKING MODAL */}
-      {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-scale-in">
-            <h3 className="font-bold text-slate-900 text-lg mb-1">Đặt lịch hẹn xem phòng</h3>
-            <p className="text-xs text-slate-500 mb-4">
-              Theo quy định, giờ hẹn phải cách hiện tại ít nhất 2 giờ và trong khung từ 07:00 đến 21:00.
+      {reportOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Báo tin chưa đúng thực tế" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
+          <form onSubmit={handleReportSubmit} className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[rgba(27,27,77,0.1)] space-y-3.5 text-xs sm:text-sm">
+            <h2 className="text-base font-bold text-[#1b1b4d]">Báo tin chưa đúng thực tế</h2>
+            <p className="text-xs text-[#545a6b]">
+              Báo cáo được chuyển trực tiếp cho quản trị viên kiểm tra và phản hồi qua thông báo tài khoản.
+            </p>
+            {reportMsg.text && (
+              <div className={`p-3 rounded-xl border text-xs ${reportMsg.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                {reportMsg.text}
+              </div>
+            )}
+            <div>
+              <label className="block font-semibold text-[#1b1b4d] mb-1 text-xs">Vấn đề gặp phải</label>
+              <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs sm:text-sm">
+                <option value="Phòng đã cho thuê nhưng chưa gỡ">Phòng đã cho thuê nhưng chưa gỡ</option>
+                <option value="Giá thuê hoặc phí điện nước khác tin đăng">Giá thuê hoặc phí điện nước khác tin đăng</option>
+                <option value="Hình ảnh, địa chỉ không đúng phòng thật">Hình ảnh, địa chỉ không đúng phòng thật</option>
+                <option value="Yêu cầu chuyển tiền cọc trước khi xem phòng">Yêu cầu chuyển tiền cọc trước khi xem phòng</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-semibold text-[#1b1b4d] mb-1 text-xs">Chi tiết thêm (tuỳ chọn)</label>
+              <textarea
+                rows={3}
+                value={reportDetail}
+                onChange={(e) => setReportDetail(e.target.value)}
+                placeholder="Ghi rõ thông tin bạn gặp khi liên hệ hoặc đến xem..."
+                className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs sm:text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setReportOpen(false)} className="px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold text-[#1b1b4d]">
+                Đóng
+              </button>
+              <button type="submit" disabled={reportSubmitting} className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                {reportSubmitting ? 'Đang gửi...' : 'Gửi báo cáo'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {bookingOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Hẹn xem phòng" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(27,27,77,0.1)] space-y-4">
+            <h2 className="text-lg font-bold text-[#1b1b4d]">Hẹn xem phòng</h2>
+            <p className="text-xs text-[#545a6b] bg-[#f2f4f1] p-3 rounded-xl border border-[rgba(27,27,77,0.1)]">
+              Khung giờ hỗ trợ: <strong>07:00 – 21:00</strong> (giờ Việt Nam), đặt trước tối thiểu <strong>2 giờ</strong> và tối đa <strong>14 ngày</strong>.
             </p>
 
-            {bookingSuccess ? (
-              <div className="py-8 text-center text-emerald-600 space-y-2">
-                <CheckCircle2 className="w-12 h-12 mx-auto animate-bounce" />
-                <h4 className="font-bold text-base">Đặt lịch thành công!</h4>
-                <p className="text-xs text-slate-500">Chủ trọ sẽ nhận được thông báo và liên hệ lại với bạn.</p>
+            {bookingSuccessMsg ? (
+              <div className="space-y-4 py-3 text-center">
+                <CheckCircle2 className="w-10 h-10 text-[#17694a] mx-auto" />
+                <p className="text-sm font-semibold text-[#1b1b4d]">{bookingSuccessMsg}</p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingOpen(false)}
+                    className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm font-semibold text-[#1b1b4d]"
+                  >
+                    Đóng
+                  </button>
+                  <Link
+                    to="/profile?tab=appointments"
+                    className="flex-1 h-10 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold inline-flex items-center justify-center"
+                  >
+                    Xem lịch của tôi
+                  </Link>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleBookingSubmit} className="space-y-4 text-xs">
+              <form onSubmit={handleBookingSubmit} className="space-y-3.5 text-xs">
+                {bookingError && (
+                  <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                    {bookingError}
+                  </div>
+                )}
+
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Ngày xem phòng</label>
+                  <label htmlFor="book-date" className="block font-semibold text-[#1b1b4d] mb-1">
+                    Ngày xem phòng
+                  </label>
                   <input
+                    id="book-date"
                     type="date"
                     required
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Khung giờ (07:00 - 21:00)</label>
+                  <label htmlFor="book-time" className="block font-semibold text-[#1b1b4d] mb-1">
+                    Giờ xem (07:00 – 21:00)
+                  </label>
                   <input
+                    id="book-time"
                     type="time"
                     required
                     min="07:00"
                     max="21:00"
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Số điện thoại liên hệ</label>
+                  <label htmlFor="book-phone" className="block font-semibold text-[#1b1b4d] mb-1">
+                    Số điện thoại liên hệ
+                  </label>
                   <input
+                    id="book-phone"
                     type="tel"
                     required
-                    placeholder="VD: 0988xxxxxx"
                     value={bookingPhone}
                     onChange={(e) => setBookingPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
+                    placeholder="09xxxxxxxx"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Lời nhắn gửi chủ trọ</label>
+                  <label htmlFor="book-note" className="block font-semibold text-[#1b1b4d] mb-1">
+                    Lời nhắn cho chủ trọ (tuỳ chọn)
+                  </label>
                   <textarea
-                    rows="2"
-                    placeholder="Em là sinh viên HaUI muốn qua xem phòng..."
+                    id="book-note"
+                    rows={2}
                     value={bookingNote}
                     onChange={(e) => setBookingNote(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
+                    placeholder="Em muốn qua xem phòng và hỏi thêm về hợp đồng..."
+                    className="w-full p-2.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
                   />
                 </div>
 
-                <div className="pt-2 flex gap-3">
+                <div className="flex gap-2.5 pt-2">
                   <button
                     type="button"
-                    onClick={() => setBookingModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold"
+                    onClick={() => setBookingOpen(false)}
+                    className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] font-semibold"
                   >
-                    Hủy bỏ
+                    Hủy
                   </button>
                   <button
                     type="submit"
                     disabled={bookingLoading}
-                    className="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-md transition"
+                    className="flex-1 h-10 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-400 text-white font-semibold"
                   >
-                    {bookingLoading ? 'Đang gửi...' : 'Xác nhận đặt lịch'}
+                    {bookingLoading ? 'Đang gửi...' : 'Gửi lịch hẹn'}
                   </button>
                 </div>
               </form>
@@ -494,7 +1256,6 @@ export default function RoomDetailPage() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

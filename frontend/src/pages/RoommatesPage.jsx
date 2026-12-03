@@ -1,315 +1,283 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Users, UserPlus, CheckCircle2, Clock, MapPin, 
-  DollarSign, Sparkles, Send, ShieldCheck, Heart, User, ArrowRight
+import { useNavigate } from 'react-router-dom';
+import {
+  Users,
+  UserPlus,
+  CheckCircle2,
+  Clock,
+  Lock,
+  Phone,
+  MessageSquare,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatVndPrice } from '../components/rooms/RoomCard';
 
 export default function RoommatesPage() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasOwnProfile, setHasOwnProfile] = useState(false);
-
-  // Tab: 'candidates' | 'my_profile' | 'invitations'
   const [activeTab, setActiveTab] = useState('candidates');
+  const [feedback, setFeedback] = useState({ type: '', text: '' });
 
-  // My profile form
   const [myProfile, setMyProfile] = useState({
     khuVucMongMuon: '',
     nganSachToiDa: 2000000,
     gioNgu: '23:30 - 07:00',
-    thoiQuenNauAn: 'THUONG_XUYEN',
+    thoiQuenNauAn: 'THINH_THOANG',
     mucDoGonGang: 4,
     hutThuoc: 0,
     nuoiThuCung: 0,
     tiepKhach: 0,
-    gioiThieu: ''
+    chiaSeThongTin: 1,
+    gioiThieu: '',
   });
 
-  // Invitations
   const [invitations, setInvitations] = useState({ received: [], sent: [] });
-  const [inviteModalOpen, setInviteModalOpen] = useState(false);
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [inviteTarget, setInviteTarget] = useState(null);
   const [inviteMessage, setInviteMessage] = useState('');
 
-  useEffect(() => {
-    loadMatches();
-    if (isAuthenticated) {
-      loadMyProfile();
-      loadInvitations();
-    }
-  }, [isAuthenticated]);
-
-  async function loadMatches() {
+  const loadAll = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/roommates/matches');
-      if (res.data.success) {
-        setCandidates(res.data.matches);
-        setHasOwnProfile(res.data.hasOwnProfile);
+      const mRes = await api.get('/roommates/matches');
+      if (mRes.data?.success) {
+        setCandidates(mRes.data.matches || []);
+        setHasOwnProfile(Boolean(mRes.data.hasOwnProfile));
       }
-    } catch (err) {
-      console.error('Roommate matches error:', err);
+      if (isAuthenticated) {
+        const [pRes, iRes] = await Promise.all([
+          api.get('/roommates/profile/my'),
+          api.get('/roommates/invitations'),
+        ]);
+        if (pRes.data?.success && pRes.data.profile) {
+          const p = pRes.data.profile;
+          setMyProfile({
+            khuVucMongMuon: p.KhuVucMongMuon || '',
+            nganSachToiDa: p.NganSachToiDa || 2000000,
+            gioNgu: p.GioNgu || '23:30 - 07:00',
+            thoiQuenNauAn: p.ThoiQuenNauAn || 'THINH_THOANG',
+            mucDoGonGang: p.MucDoGonGang || 4,
+            hutThuoc: p.HutThuoc ? 1 : 0,
+            nuoiThuCung: p.NuoiThuCung ? 1 : 0,
+            tiepKhach: p.TiepKhach ? 1 : 0,
+            chiaSeThongTin: p.ChiaSeThongTin ? 1 : 0,
+            gioiThieu: p.GioiThieu || '',
+          });
+        }
+        if (iRes.data?.success) {
+          setInvitations(iRes.data);
+        }
+      }
+    } catch {
+      setFeedback({ type: 'error', text: 'Chưa tải được dữ liệu tìm người ở ghép.' });
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-  async function loadMyProfile() {
-    try {
-      const res = await api.get('/roommates/profile/my');
-      if (res.data.success && res.data.profile) {
-        const p = res.data.profile;
-        setMyProfile({
-          khuVucMongMuon: p.KhuVucMongMuon || '',
-          nganSachToiDa: p.NganSachToiDa || 2000000,
-          gioNgu: p.GioNgu || '23:30 - 07:00',
-          thoiQuenNauAn: p.ThoiQuenNauAn || 'THUONG_XUYEN',
-          mucDoGonGang: p.MucDoGonGang || 4,
-          hutThuoc: p.HutThuoc ? 1 : 0,
-          nuoiThuCung: p.NuoiThuCung ? 1 : 0,
-          tiepKhach: p.TiepKhach ? 1 : 0,
-          gioiThieu: p.GioiThieu || ''
-        });
-      }
-    } catch (err) {
-      console.error('Load my profile error:', err);
-    }
-  }
-
-  async function loadInvitations() {
-    try {
-      const res = await api.get('/roommates/invitations');
-      if (res.data.success) {
-        setInvitations(res.data);
-      }
-    } catch (err) {
-      console.error('Invitations error:', err);
-    }
-  }
+  useEffect(() => {
+    loadAll();
+  }, [isAuthenticated]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    setFeedback({ type: '', text: '' });
     try {
       const res = await api.post('/roommates/profile', myProfile);
-      if (res.data.success) {
-        alert(res.data.message);
-        loadMatches();
+      if (res.data?.success) {
+        setFeedback({ type: 'success', text: res.data.message });
         setActiveTab('candidates');
+        loadAll();
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message);
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa lưu được hồ sơ.' });
     }
   };
 
   const handleSendInvite = async (e) => {
     e.preventDefault();
-    if (!selectedCandidate) return;
+    if (!inviteTarget) return;
+    setFeedback({ type: '', text: '' });
     try {
       const res = await api.post('/roommates/invitations', {
-        receiverId: selectedCandidate.MaNguoiDung,
-        loiNhan: inviteMessage
+        receiverId: inviteTarget.MaNguoiDung,
+        loiNhan: inviteMessage,
       });
-      if (res.data.success) {
-        alert(res.data.message);
-        setInviteModalOpen(false);
+      if (res.data?.success) {
+        setFeedback({ type: 'success', text: res.data.message });
+        setInviteTarget(null);
         setInviteMessage('');
-        loadInvitations();
+        loadAll();
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message);
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa gửi được lời mời.' });
     }
   };
 
-  const handleRespondInvite = async (inviteId, action) => {
+  const handleRespondInvite = async (invId, action) => {
+    setFeedback({ type: '', text: '' });
     try {
-      const res = await api.put(`/roommates/invitations/${inviteId}/respond`, { action });
-      if (res.data.success) {
-        alert(res.data.message);
-        loadInvitations();
+      const res = await api.put(`/roommates/invitations/${invId}/respond`, { action });
+      if (res.data?.success) {
+        setFeedback({ type: 'success', text: res.data.message });
+        loadAll();
       }
     } catch (err) {
-      alert(err.response?.data?.message || err.message);
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa xử lý được lời mời.' });
+    }
+  };
+
+  const handleStartRoommateChat = async (peerUserId) => {
+    try {
+      const res = await api.post('/messages/start', { peerUserId });
+      if (res.data?.success) {
+        navigate(`/profile?tab=messages&conv=${res.data.conversationId}`);
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa mở được hội thoại.' });
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      
-      {/* Title & Tabs */}
-      <div className="flex flex-col md:flex-row items-baseline justify-between gap-4 border-b border-slate-200 pb-4">
+    <div className="ss-wrap py-6 space-y-6">
+      <div className="ss-phead bg-[#fdd1bd] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <Users className="w-6 h-6 text-brand-600" />
-            <span>Tìm người ở ghép phù hợp lối sống</span>
+          <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
+            Tìm người ở ghép
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Thuật toán MatchingService tính tương thích theo Ngân sách, Giờ giấc, Thói quen sinh hoạt và Khu vực quanh trường
+          <p className="text-sm text-[#1b1b4d]/80 mt-2 max-w-[54ch]">
+            Đối chiếu theo tiêu chí tự khai (ngân sách, khu vực, giờ ngủ, gọn gàng). Số điện thoại và email được ẩn cho tới khi hai bên đồng ý kết nối.
           </p>
         </div>
 
-        {/* Tab Buttons */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
-          <button
-            onClick={() => setActiveTab('candidates')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              activeTab === 'candidates' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Danh sách gợi ý
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <button type="button" onClick={() => setActiveTab('candidates')} className={`ss-chip ${activeTab === 'candidates' ? 'is-active' : ''}`}>
+            Hồ sơ đang mở
           </button>
           <button
-            onClick={() => {
-              if (!isAuthenticated) { alert('Vui lòng đăng nhập!'); return; }
-              setActiveTab('my_profile');
-            }}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              activeTab === 'my_profile' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            type="button"
+            onClick={() => (isAuthenticated ? setActiveTab('my_profile') : navigate('/login?next=%2Froommates'))}
+            className={`ss-chip ${activeTab === 'my_profile' ? 'is-active' : ''}`}
           >
             Hồ sơ của tôi
           </button>
           <button
-            onClick={() => {
-              if (!isAuthenticated) { alert('Vui lòng đăng nhập!'); return; }
-              setActiveTab('invitations');
-            }}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition relative ${
-              activeTab === 'invitations' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            type="button"
+            onClick={() => (isAuthenticated ? setActiveTab('invitations') : navigate('/login?next=%2Froommates'))}
+            className={`ss-chip ${activeTab === 'invitations' ? 'is-active' : ''}`}
           >
-            Lời mời kết nối
-            {invitations.received.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">
-                {invitations.received.length}
-              </span>
-            )}
+            Lời mời ({invitations.received.filter((i) => i.TrangThai === 'CHO_PHAN_HOI').length})
           </button>
         </div>
       </div>
 
-      {/* TAB 1: CANDIDATES LIST */}
+      {feedback.text && (
+        <div role="alert" className={`p-3.5 rounded-xl border text-xs sm:text-sm ${feedback.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+          {feedback.text}
+        </div>
+      )}
+
       {activeTab === 'candidates' && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {!hasOwnProfile && (
-            <div className="p-4 rounded-2xl bg-brand-50 border border-brand-200 text-xs text-brand-900 flex items-center justify-between">
-              <div>
-                <strong>Mẹo hay:</strong> Bạn chưa tạo hồ sơ ở ghép cá nhân. Hãy tạo hồ sơ để thuật toán MatchingService đo lường độ tương thích chính xác nhất!
-              </div>
+            <div className="p-4 rounded-2xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span>Tạo hồ sơ ở ghép của bạn để xem bảng đối chiếu chi tiết theo ngân sách, giờ ngủ và thói quen sinh hoạt.</span>
               <button
-                onClick={() => setActiveTab('my_profile')}
-                className="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold whitespace-nowrap ml-4"
+                type="button"
+                onClick={() => (isAuthenticated ? setActiveTab('my_profile') : navigate('/login?next=%2Froommates'))}
+                className="px-3.5 py-2 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold shrink-0"
               >
-                Cập nhật ngay
+                Tạo hồ sơ ở ghép
               </button>
             </div>
           )}
 
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-72 rounded-3xl bg-slate-200 animate-pulse"></div>
-              ))}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[1, 2, 3].map((n) => <div key={n} className="h-64 bg-slate-200 rounded-2xl animate-pulse" />)}
             </div>
           ) : candidates.length === 0 ? (
-            <div className="bg-white p-12 rounded-3xl text-center border border-slate-200">
-              <p className="text-slate-500 text-sm">Hiện chưa có hồ sơ ở ghép nào khác đang mở.</p>
+            <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center text-sm text-[#6b7182]">
+              Chưa có hồ sơ ở ghép nào khác đang mở.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {candidates.map(cand => (
-                <div
-                  key={cand.MaHoSo}
-                  className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    {/* Header Card */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={cand.AnhDaiDien || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
-                          alt={cand.HoTen}
-                          className="w-12 h-12 rounded-2xl object-cover border border-slate-200"
-                        />
-                        <div>
-                          <h3 className="font-bold text-slate-900 text-sm">{cand.HoTen}</h3>
-                          <span className="text-[11px] text-slate-500 block">
-                            {cand.TruongHoc ? `${cand.TruongHoc}` : 'Sinh viên tìm phòng'}
-                          </span>
-                        </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {candidates.map((cand) => (
+                <div key={cand.MaHoSo} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-bold text-[#1b1b4d] text-sm">{cand.HoTen}</h2>
+                        <p className="text-xs text-[#6b7182]">{cand.TruongHoc || 'Người tìm ở ghép'}</p>
                       </div>
-
-                      {/* Compatibility Badge */}
-                      <div className="text-right">
-                        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-extrabold text-sm">
-                          <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                          <span>{cand.matchScore}%</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400 block mt-0.5">Tương thích</span>
-                      </div>
-                    </div>
-
-                    {/* Bio */}
-                    <p className="text-xs text-slate-600 italic bg-slate-50 p-3 rounded-xl border border-slate-100">
-                      "{cand.GioiThieu || 'Chào mọi người, mình đang tìm bạn ở ghép văn minh, cùng nhau chia sẻ tiền trọ.'}"
-                    </p>
-
-                    {/* Key Attributes */}
-                    <div className="space-y-1.5 text-xs text-slate-600">
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Khu vực:</span>
-                        <span className="font-semibold text-slate-800">{cand.KhuVucMongMuon}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Ngân sách tối đa:</span>
-                        <span className="font-semibold text-brand-700">{cand.NganSachToiDa?.toLocaleString('vi-VN')} đ/tháng</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Khung giờ ngủ:</span>
-                        <span className="font-medium text-slate-800">{cand.GioNgu}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400">Thuốc lá / Thú cưng:</span>
-                        <span className="font-medium text-slate-800">
-                          {cand.HutThuoc ? 'Có hút thuốc' : 'Không hút thuốc'} • {cand.NuoiThuCung ? 'Nuôi pet' : 'Không nuôi'}
+                      {cand.matchScore !== null && (
+                        <span className="px-2.5 py-1 rounded-xl bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.2)] font-bold text-xs shrink-0">
+                          Đối chiếu: {cand.matchScore}/100
                         </span>
-                      </div>
+                      )}
                     </div>
 
-                    {/* Explanations checklist */}
+                    {cand.GioiThieu && (
+                      <p className="text-xs text-[#545a6b] bg-[#f2f4f1] p-3 rounded-xl border border-slate-100">
+                        {cand.GioiThieu}
+                      </p>
+                    )}
+
+                    <div className="space-y-1 text-xs text-[#1b1b4d]">
+                      <p><span className="text-[#6b7182]">Khu vực:</span> <strong>{cand.KhuVucMongMuon}</strong></p>
+                      <p><span className="text-[#6b7182]">Ngân sách:</span> <strong className="font-mono text-[#0e3a2c]">{formatVndPrice(cand.NganSachToiDa)}/tháng</strong></p>
+                      <p><span className="text-[#6b7182]">Giờ ngủ:</span> {cand.GioNgu || 'Chưa ghi'}</p>
+                      <p><span className="text-[#6b7182]">Thuốc lá:</span> {cand.HutThuoc ? 'Có hút thuốc' : 'Không hút thuốc'}</p>
+                    </div>
+
                     <div className="pt-2 border-t border-slate-100 space-y-1">
                       {cand.explanations?.slice(0, 3).map((exp, idx) => (
-                        <div key={idx} className="flex items-start gap-1.5 text-[11px]">
+                        <div key={idx} className="flex items-start gap-1.5 text-[11px] text-[#545a6b]">
                           {exp.status === 'PHU_HOP' ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#17694a] shrink-0 mt-0.5" />
                           ) : (
-                            <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                            <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                           )}
-                          <span className="text-slate-600">{exp.detail}</span>
+                          <span>{exp.detail}</span>
                         </div>
                       ))}
                     </div>
+
+                    {cand.contactShared ? (
+                      <div className="p-2.5 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-xs text-[#0e3a2c] space-y-0.5">
+                        <p className="font-semibold flex items-center gap-1"><Phone className="w-3.5 h-3.5" /> Liên hệ đã mở:</p>
+                        {cand.SoDienThoai && <p>SĐT: {cand.SoDienThoai}</p>}
+                        {cand.Email && <p>Email: {cand.Email}</p>}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#6b7182] flex items-center gap-1">
+                        <Lock className="w-3 h-3 shrink-0" />
+                        <span>{cand.contactNote}</span>
+                      </p>
+                    )}
                   </div>
 
-                  {/* Connect Action */}
-                  <div className="pt-4 mt-4 border-t border-slate-100">
+                  {cand.isConnected ? (
                     <button
-                      onClick={() => {
-                        if (!isAuthenticated) {
-                          alert('Vui lòng đăng nhập để gửi lời mời kết nối!');
-                          return;
-                        }
-                        setSelectedCandidate(cand);
-                        setInviteModalOpen(true);
-                      }}
-                      className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition"
+                      type="button"
+                      onClick={() => handleStartRoommateChat(cand.MaNguoiDung)}
+                      className="w-full py-2.5 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                     >
-                      <UserPlus className="w-4 h-4" />
-                      <span>Gửi lời mời kết nối</span>
+                      <MessageSquare className="w-4 h-4" /> Nhắn tin trực tiếp
                     </button>
-                  </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => (isAuthenticated ? setInviteTarget(cand) : navigate('/login?next=%2Froommates'))}
+                      className="w-full py-2.5 rounded-xl border border-[#1b1b4d] text-[#0e3a2c] hover:bg-[#ecfbcf] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <UserPlus className="w-4 h-4" /> Gửi lời mời kết nối
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -317,237 +285,96 @@ export default function RoommatesPage() {
         </div>
       )}
 
-      {/* TAB 2: MY ROOMMATE PROFILE FORM */}
       {activeTab === 'my_profile' && (
-        <div className="max-w-2xl mx-auto bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <form onSubmit={handleSaveProfile} className="max-w-2xl bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 space-y-4 text-xs sm:text-sm">
+          <h2 className="text-base font-bold text-[#1b1b4d]">Hồ sơ tìm người ở ghép của bạn</h2>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Thiết lập hồ sơ tìm người ở ghép</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Thông tin này giúp thuật toán gợi ý những bạn sinh viên có lối sống tương thích nhất với bạn.
-            </p>
+            <label className="block font-semibold text-[#1b1b4d] mb-1">Khu vực mong muốn</label>
+            <input type="text" required value={myProfile.khuVucMongMuon} onChange={(e) => setMyProfile({ ...myProfile, khuVucMongMuon: e.target.value })} placeholder="VD: Minh Khai, Phố Nhổn..." className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-[#1b1b4d] mb-1">Ngân sách tối đa (đ/tháng)</label>
+              <input type="number" required min="500000" step="100000" value={myProfile.nganSachToiDa} onChange={(e) => setMyProfile({ ...myProfile, nganSachToiDa: Number(e.target.value) })} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+            </div>
+            <div>
+              <label className="block font-semibold text-[#1b1b4d] mb-1">Khung giờ ngủ</label>
+              <input type="text" value={myProfile.gioNgu} onChange={(e) => setMyProfile({ ...myProfile, gioNgu: e.target.value })} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+            <input type="checkbox" checked={Boolean(myProfile.chiaSeThongTin)} onChange={(e) => setMyProfile({ ...myProfile, chiaSeThongTin: e.target.checked ? 1 : 0 })} />
+            <span>Cho phép hiển thị SĐT/Email sau khi hai bên đã đồng ý lời mời kết nối</span>
+          </label>
+          <div>
+            <label className="block font-semibold text-[#1b1b4d] mb-1">Giới thiệu ngắn</label>
+            <textarea rows={3} value={myProfile.gioiThieu} onChange={(e) => setMyProfile({ ...myProfile, gioiThieu: e.target.value })} className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+          </div>
+          <button type="submit" className="h-10 px-5 rounded-xl bg-[#1b1b4d] text-white font-semibold">Lưu hồ sơ ở ghép</button>
+        </form>
+      )}
+
+      {activeTab === 'invitations' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
+            <h2 className="text-sm font-bold text-[#1b1b4d]">Lời mời nhận được ({invitations.received.length})</h2>
+            {invitations.received.length === 0 ? <p className="text-[#6b7182]">Chưa có lời mời nào.</p> : invitations.received.map((inv) => (
+              <div key={inv.MaLoiMoi} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-2">
+                <div className="flex justify-between">
+                  <strong>{inv.TenNguoiGui}</strong>
+                  <span className="font-semibold text-[#0e3a2c]">{inv.TrangThai}</span>
+                </div>
+                <p className="text-[#545a6b]">“{inv.LoiNhan}”</p>
+                {inv.TrangThai === 'DA_DONG_Y' && inv.SdtNguoiGui && (
+                  <p className="text-[#0e3a2c] font-semibold">SĐT liên hệ: {inv.SdtNguoiGui}</p>
+                )}
+                {inv.TrangThai === 'CHO_PHAN_HOI' && (
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => handleRespondInvite(inv.MaLoiMoi, 'ACCEPT')} className="px-3 py-1.5 rounded-lg bg-[#0e3a2c] text-white font-semibold">Đồng ý</button>
+                    <button type="button" onClick={() => handleRespondInvite(inv.MaLoiMoi, 'REJECT')} className="px-3 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] font-semibold">Từ chối</button>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
-            <div>
-              <label className="font-semibold text-slate-700 block mb-1">Khu vực bạn mong muốn thuê trọ</label>
-              <input
-                type="text"
-                required
-                placeholder="VD: Quanh cổng trường HaUI CS1 hoặc Kiều Mai"
-                value={myProfile.khuVucMongMuon}
-                onChange={(e) => setMyProfile({ ...myProfile, khuVucMongMuon: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 outline-none font-medium"
-              />
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
+            <h2 className="text-sm font-bold text-[#1b1b4d]">Lời mời đã gửi ({invitations.sent.length})</h2>
+            {invitations.sent.length === 0 ? <p className="text-[#6b7182]">Chưa gửi lời mời nào.</p> : invitations.sent.map((inv) => (
+              <div key={inv.MaLoiMoi} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1.5">
+                <div className="flex justify-between">
+                  <strong>Gửi tới: {inv.TenNguoiNhan}</strong>
+                  <span className="font-semibold text-[#0e3a2c]">{inv.TrangThai}</span>
+                </div>
+                <p className="text-[#545a6b]">“{inv.LoiNhan}”</p>
+                {inv.TrangThai === 'DA_DONG_Y' && inv.SdtNguoiNhan && (
+                  <p className="text-[#0e3a2c] font-semibold">SĐT liên hệ: {inv.SdtNguoiNhan}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {inviteTarget && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
+          <form onSubmit={handleSendInvite} className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 border border-[rgba(27,27,77,0.1)]">
+            <h3 className="text-base font-bold text-[#1b1b4d]">Gửi lời mời kết nối tới {inviteTarget.HoTen}</h3>
+            <textarea
+              rows={3}
+              required
+              value={inviteMessage}
+              onChange={(e) => setInviteMessage(e.target.value)}
+              placeholder="Giới thiệu ngắn về lịch học và khu vực bạn muốn thuê cùng..."
+              className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs sm:text-sm"
+            />
+            <div className="flex gap-2 justify-end">
+              <button type="button" onClick={() => setInviteTarget(null)} className="px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold">Hủy</button>
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold">Gửi lời mời</button>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Ngân sách tối đa bạn có thể chi trả (đ/tháng)</label>
-                <input
-                  type="number"
-                  required
-                  step="100000"
-                  value={myProfile.nganSachToiDa}
-                  onChange={(e) => setMyProfile({ ...myProfile, nganSachToiDa: parseFloat(e.target.value) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 outline-none font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Khung giờ đi ngủ thường ngày</label>
-                <input
-                  type="text"
-                  placeholder="VD: 23:30 - 07:00"
-                  value={myProfile.gioNgu}
-                  onChange={(e) => setMyProfile({ ...myProfile, gioNgu: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 outline-none font-medium"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Thói quen nấu ăn</label>
-                <select
-                  value={myProfile.thoiQuenNauAn}
-                  onChange={(e) => setMyProfile({ ...myProfile, thoiQuenNauAn: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
-                >
-                  <option value="THUONG_XUYEN">Tự nấu thường xuyên</option>
-                  <option value="THINH_THOANG">Thỉnh thoảng nấu</option>
-                  <option value="KHONG_NAU">Không nấu (Ăn ngoài)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Mức độ gọn gàng (1 - 5)</label>
-                <select
-                  value={myProfile.mucDoGonGang}
-                  onChange={(e) => setMyProfile({ ...myProfile, mucDoGonGang: parseInt(e.target.value, 10) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
-                >
-                  <option value="5">Rất ngăn nắp sạch sẽ (5/5)</option>
-                  <option value="4">Gọn gàng tiêu chuẩn (4/5)</option>
-                  <option value="3">Bình thường (3/5)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Hút thuốc lá</label>
-                <select
-                  value={myProfile.hutThuoc}
-                  onChange={(e) => setMyProfile({ ...myProfile, hutThuoc: parseInt(e.target.value, 10) })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none font-medium"
-                >
-                  <option value="0">Không hút thuốc</option>
-                  <option value="1">Có hút thuốc</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="font-semibold text-slate-700 block mb-1">Giới thiệu ngắn về bản thân và mong muốn</label>
-              <textarea
-                rows="3"
-                placeholder="Ví dụ: Mình là sinh viên K17 CNTT HaUI, tính tình vui vẻ, hòa đồng, muốn tìm bạn nam ở ghép..."
-                value={myProfile.gioiThieu}
-                onChange={(e) => setMyProfile({ ...myProfile, gioiThieu: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 outline-none font-medium"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md transition"
-            >
-              Lưu hồ sơ ở ghép
-            </button>
           </form>
         </div>
       )}
-
-      {/* TAB 3: INVITATIONS */}
-      {activeTab === 'invitations' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          {/* Received */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
-            <h3 className="font-bold text-slate-900 text-base flex items-center justify-between">
-              <span>Lời mời nhận được</span>
-              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{invitations.received.length}</span>
-            </h3>
-
-            {invitations.received.length === 0 ? (
-              <p className="text-slate-400 text-xs py-4 text-center">Chưa có lời mời kết nối nào.</p>
-            ) : (
-              <div className="space-y-3">
-                {invitations.received.map(inv => (
-                  <div key={inv.MaLoiMoi} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800">{inv.TenNguoiGui}</span>
-                      <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">
-                        Tương thích {inv.DiemTuongThich}%
-                      </span>
-                    </div>
-                    <p className="text-slate-600 italic">"{inv.LoiNhan || 'Chào bạn, mình muốn kết nối ở ghép cùng bạn!'}"</p>
-                    
-                    {inv.TrangThai === 'CHO_PHAN_HOI' ? (
-                      <div className="flex gap-2 pt-1">
-                        <button
-                          onClick={() => handleRespondInvite(inv.MaLoiMoi, 'ACCEPT')}
-                          className="flex-1 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold"
-                        >
-                          Đồng ý kết nối
-                        </button>
-                        <button
-                          onClick={() => handleRespondInvite(inv.MaLoiMoi, 'REJECT')}
-                          className="flex-1 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold"
-                        >
-                          Từ chối
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
-                        {inv.TrangThai}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Sent */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 space-y-4">
-            <h3 className="font-bold text-slate-900 text-base flex items-center justify-between">
-              <span>Lời mời đã gửi</span>
-              <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{invitations.sent.length}</span>
-            </h3>
-
-            {invitations.sent.length === 0 ? (
-              <p className="text-slate-400 text-xs py-4 text-center">Bạn chưa gửi lời mời nào.</p>
-            ) : (
-              <div className="space-y-3">
-                {invitations.sent.map(inv => (
-                  <div key={inv.MaLoiMoi} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800">Gửi đến: {inv.TenNguoiNhan}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                        {inv.TrangThai}
-                      </span>
-                    </div>
-                    <p className="text-slate-500">"{inv.LoiNhan}"</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-        </div>
-      )}
-
-      {/* SEND INVITATION MODAL */}
-      {inviteModalOpen && selectedCandidate && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-in">
-            <h3 className="font-bold text-slate-900 text-base">Gửi lời mời kết nối ở ghép</h3>
-            <p className="text-xs text-slate-500">
-              Gửi lời nhắn tới bạn <strong>{selectedCandidate.HoTen}</strong> (Độ tương thích: {selectedCandidate.matchScore}%). Lời mời sẽ tự động hết hạn sau 7 ngày nếu chưa được phản hồi.
-            </p>
-
-            <form onSubmit={handleSendInvite} className="space-y-4 text-xs">
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">Lời nhắn của bạn</label>
-                <textarea
-                  rows="3"
-                  required
-                  placeholder="Chào bạn, mình thấy hai đứa có ngân sách và giờ giấc rất giống nhau, bạn có muốn kết nối tìm phòng chung không?"
-                  value={inviteMessage}
-                  onChange={(e) => setInviteMessage(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 outline-none font-medium"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setInviteModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-md transition"
-                >
-                  Gửi lời mời ngay
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }

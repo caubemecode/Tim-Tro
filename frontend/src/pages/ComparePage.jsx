@@ -1,255 +1,417 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { 
-  GitCompare, ArrowLeft, CheckCircle2, XCircle, AlertTriangle, 
-  ShieldCheck, Compass, Sparkles, Building2, MapPin
+import {
+  GitCompare,
+  ArrowLeft,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldCheck,
+  ImageOff,
+  Tag,
+  Plus,
 } from 'lucide-react';
 import api from '../services/api';
+import { formatVndPrice } from '../components/rooms/RoomCard';
 
 export default function ComparePage() {
-  const [searchParams] = useSearchParams();
-  const roomIds = searchParams.get('ids') || '1,2';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawIds = (searchParams.get('ids') || '').trim();
   const universityId = searchParams.get('universityId') || '1';
 
   const [compareData, setCompareData] = useState(null);
+  const [availableRooms, setAvailableRooms] = useState([]);
+  const [pickedIds, setPickedIds] = useState([]);
+  const [occupants, setOccupants] = useState(1);
+  const [vehicles, setVehicles] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    api
+      .get(`/rooms?universityId=${universityId}&limit=12`)
+      .then((res) => {
+        if (res.data?.success) setAvailableRooms(res.data.data || []);
+      })
+      .catch(() => {});
+  }, [universityId]);
+
+  useEffect(() => {
+    if (!rawIds) {
+      setCompareData(null);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
     async function loadComparison() {
       setLoading(true);
+      setError('');
       try {
-        const res = await api.get(`/rooms/compare?ids=${roomIds}&universityId=${universityId}`);
-        if (res.data.success) {
+        const qs = new URLSearchParams({
+          ids: rawIds,
+          universityId,
+          occupantCount: String(occupants),
+          vehicleCount: String(vehicles),
+        });
+        const res = await api.get(`/rooms/compare?${qs.toString()}`);
+        if (!cancelled && res.data?.success) {
           setCompareData(res.data);
         }
-      } catch (err) {
-        console.error('Compare error:', err);
+      } catch {
+        if (!cancelled) setError('Chưa tải được bảng so sánh. Vui lòng thử lại.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     loadComparison();
-  }, [roomIds, universityId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [rawIds, universityId, occupants, vehicles]);
+
+  const togglePick = (id) => {
+    setPickedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 4 ? [...prev, id] : prev
+    );
+  };
+
+  const applyPicked = () => {
+    if (pickedIds.length < 2) return;
+    setSearchParams({ ids: pickedIds.join(','), universityId });
+  };
+
+  const addAnotherRoom = (roomId) => {
+    const existing = rawIds
+      .split(',')
+      .map((x) => parseInt(x, 10))
+      .filter((n) => Number.isInteger(n));
+    if (existing.includes(roomId) || existing.length >= 4) return;
+    setSearchParams({ ids: [...existing, roomId].join(','), universityId });
+  };
+
+  if (!rawIds) {
+    return (
+      <div className="ss-wrap max-w-5xl py-6 space-y-6">
+        <div className="ss-phead bg-[#ffe58c] space-y-2">
+          <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
+            So sánh phòng trọ
+          </h1>
+          <p className="text-sm text-[#1b1b4d]/80 max-w-[54ch]">
+            Chọn từ 2 đến 4 phòng đang còn trống để đối chiếu tiền thuê, tổng chi phí tháng đầu, ưu đãi và khoảng cách đường thẳng.
+          </p>
+        </div>
+
+        {availableRooms.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center space-y-3">
+            <p className="text-sm text-[#545a6b]">Chưa có phòng nào được chọn để so sánh.</p>
+            <Link to="/rooms" className="inline-block px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold">
+              Mở danh sách tìm phòng
+            </Link>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[#15162e]">
+                Chọn phòng ({pickedIds.length}/4 đã chọn)
+              </span>
+              <button
+                type="button"
+                onClick={applyPicked}
+                disabled={pickedIds.length < 2}
+                className="px-4 py-2 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold"
+              >
+                So sánh {pickedIds.length >= 2 ? `(${pickedIds.length} phòng)` : '(chọn ít nhất 2)'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {availableRooms.map((r) => {
+                const selected = pickedIds.includes(r.MaTin);
+                return (
+                  <button
+                    key={r.MaTin}
+                    type="button"
+                    onClick={() => togglePick(r.MaTin)}
+                    className={`text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                      selected ? 'border-[#1b1b4d] bg-[#ecfbcf]/80' : 'border-[rgba(27,27,77,0.1)] bg-white hover:border-[rgba(27,27,77,0.18)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#1b1b4d] truncate">
+                        #{r.MaTin} · {r.TieuDe}
+                      </p>
+                      <p className="text-xs text-[#6b7182] truncate">
+                        {r.TenKhuVuc} · {r.DienTich} m²
+                      </p>
+                    </div>
+                    <span className="font-mono font-bold text-sm text-[#0e3a2c] shrink-0">
+                      {formatVndPrice(r.GiaThue)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-12 space-y-4 animate-pulse">
-        <div className="h-8 bg-slate-200 rounded w-1/4"></div>
-        <div className="h-96 bg-slate-200 rounded-2xl"></div>
+      <div className="max-w-7xl mx-auto px-4 py-10 space-y-4 animate-pulse">
+        <div className="h-8 bg-slate-200 rounded w-1/3" />
+        <div className="h-96 bg-slate-200 rounded-2xl" />
       </div>
     );
   }
 
-  if (!compareData || compareData.rooms.length === 0) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-xl font-bold text-slate-800">Chưa có dữ liệu phòng để so sánh</h2>
-        <p className="text-sm text-slate-500 mt-2">Vui lòng chọn từ 2 đến 4 phòng từ danh sách tìm kiếm.</p>
-        <Link to="/rooms" className="text-brand-600 font-semibold mt-4 inline-block">Tìm phòng trọ</Link>
-      </div>
-    );
-  }
-
-  const { rooms, targetUniversity } = compareData;
+  const rooms = compareData?.rooms || [];
+  const unavailableIds = compareData?.unavailableIds || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      
-      {/* Header */}
-      <div>
-        <Link to="/rooms" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-brand-600 mb-3">
-          <ArrowLeft className="w-4 h-4" /> Quay lại danh sách phòng
-        </Link>
-        <div className="flex flex-col md:flex-row items-baseline justify-between gap-2">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <GitCompare className="w-7 h-7 text-brand-600" />
-              <span>Bảng so sánh phòng trọ đa tiêu chí</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Điểm mốc tính khoảng cách: <strong className="text-slate-800">{targetUniversity}</strong>
+    <div className="ss-wrap py-6 space-y-6">
+      <div className="ss-phead bg-[#ffe58c] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <Link to="/rooms" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1b1b4d]/80 hover:text-[#1b1b4d] mb-2">
+            <ArrowLeft className="w-3.5 h-3.5" /> Quay lại danh sách phòng
+          </Link>
+          <h1 className="font-display font-extrabold text-[clamp(28px,3.8vw,44px)] text-[#1b1b4d] leading-none">
+            Bảng so sánh phòng
+          </h1>
+          {compareData?.targetUniversity && (
+            <p className="text-xs sm:text-sm text-[#1b1b4d]/80 mt-2">
+              Mốc tính khoảng cách đường thẳng: <strong>{compareData.targetUniversity}</strong>
             </p>
-          </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)]">
+            <span className="text-[#545a6b]">Số người:</span>
+            <select
+              value={occupants}
+              onChange={(e) => setOccupants(parseInt(e.target.value, 10))}
+              className="font-semibold text-[#1b1b4d] bg-transparent outline-none"
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>{n} người</option>
+              ))}
+            </select>
+          </label>
+          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)]">
+            <span className="text-[#545a6b]">Số xe:</span>
+            <select
+              value={vehicles}
+              onChange={(e) => setVehicles(parseInt(e.target.value, 10))}
+              className="font-semibold text-[#1b1b4d] bg-transparent outline-none"
+            >
+              {[0, 1, 2, 3].map((n) => (
+                <option key={n} value={n}>{n} xe</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className="px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold hover:border-[#1b1b4d]"
+          >
+            Chọn lại phòng
+          </button>
         </div>
       </div>
 
-      {/* COMPARISON MATRIX TABLE */}
-      <div className="overflow-x-auto bg-white rounded-3xl border border-slate-200 shadow-sm">
-        <table className="w-full text-left border-collapse min-w-[700px]">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/50">
-              <th className="p-4 w-48 text-xs font-bold text-slate-500 uppercase tracking-wider">Tiêu chí đối chiếu</th>
-              {rooms.map(room => (
-                <th key={room.MaTin} className="p-4 w-64 align-top">
-                  <div className="space-y-3">
-                    <img
-                      src={room.thumbnail}
-                      alt={room.TieuDe}
-                      className="w-full h-36 object-cover rounded-xl border border-slate-200"
-                    />
-                    <div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-100 text-brand-800 block w-fit mb-1">
-                        Phòng #{room.MaTin}
-                      </span>
-                      <h4 className="font-bold text-slate-900 text-sm line-clamp-2 hover:text-brand-600">
-                        <Link to={`/rooms/${room.MaTin}`}>{room.TieuDe}</Link>
-                      </h4>
-                    </div>
-                  </div>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 text-xs">
-            
-            {/* Row 1: Rent Price */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Giá thuê niêm yết</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 font-extrabold text-brand-700 text-base">
-                  {r.GiaThue.toLocaleString('vi-VN')} đ/tháng
-                </td>
-              ))}
-            </tr>
+      {error && (
+        <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
-            {/* Row 2: Deposit */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Tiền cọc ban đầu</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 text-slate-700 font-medium">
-                  {r.TienCoc ? `${r.TienCoc.toLocaleString('vi-VN')} đ` : '0 đ'}
-                </td>
-              ))}
-            </tr>
+      {unavailableIds.length > 0 && (
+        <div role="alert" className="p-4 rounded-xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-[#1b1b4d] text-xs sm:text-sm flex items-start gap-2.5">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Một số tin trong liên kết so sánh đã ngừng hiển thị:</strong>{' '}
+            {unavailableIds.map((u) => `Phòng #${u.maTin} (${u.reason})`).join(', ')}. Các tin còn hiệu lực vẫn được giữ lại bên dưới.
+          </div>
+        </div>
+      )}
 
-            {/* Row 3: Estimated Monthly Total */}
-            <tr className="hover:bg-slate-50/50 bg-brand-50/20">
-              <td className="p-4 font-bold text-brand-900 bg-brand-50/40">
-                Tổng sinh hoạt dự kiến (Điện + Nước + Dịch vụ)
-              </td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 font-bold text-slate-900">
-                  ~{r.costEstimate.totals.monthlyTotal.toLocaleString('vi-VN')} đ
-                  <span className="block text-[11px] font-normal text-slate-500">
-                    (~{r.costEstimate.totals.perPersonMonthly.toLocaleString('vi-VN')} đ/bạn khi ở 2)
-                  </span>
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 4: Distance to Campus */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Khoảng cách tới trường</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4">
-                  <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                    <Compass className="w-4 h-4 text-brand-600" />
-                    <span>{r.distanceKm} km</span>
-                  </div>
-                  <span className="text-slate-500 text-[11px] block mt-0.5">
-                    ~{r.travelTime.motorbikeMinutes}p xe máy / {r.travelTime.walkingMinutes}p đi bộ
-                  </span>
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 5: Area */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Diện tích phòng</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 font-medium text-slate-700">
-                  {r.DienTich} m²
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 6: Flood Route Assessment */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Rủi ro đường ngập mưa</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4">
-                  {r.floodAssessment.riskLevel === 'AN_TOAN' ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Ít nguy cơ ngập
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded-md border border-amber-200">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Tuyến đường có điểm trũng
-                    </span>
-                  )}
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 7: Landlord Verification */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Xác minh chủ trọ</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4">
-                  {r.ChuTroXacMinh ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600" /> Đã xác thực CCCD
-                    </span>
-                  ) : (
-                    <span className="text-slate-400">Chưa xác minh</span>
-                  )}
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 8: Pros */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Ưu điểm nổi bật</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 space-y-1">
-                  {r.pros.map((p, idx) => (
-                    <div key={idx} className="flex items-start gap-1 text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500" />
-                      <span>{p}</span>
-                    </div>
+      {rooms.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-[#15162e]">Không còn tin công khai nào trong danh sách so sánh này.</p>
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+          >
+            Chọn phòng khác để so sánh
+          </button>
+        </div>
+      ) : (
+        <>
+          {rooms.length === 1 && availableRooms.length > 1 && (
+            <div className="p-4 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs text-[#15162e] flex flex-wrap items-center justify-between gap-2">
+              <span>Hiện chỉ có 1 phòng trong bảng. Chọn thêm phòng để đối chiếu:</span>
+              <div className="flex flex-wrap gap-1.5">
+                {availableRooms
+                  .filter((r) => r.MaTin !== rooms[0].MaTin)
+                  .slice(0, 3)
+                  .map((r) => (
+                    <button
+                      key={r.MaTin}
+                      type="button"
+                      onClick={() => addAnotherRoom(r.MaTin)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[rgba(14,58,44,0.2)] text-[#0e3a2c] font-semibold"
+                    >
+                      <Plus className="w-3 h-3" /> Phòng #{r.MaTin}
+                    </button>
                   ))}
-                </td>
-              ))}
-            </tr>
+              </div>
+            </div>
+          )}
 
-            {/* Row 9: Cons */}
-            <tr className="hover:bg-slate-50/50">
-              <td className="p-4 font-bold text-slate-700 bg-slate-50/30">Điểm cần lưu ý</td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4 space-y-1">
-                  {r.cons.length > 0 ? (
-                    r.cons.map((c, idx) => (
-                      <div key={idx} className="flex items-start gap-1 text-amber-700">
-                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
-                        <span>{c}</span>
+          <div className="overflow-x-auto bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] shadow-sm">
+            <table className="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr className="border-b border-[rgba(27,27,77,0.1)] bg-[#f2f4f1]">
+                  <th className="p-4 w-48 text-xs font-bold text-[#545a6b] uppercase">Tiêu chí</th>
+                  {rooms.map((room) => (
+                    <th key={room.MaTin} className="p-4 w-64 align-top">
+                      <div className="space-y-2.5">
+                        <div className="w-full h-32 rounded-xl overflow-hidden bg-[#e8ece6] border border-[rgba(27,27,77,0.1)] flex items-center justify-center">
+                          {room.thumbnail ? (
+                            <img src={room.thumbnail} alt={room.TieuDe} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="text-slate-400 flex flex-col items-center text-[11px]">
+                              <ImageOff className="w-5 h-5" />
+                              <span>Chưa có ảnh</span>
+                            </div>
+                          )}
+                        </div>
+                        <Link to={`/rooms/${room.MaTin}`} className="font-bold text-sm text-[#1b1b4d] hover:text-[#0e3a2c] line-clamp-2 block">
+                          #{room.MaTin} · {room.TieuDe}
+                        </Link>
                       </div>
-                    ))
-                  ) : (
-                    <span className="text-slate-400">Không có hạn chế đáng kể</span>
-                  )}
-                </td>
-              ))}
-            </tr>
-
-            {/* Action Row */}
-            <tr>
-              <td className="p-4 bg-slate-50/30"></td>
-              {rooms.map(r => (
-                <td key={r.MaTin} className="p-4">
-                  <Link
-                    to={`/rooms/${r.MaTin}`}
-                    className="block text-center py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold transition"
-                  >
-                    Xem chi tiết & Đặt lịch
-                  </Link>
-                </td>
-              ))}
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Giá thuê gốc</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 font-mono font-bold text-[#0e3a2c]">
+                      {formatVndPrice(r.GiaThue)}/tháng
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Ưu đãi tháng đầu</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5">
+                      {r.bestVoucher ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] px-2 py-1 rounded-lg">
+                          <Tag className="w-3.5 h-3.5 shrink-0" />
+                          {r.bestVoucher.badgeText}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400">Không có</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="bg-[#ecfbcf]/30">
+                  <td className="p-3.5 font-semibold text-[#15162e] bg-[#ecfbcf]/60">Ước tính tháng đầu ({occupants} người, {vehicles} xe)</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5">
+                      <strong className="font-mono text-[#1b1b4d]">
+                        ~{formatVndPrice(r.costEstimate.totals.firstMonth.estimatedTotal)}
+                      </strong>
+                      {r.costEstimate.hasMissingFees && (
+                        <span className="block text-[11px] text-amber-700 mt-0.5">
+                          Chưa đủ: {r.costEstimate.missingFees.join(', ')}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Ước tính từ tháng 2</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 font-mono font-semibold text-[#15162e]">
+                      ~{formatVndPrice(r.costEstimate.totals.subsequentMonth.estimatedTotal)}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Tiền cọc hoàn lại</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 font-mono text-[#1b1b4d]">
+                      {r.TienCoc !== null ? formatVndPrice(r.TienCoc) : 'Chưa ghi rõ'}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Khoảng cách đường thẳng</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 text-xs text-[#15162e] font-medium">
+                      {r.distanceLabel}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Diện tích</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 text-[#15162e]">{r.DienTich} m²</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Điểm từng ngập gần khu vực</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 text-xs">
+                      {r.floodAssessment?.points?.length > 0 ? (
+                        <span className="text-[#9a5b00] font-medium">
+                          Có {r.floodAssessment.points.length} điểm ghi nhận gần khu vực
+                        </span>
+                      ) : (
+                        <span className="text-[#6b7182]">Chưa có thông tin điểm ngập gần phòng</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Xác minh chủ trọ</td>
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5 text-xs">
+                      {r.ChuTroXacMinh ? (
+                        <span className="inline-flex items-center gap-1 text-[#0e3a2c] font-semibold">
+                          <ShieldCheck className="w-4 h-4" /> Đã xác minh chủ trọ
+                        </span>
+                      ) : (
+                        <span className="text-[#6b7182]">Thông tin do chủ trọ cung cấp</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3.5 bg-[#f2f4f1]/50" />
+                  {rooms.map((r) => (
+                    <td key={r.MaTin} className="p-3.5">
+                      <Link
+                        to={`/rooms/${r.MaTin}`}
+                        className="block text-center py-2 px-3 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white text-xs font-semibold"
+                      >
+                        Xem chi tiết
+                      </Link>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }

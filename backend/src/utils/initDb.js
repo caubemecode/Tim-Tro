@@ -4,11 +4,13 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 
 async function initDatabase() {
+  const includeSampleData =
+    process.argv.includes('--with-sample-data') || process.env.SEED_SAMPLE_DATA === 'true';
+
   console.log('====================================================');
   console.log('      SAFESTAY DATABASE INITIALIZATION (MSSQL)       ');
   console.log('====================================================');
 
-  // Step 1: Connect to master to check / create SafeStay database
   const masterConfig = {
     user: process.env.DB_USER || 'sa',
     password: process.env.DB_PASSWORD || 'SafeStay@2026',
@@ -25,16 +27,16 @@ async function initDatabase() {
   try {
     console.log(`Connecting to SQL Server master on ${masterConfig.server}:${masterConfig.port}...`);
     masterPool = await sql.connect(masterConfig);
-    console.log('Connected to master successfully.');
-
-    // Check if SafeStay exists
-    const checkDb = await masterPool.request().query("SELECT name FROM sys.databases WHERE name = 'SafeStay'");
+    const dbName = process.env.DB_NAME || 'SafeStay';
+    const checkDb = await masterPool
+      .request()
+      .input('dbName', sql.NVarChar, dbName)
+      .query('SELECT name FROM sys.databases WHERE name = @dbName');
     if (checkDb.recordset.length === 0) {
-      console.log("Database 'SafeStay' not found. Creating database with Vietnamese_CI_AS collation...");
-      await masterPool.request().query("CREATE DATABASE [SafeStay] COLLATE Vietnamese_CI_AS");
-      console.log("Database 'SafeStay' created.");
+      console.log(`Database '${dbName}' not found. Creating with Vietnamese_CI_AS collation...`);
+      await masterPool.request().query(`CREATE DATABASE [${dbName}] COLLATE Vietnamese_CI_AS`);
     } else {
-      console.log("Database 'SafeStay' already exists.");
+      console.log(`Database '${dbName}' already exists.`);
     }
   } catch (err) {
     console.error('Failed to connect or create database in master:', err.message);
@@ -43,18 +45,15 @@ async function initDatabase() {
     if (masterPool) await masterPool.close();
   }
 
-  // Step 2: Connect to SafeStay database
   const safestayConfig = {
     ...masterConfig,
-    database: 'SafeStay',
+    database: process.env.DB_NAME || 'SafeStay',
   };
 
   let pool;
   try {
     pool = await sql.connect(safestayConfig);
-    console.log("Connected to 'SafeStay' database successfully.");
 
-    // Helper to run batches from SQL files
     async function runSqlFile(relativeFilePath, label) {
       const fullPath = path.join(__dirname, '../../../', relativeFilePath);
       if (!fs.existsSync(fullPath)) {
@@ -63,58 +62,43 @@ async function initDatabase() {
       }
       console.log(`\nExecuting ${label} (${relativeFilePath})...`);
       const fileContent = fs.readFileSync(fullPath, 'utf8');
-
-      // Split by GO command on its own line
       const batches = fileContent
         .split(/^\s*GO\s*$/gim)
-        .map(b => b.trim())
-        .filter(b => b.length > 0);
+        .map((b) => b.trim())
+        .filter((b) => b.length > 0);
 
       for (let i = 0; i < batches.length; i++) {
-        const batch = batches[i];
-        try {
-          await pool.request().query(batch);
-        } catch (batchErr) {
-          console.error(`Error in ${label} batch #${i + 1}:`, batchErr.message);
-        }
+        await pool.request().query(batches[i]);
       }
       console.log(`✓ Completed ${label}`);
     }
 
-    // Run schema, indexes, and seed
     await runSqlFile('database/schema.sql', 'Database Schema');
     await runSqlFile('database/indexes.sql', 'Performance Indexes');
-    await runSqlFile('database/seed.sql', 'Seed Data');
+    await runSqlFile('database/seed_reference.sql', 'Reference Seed Data (no shared demo accounts)');
 
-    // Step 3: Verification summary
-    console.log('\n====================================================');
-    console.log('             VERIFICATION & STATUS SUMMARY          ');
-    console.log('====================================================');
+    if (includeSampleData) {
+      console.log('\n[NOTICE] --with-sample-data / SEED_SAMPLE_DATA=true detected. Loading dev sample dataset...');
+      await runSqlFile('database/seed.sql', 'Dev Sample Seed Data');
+    } else {
+      console.log('\n[INFO] Production-safe mode: shared demo accounts were NOT seeded.');
+      console.log('       To create an admin account, run: node src/utils/createAdmin.js');
+      console.log('       For local dev fixtures, run: npm run seed-test (with NODE_ENV=test or ALLOW_TEST_FIXTURES=true).');
+    }
 
-    const tableCounts = [
-      { name: 'NGUOIDUNG', desc: 'Tài khoản người dùng' },
-      { name: 'TRUONGDAIHOC', desc: 'Trường Đại học (HaUI)' },
-      { name: 'KHUVUC', desc: 'Khu vực / Quận Huyện' },
-      { name: 'LOAIPHONG', desc: 'Loại phòng trọ' },
-      { name: 'TIENICH', desc: 'Tiện ích phòng' },
-      { name: 'TINDANG', desc: 'Tin đăng phòng trọ' },
-      { name: 'HOSOOGHEP', desc: 'Hồ sơ tìm ở ghép' },
-      { name: 'KHUYENVUNGNGAP', desc: 'Điểm cảnh báo ngập lụt' },
-      { name: 'PHANANHCONGDONG', desc: 'Phản ánh cộng đồng' },
-      { name: 'KHOTRITHUC', desc: 'Kho tri thức AI SafeStay' }
-    ];
-
-    for (const item of tableCounts) {
-      try {
-        const res = await pool.request().query(`SELECT COUNT(*) AS total FROM [dbo].[${item.name}]`);
-        const total = res.recordset[0].total;
-        console.log(`[TABLE] ${item.name.padEnd(20)}: ${total.toString().padStart(4)} bản ghi (${item.desc})`);
-      } catch (e) {
-        console.log(`[TABLE] ${item.name.padEnd(20)}: Lỗi kiểm tra (${e.message})`);
+    // Apply all forward migrations
+    const migrationsDir = path.join(__dirname, '../../../database/migrations');
+    if (fs.existsSync(migrationsDir)) {
+      const files = fs
+        .readdirSync(migrationsDir)
+        .filter((f) => f.endsWith('.sql') && !f.includes('rollback'))
+        .sort();
+      for (const file of files) {
+        await runSqlFile(`database/migrations/${file}`, `Migration ${file}`);
       }
     }
 
-    console.log('\n>>> SafeStay Database initialization completed successfully! <<<');
+    console.log('\n>>> SafeStay Database initialization & migrations completed cleanly! <<<');
   } catch (err) {
     console.error('Initialization error on SafeStay DB:', err.message);
     process.exit(1);

@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "init-db": "node src/utils/initDb.js",
-    "seed-db": "node src/utils/seedDb.js"
+    "migrate": "node src/utils/runMigrations.js",
+    "seed-test": "node src/utils/seedTestFixtures.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

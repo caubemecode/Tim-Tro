@@ -1,5 +1,3 @@
-// Structured catalog matching database/seed.sql (HaUI area).
-// Used on first paint and seamlessly replaced when the SafeStay REST API responds.
 
 export const STANDIN_PHOTOS = {
   nhon: {

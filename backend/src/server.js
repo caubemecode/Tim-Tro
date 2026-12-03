@@ -9,8 +9,9 @@ require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const { initChatSocket } = require('./sockets/chatSocket');
 const { getPool } = require('./config/db');
+const { expireOverdueVoucherHolds } = require('./services/voucherService');
 
-// Import routes
+// Routes
 const authRoutes = require('./routes/auth');
 const roomsRoutes = require('./routes/rooms');
 const landlordRoutes = require('./routes/landlord');
@@ -22,51 +23,57 @@ const communityRoutes = require('./routes/community');
 const mapsRoutes = require('./routes/maps');
 const categoriesRoutes = require('./routes/categories');
 const transactionsRoutes = require('./routes/transactions');
+const vouchersRoutes = require('./routes/vouchers');
+const messagesRoutes = require('./routes/messages');
+const notificationsRoutes = require('./routes/notifications');
 
 const app = express();
 const server = http.createServer(app);
 
-// Socket.IO
+// Socket.IO with authenticated chat handler
 const io = new Server(server, {
   cors: {
-    origin: '*',
-    methods: ['GET', 'POST']
-  }
+    origin: process.env.CLIENT_URL || '*',
+    methods: ['GET', 'POST'],
+  },
 });
+app.set('io', io);
 initChatSocket(io);
 
 // Global Middleware
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(morgan('dev'));
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
 
-// Static files / uploads
+// Static files / uploaded room images
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// General API rate limiter (protects server from abuse)
+// Rate limiter (generous in test mode, protective in dev/prod)
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
-  message: { success: false, message: 'Quá nhiều yêu cầu từ địa chỉ IP này. Vui lòng thử lại sau 15 phút.' }
+  max: process.env.NODE_ENV === 'test' ? 2000 : 400,
+  message: { success: false, message: 'Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau ít phút.' },
 });
 app.use('/api/', generalLimiter);
 
-// Health check endpoint
+// Health check
 app.get('/api/health', async (req, res) => {
   try {
-    const pool = await getPool();
-    res.json({
+    await getPool();
+    return res.json({
       status: 'UP',
-      system: 'SafeStay Full-Stack Platform',
-      database: 'Microsoft SQL Server 2022 (Connected)',
-      timestamp: new Date()
+      system: 'SafeStay API',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
     });
   } catch (err) {
-    res.status(500).json({
+    return res.status(500).json({
       status: 'DOWN',
-      system: 'SafeStay Full-Stack Platform',
-      database: 'Disconnected: ' + err.message
+      system: 'SafeStay API',
+      database: 'disconnected',
     });
   }
 });
@@ -83,30 +90,42 @@ app.use('/api/community', communityRoutes);
 app.use('/api/maps', mapsRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/transactions', transactionsRoutes);
+app.use('/api/vouchers', vouchersRoutes);
+app.use('/api/messages', messagesRoutes);
+app.use('/api/notifications', notificationsRoutes);
 
-// Fallback error handler
+// Fallback error handler (never leaks secrets)
 app.use((err, req, res, next) => {
-  console.error('[SafeStay Unhandled Error]', err);
+  console.error('[SafeStay Unhandled Error]', err.message);
   res.status(500).json({
     success: false,
-    message: 'Đã xảy ra lỗi nội bộ trên hệ thống SafeStay.',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+    message: 'Hệ thống đang gặp gián đoạn. Vui lòng thử lại sau.',
   });
 });
 
 const PORT = parseInt(process.env.PORT, 10) || 5000;
 
-server.listen(PORT, async () => {
-  console.log(`\n======================================================`);
-  console.log(`🚀 SafeStay Backend API Server running on port ${PORT}`);
-  console.log(`📡 URL: http://localhost:${PORT}`);
-  console.log(`🌐 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`======================================================\n`);
+if (require.main === module) {
+  server.listen(PORT, async () => {
+    console.log(`\n======================================================`);
+    console.log(`SafeStay Backend API running on http://localhost:${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`LLM Provider: ${process.env.LLM_PROVIDER || 'gemini'}`);
+    console.log(`======================================================\n`);
 
-  // Verify MSSQL Connection on startup
-  try {
-    await getPool();
-  } catch (e) {
-    console.error('Warning: Could not establish initial SQL connection:', e.message);
-  }
-});
+    try {
+      await getPool();
+      await expireOverdueVoucherHolds();
+    } catch (e) {
+      console.error('Warning: Initial SQL check failed:', e.message);
+    }
+
+    // Periodic idempotent voucher hold expiry job (every 5 minutes)
+    const expiryTimer = setInterval(() => {
+      expireOverdueVoucherHolds().catch((e) => console.warn('[Voucher Expiry Job]', e.message));
+    }, 5 * 60 * 1000);
+    if (expiryTimer.unref) expiryTimer.unref();
+  });
+}
+
+module.exports = { app, server, io };

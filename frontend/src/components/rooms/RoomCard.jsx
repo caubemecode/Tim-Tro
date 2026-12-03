@@ -1,178 +1,178 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   MapPin,
   Maximize2,
-  Users,
-  ShieldCheck,
-  AlertTriangle,
+  Heart,
   GitCompare,
-  ArrowUpRight,
+  ImageOff,
+  Tag,
+  Check,
 } from 'lucide-react';
-import {
-  estimateMonthlyCost,
-  formatMillion,
-  resolveRoomPhoto,
-} from '../../data/fallbackData';
+import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
-export default function RoomCard({ room, index = 0, onAddToCompare }) {
-  const id = room.MaTin || room.PhongTroId;
-  const photo = resolveRoomPhoto(room, index);
-  const cost = estimateMonthlyCost(room, 1);
+export function formatVndPrice(amount) {
+  if (amount === null || amount === undefined || Number.isNaN(Number(amount))) return 'Chưa rõ';
+  return `${Math.round(Number(amount)).toLocaleString('vi-VN')} đ`;
+}
 
-  const rawDist =
-    room.distanceToTargetUniversity?.distanceKm ?? room.KhoangCachKm;
-  const distanceText =
-    rawDist != null
-      ? `${String(Number(rawDist).toFixed(2)).replace(/\.?0+$/, '').replace('.', ',')} km`
-      : 'Gần trường';
+export default function RoomCard({ room, onAddToCompare, isInCompare = false, onSaveChange }) {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const id = room.MaTin;
 
-  const campusName =
-    room.distanceToTargetUniversity?.universityName ||
-    room.TruongGanNhat ||
-    'HaUI CS1';
+  const [imgBroken, setImgBroken] = useState(false);
+  const [saved, setSaved] = useState(Boolean(room.isSaved));
+  const [saving, setSaving] = useState(false);
 
-  const floodStatus = room.MucDoNgap || 'An toàn';
-  const isSafeFlood = floodStatus === 'An toàn' || floodStatus === 'Thấp';
+  const hasPhoto = Boolean(room.thumbnail) && !imgBroken;
+  const distInfo = room.distanceToTargetUniversity;
+  const bestVoucher = room.bestVoucher || null;
+  const voucherBadgeText = bestVoucher
+    ? Number(bestVoucher.discountAmount) > 0
+      ? `Giảm ${Math.round(Number(bestVoucher.discountAmount) / 1000).toLocaleString('vi-VN')}k tháng đầu`
+      : (bestVoucher.badgeText || '').replace(/\s*tiền thuê$/i, '')
+    : null;
+  const costTotals = room.costCalculation?.totals;
+  const hasMissingFees = Boolean(room.costCalculation?.hasMissingFees);
 
-  const amenities = Array.isArray(room.TienIch)
-    ? room.TienIch.slice(0, 3)
-    : ['Công tơ riêng', 'Nóng lạnh', 'An ninh'];
+  const handleSaveToggle = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate(`/login?next=${encodeURIComponent(`/rooms/${id}`)}`);
+      return;
+    }
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await api.post(`/rooms/${id}/favorite`);
+      if (res.data.success) {
+        setSaved(res.data.saved);
+        if (onSaveChange) onSaveChange(id, res.data.saved);
+      }
+    } catch {
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCompareClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (onAddToCompare) {
+      onAddToCompare(room);
+    } else {
+      navigate(`/compare?ids=${id}`);
+    }
+  };
 
   return (
-    <article className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden ss-card-shadow hover:border-blue-300 hover:shadow-md transition-all flex flex-col">
-      {/* Image Header */}
-      <Link to={`/rooms/${id}`} className="relative block aspect-[16/10] overflow-hidden bg-slate-100">
-        <img
-          src={photo.src}
-          srcSet={photo.srcSet}
-          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-          width={photo.width}
-          height={photo.height}
-          alt={photo.alt || room.TieuDe}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-        />
-
-        {/* Top badges */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-600 text-white shadow-sm">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Đã duyệt
-          </span>
-
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold shadow-sm ${
-              isSafeFlood
-                ? 'bg-white/95 text-emerald-700 border border-emerald-200'
-                : 'bg-amber-50/95 text-amber-800 border border-amber-200'
-            }`}
-          >
-            {!isSafeFlood && <AlertTriangle className="w-3 h-3 text-amber-600" />}
-            {isSafeFlood ? 'Đường ít ngập' : 'Lưu ý mưa lớn'}
-          </span>
-        </div>
-
-        {/* Bottom distance chip */}
-        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900/80 text-white backdrop-blur-sm">
-            <MapPin className="w-3.5 h-3.5 text-sky-300 shrink-0" />
-            Cách {campusName} {distanceText}
-          </span>
-          {room.LoaiPhong && (
-            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-white/90 text-slate-800">
-              {room.LoaiPhong}
-            </span>
+    <article className="group ss-card p-2.5 flex flex-col">
+      <div className="relative aspect-[16/11] rounded-[16px] bg-white overflow-hidden">
+        <Link to={`/rooms/${id}`} className="block w-full h-full">
+          {hasPhoto ? (
+            <img
+              src={room.thumbnail}
+              alt={room.TieuDe}
+              decoding="async"
+              onError={() => setImgBroken(true)}
+              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#6b7182] bg-white">
+              <ImageOff className="w-7 h-7" />
+              <span className="text-xs font-medium">Chưa có ảnh</span>
+            </div>
           )}
-        </div>
-      </Link>
+        </Link>
 
-      {/* Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
-        <div className="space-y-2">
-          {/* Price + Area row */}
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <span className="text-lg font-bold text-[#006ce4] font-mono">
-                {formatMillion(room.GiaThueThang)}
+        {bestVoucher && (
+          <div className="absolute top-2.5 left-2.5 pointer-events-none max-w-[calc(100%-58px)]" title={bestVoucher.badgeText}>
+            <span className="ss-pill shadow-sm truncate max-w-full">
+              <Tag className="w-3 h-3 shrink-0" />
+              <span className="truncate">{voucherBadgeText}</span>
+            </span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleSaveToggle}
+          disabled={saving}
+          aria-label={saved ? 'Bỏ lưu phòng' : 'Lưu phòng'}
+          aria-pressed={saved}
+          className={`absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center border shadow-sm transition-colors ${
+            saved
+              ? 'bg-[#0e3a2c] text-[#c4f26a] border-[#0e3a2c]'
+              : 'bg-white/95 text-[#1b1b4d] border-[rgba(27,27,77,0.12)] hover:border-[#1b1b4d]'
+          }`}
+        >
+          <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
+        </button>
+
+        {distInfo?.distanceKm !== null && distInfo?.distanceKm !== undefined && (
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none flex">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#1b1b4d]/90 text-white leading-snug">
+              <MapPin className="w-3 h-3 text-[#c4f26a] shrink-0" />
+              <span>{distInfo.distanceLabel}</span>
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="px-2 pt-3.5 pb-1.5 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6b7182]">
+            <span className="truncate font-medium text-[#545a6b]">
+              {room.TenKhuVuc || 'Khu vực HaUI'}
+            </span>
+            {room.DienTich && (
+              <span className="inline-flex items-center gap-1 font-semibold text-[#1b1b4d] shrink-0 tabular-nums">
+                <Maximize2 className="w-3 h-3 text-[#6b7182]" />
+                {room.DienTich} m²
               </span>
-              <span className="text-xs text-slate-500">/tháng</span>
-            </div>
-            <div className="flex items-center gap-2.5 text-xs text-slate-600 font-medium">
-              {room.DienTich && (
-                <span className="inline-flex items-center gap-1">
-                  <Maximize2 className="w-3.5 h-3.5 text-slate-400" />
-                  {room.DienTich} m²
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-slate-400" />
-                {room.SoNguoiToiDa || 2} người
-              </span>
-            </div>
+            )}
           </div>
 
-          {/* Title */}
-          <h3 className="text-[16px] font-semibold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#006ce4] transition-colors">
-            <Link to={`/rooms/${id}`}>{room.TieuDe}</Link>
+          <h3 className="font-sans text-[15px] font-semibold text-[#1b1b4d] leading-snug line-clamp-2 group-hover:underline underline-offset-2">
+            <Link to={`/rooms/${id}`} className="focus:outline-none">
+              {room.TieuDe}
+            </Link>
           </h3>
 
-          {/* Location */}
-          <p className="text-xs text-slate-500 truncate">
-            {room.DiaChiChiTiet || room.TenKhuVuc || 'Bắc Từ Liêm, Hà Nội'}
-          </p>
-
-          {/* Amenity chips */}
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {amenities.map((item) => (
-              <span
-                key={item}
-                className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
+          <p className="text-xs text-[#545a6b] truncate">{room.DiaChiChiTiet}</p>
         </div>
 
-        {/* Agoda-style Transparent Total Cost Box + Actions */}
-        <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
-          <div className="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
-            <span className="text-slate-600">
-              {room.TronGoi ? 'Trọn gói điện nước:' : 'Tổng thực trả dự kiến:'}
-            </span>
-            <strong className="font-semibold text-slate-900 font-mono">
-              ~{formatMillion(cost.total)}/tháng
+        <div className="pt-2.5 border-t border-[rgba(27,27,77,0.09)] space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#545a6b]">
+            <span>{hasMissingFees ? 'Ước tính (chưa đủ phí):' : 'Ước tính cả tháng (1 người):'}</span>
+            <strong className="font-mono font-semibold text-[#1b1b4d] tabular-nums">
+              {costTotals ? `~${formatVndPrice(costTotals.monthlyTotal)}` : 'Xem chi tiết'}
             </strong>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              to={`/rooms/${id}`}
-              className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#006ce4] hover:bg-[#0057b8] text-white text-xs font-semibold transition-colors"
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div>
+              <p className="font-sans text-[17px] font-bold text-[#1b1b4d] tabular-nums leading-none">
+                {formatVndPrice(room.GiaThue)}
+                <span className="text-[11.5px] font-normal text-[#6b7182]">/tháng</span>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCompareClick}
+              className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold border transition-colors ${
+                isInCompare
+                  ? 'bg-[#0e3a2c] text-white border-[#0e3a2c]'
+                  : 'bg-white text-[#1b1b4d] border-[#1b1b4d] hover:bg-[#1b1b4d] hover:text-white'
+              }`}
             >
-              Xem chi tiết
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-            {onAddToCompare ? (
-              <button
-                type="button"
-                onClick={() => onAddToCompare(room)}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-slate-200 hover:border-[#006ce4] hover:text-[#006ce4] text-slate-700 text-xs font-semibold bg-white transition-colors"
-              >
-                <GitCompare className="w-3.5 h-3.5" />
-                So sánh
-              </button>
-            ) : (
-              <Link
-                to={`/compare?ids=${id}`}
-                className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-slate-200 hover:border-[#006ce4] hover:text-[#006ce4] text-slate-700 text-xs font-semibold bg-white transition-colors"
-              >
-                <GitCompare className="w-3.5 h-3.5" />
-                So sánh
-              </Link>
-            )}
+              {isInCompare ? <Check className="w-3.5 h-3.5" /> : <GitCompare className="w-3.5 h-3.5" />}
+              <span>{isInCompare ? 'Đã chọn' : 'So sánh'}</span>
+            </button>
           </div>
         </div>
       </div>

@@ -1,101 +1,83 @@
 const express = require('express');
+const { getPool, sql } = require('../config/db');
+const { authenticateToken } = require('../middleware/auth');
+
 const router = express.Router();
-const { query } = require('../config/db');
-const { authenticateJWT } = require('../middleware/auth');
 
-router.use(authenticateJWT);
+function isSimulatedDepositAllowed() {
+  return process.env.NODE_ENV === 'test' && process.env.ALLOW_SIMULATED_DEPOSIT === 'true';
+}
 
-/**
- * POST /api/transactions/deposit - Create a deposit request
- */
-router.post('/deposit', async (req, res) => {
-  try {
-    const userId = req.user.MaNguoiDung;
-    const { maTin, soTienCoc, dieuKien } = req.body;
-
-    if (!maTin || !soTienCoc) {
-      return res.status(400).json({ success: false, message: 'Vui lòng cung cấp mã phòng và số tiền cọc.' });
-    }
-
-    // Check profile completion (prompt requirement: must complete profile before sensitive transaction)
-    if (!req.user.HoanThienHoSo) {
-      return res.status(403).json({
-        success: false,
-        requireProfileCompletion: true,
-        message: 'Bạn cần hoàn thiện thông tin liên hệ trong hồ sơ cá nhân trước khi thực hiện giao dịch đặt cọc giữ phòng.'
-      });
-    }
-
-    const roomRes = await query(`SELECT MaTin, MaChutro, TieuDe, TienCoc, PhongTrong FROM [dbo].[TINDANG] WHERE MaTin = @maTin`, { maTin: parseInt(maTin, 10) });
-    if (roomRes.recordset.length === 0) {
-      return res.status(404).json({ success: false, message: 'Không tìm thấy phòng trọ.' });
-    }
-    const room = roomRes.recordset[0];
-
-    const depositCode = 'DEP_' + Date.now().toString(36).toUpperCase();
-
-    const insertRes = await query(
-      `INSERT INTO [dbo].[DATCOC] (MaTin, MaNguoiThue, MaChutro, SoTienCoc, DieuKien, TrangThai, MaGiaoDich)
-       OUTPUT INSERTED.MaDatCoc
-       VALUES (@maTin, @userId, @chutroId, @soTienCoc, @dieuKien, 'CHO_THANH_TOAN', @depositCode)`,
-      {
-        maTin: room.MaTin,
-        userId,
-        chutroId: room.MaChutro,
-        soTienCoc: parseFloat(soTienCoc),
-        dieuKien: dieuKien || 'Tiền đặt cọc giữ phòng trong 7 ngày. Hoàn lại 100% nếu phát hiện phòng không đúng mô tả khi nhận phòng.',
-        depositCode
-      }
-    );
-
-    const depositId = insertRes.recordset[0].MaDatCoc;
-
-    // Create VietQR payload format for display
-    const qrInfo = {
-      bankName: 'Ngân hàng TMCP Quân Đội (MB Bank)',
-      accountNumber: '0912345678',
-      accountName: 'CONG TY SAFESTAY VIETNAM',
-      amount: parseFloat(soTienCoc),
-      description: `SAFESTAY COC PHONG ${room.MaTin} ${depositCode}`,
-      qrImageUrl: `https://api.vietqr.io/image/970422-0912345678-compact2.jpg?amount=${soTienCoc}&addInfo=SAFESTAY%20COC%20${depositCode}&accountName=SAFESTAY%20VIETNAM`,
-      sandboxNotice: 'CHẾ ĐỘ THỬ NGHIỆM (SANDBOX): Quý khách có thể bấm nút "Mô phỏng thanh toán thành công" để kiểm thử luồng nghiệp vụ.'
-    };
-
-    return res.status(201).json({
-      success: true,
-      message: 'Đã tạo yêu cầu đặt cọc giữ phòng thành công!',
-      depositId,
-      depositCode,
-      qrInfo
+router.post('/deposit', authenticateToken, async (req, res) => {
+  if (!isSimulatedDepositAllowed()) {
+    return res.status(410).json({
+      success: false,
+      code: 'SIMULATED_DEPOSIT_DISABLED',
+      message:
+        'SafeStay không hỗ trợ đặt cọc online mô phỏng. Hãy xem phòng trực tiếp, dùng ưu đãi tháng đầu và đối chiếu xác nhận với chủ trọ khi ký thuê.',
     });
-  } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
   }
+
+  return res.status(501).json({
+    success: false,
+    message: 'Cổng thanh toán đặt cọc trực tuyến chưa được tích hợp.',
+  });
 });
 
 /**
- * POST /api/transactions/mock-confirm - Sandbox payment simulation
+ * 2. POST /api/transactions/mock-confirm
+ * Strictly disabled outside test flag so simulated records can never mark a room paid or rented.
  */
-router.post('/mock-confirm', async (req, res) => {
-  try {
-    const { depositId } = req.body;
-    if (!depositId) {
-      return res.status(400).json({ success: false, message: 'Thiếu mã đặt cọc.' });
-    }
-
-    await query(
-      `UPDATE [dbo].[DATCOC]
-       SET TrangThai = 'DA_THANH_TOAN', NgayCapNhat = GETDATE()
-       WHERE MaDatCoc = @id`,
-      { id: parseInt(depositId, 10) }
-    );
-
-    return res.json({
-      success: true,
-      message: 'Mô phỏng thanh toán thành công! Trạng thái đặt cọc đã chuyển sang "ĐÃ THANH TOÁN".'
+router.post('/mock-confirm', authenticateToken, async (req, res) => {
+  if (!isSimulatedDepositAllowed()) {
+    return res.status(410).json({
+      success: false,
+      code: 'MOCK_CONFIRM_DISABLED',
+      message: 'Xác nhận thanh toán mô phỏng đã bị tắt trên hệ thống.',
     });
+  }
+  return res.status(403).json({
+    success: false,
+    message: 'Không dùng xác nhận mô phỏng làm căn cứ đã trả tiền hoặc đã thuê.',
+  });
+});
+
+/**
+ * 3. GET /api/transactions/my
+ * Preserves read-only historical DATCOC records without claiming simulated entries are paid/rented.
+ */
+router.get('/my', authenticateToken, async (req, res) => {
+  try {
+    const pool = await getPool();
+    const uid = req.user.userId;
+
+    const result = await pool
+      .request()
+      .input('uid', sql.Int, uid)
+      .query(`
+        SELECT d.MaDatCoc, d.MaTin, d.MaNguoiThue, d.MaChutro, d.SoTienCoc, d.DieuKien,
+               d.TrangThai, d.MaGiaoDich, d.NgayTao,
+               t.TieuDe AS TenPhong, t.DiaChiChiTiet,
+               uChu.HoTen AS TenChuTro, uThue.HoTen AS TenNguoiThue,
+               (SELECT TOP 1 PhuongThuc FROM GIAODICH g WHERE g.MaDatCoc = d.MaDatCoc ORDER BY g.NgayTao DESC) AS PhuongThuc
+        FROM DATCOC d
+        JOIN TINDANG t ON d.MaTin = t.MaTin
+        JOIN NGUOIDUNG uChu ON d.MaChutro = uChu.MaNguoiDung
+        JOIN NGUOIDUNG uThue ON d.MaNguoiThue = uThue.MaNguoiDung
+        WHERE d.MaNguoiThue = @uid OR d.MaChutro = @uid
+        ORDER BY d.NgayTao DESC
+      `);
+
+    const deposits = result.recordset.map((row) => ({
+      ...row,
+      isHistoricalSimulated: row.PhuongThuc === 'SANDBOX_MOCK' || row.PhuongThuc === 'CHUYEN_KHOAN_QR',
+      verifiedRentalProof: false,
+    }));
+
+    return res.json({ success: true, deposits });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    console.error('[Get Transactions Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Chưa tải được lịch sử giao dịch cũ.' });
   }
 });
 

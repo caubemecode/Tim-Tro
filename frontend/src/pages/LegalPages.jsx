@@ -3,68 +3,84 @@ import { Link } from 'react-router-dom';
 
 export function PrivacyPage() {
   return (
-    <section className="ss-legal">
-      <div className="wrap">
-        <h1>Chính sách bảo mật SafeStay</h1>
-        <p className="t-lead muted">
-          Cập nhật năm 2026 · Dự án hệ thống hỗ trợ tìm phòng trọ và kết nối người ở ghép cho sinh viên HaUI.
-        </p>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 sm:p-8 space-y-5 text-sm text-[#1b1b4d] leading-relaxed">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1b1b4d]">Chính sách bảo mật</h1>
+          <p className="text-xs text-[#6b7182] mt-1">Áp dụng cho toàn bộ người dùng khách hàng, chủ trọ và quản trị trên SafeStay.</p>
+        </div>
 
-        <h2>1. Dữ liệu tài khoản được thu thập</h2>
-        <p>
-          SafeStay chỉ lưu thông tin cần thiết để xác thực người dùng, đăng tin phòng trọ và gợi ý người ở ghép: họ tên, địa chỉ email, vai trò tài khoản, tùy chọn khu vực và lối sống sinh hoạt do người dùng tự khai báo.
-        </p>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">1. Thông tin tài khoản thu thập</h2>
+          <p>
+            SafeStay lưu trữ thông tin cần thiết để đăng nhập, liên hệ xem phòng, quản lý tin cho thuê và ghép bạn ở cùng: họ tên, email, số điện thoại và thông tin liên kết Google/Facebook khi bạn chủ động chọn đăng nhập nhanh.
+          </p>
+        </section>
 
-        <h2>2. Bảo mật mật khẩu và phiên đăng nhập</h2>
-        <ul>
-          <li>Mật khẩu được băm một chiều trên máy chủ, không lưu dạng văn bản thuần.</li>
-          <li>Phiên truy cập sử dụng mã thông báo JWT có thời hạn và kiểm tra phân quyền tại mọi điểm cuối quản trị.</li>
-          <li>Mã xác thực OTP đăng ký có hiệu lực 5 phút và chỉ dùng một lần.</li>
-        </ul>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">2. Bảo vệ mật khẩu & quyền riêng tư</h2>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Mật khẩu và mã xác minh OTP đều được mã hóa một chiều trên máy chủ.</li>
+            <li>Số điện thoại và email trong mục Ở ghép được ẩn mặc định cho tới khi hai bên đồng ý kết nối.</li>
+            <li>Người dùng có thể xóa lịch sử tra cứu cá nhân tại mục Hỏi về phòng bất cứ lúc nào.</li>
+          </ul>
+        </section>
 
-        <h2>3. Quyền riêng tư khi phản ánh cộng đồng</h2>
-        <p>
-          Người dùng có thể bật chế độ ẩn danh khi gửi cảnh báo đặt cọc hoặc phản ánh tuyến đường ngập. Thông tin tài khoản gửi bài chỉ hiển thị với quản trị viên để chống lạm dụng.
-        </p>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">3. Phản ánh khu vực ẩn danh</h2>
+          <p>
+            Khi bạn chọn đăng phản ánh ẩn danh (ví dụ cảnh báo thu cọc bất thường hoặc điểm ngập nước), tên của bạn không hiển thị công khai và bài ẩn danh tự động đóng sau 48 giờ.
+          </p>
+        </section>
 
-        <div className="btn-row">
-          <Link className="btn btn--secondary" to="/">Quay lại trang chủ</Link>
+        <div className="pt-2">
+          <Link to="/" className="inline-flex items-center px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold text-[#15162e] hover:border-[#1b1b4d]">
+            ← Quay lại trang chủ
+          </Link>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
 export function TermsPage() {
   return (
-    <section className="ss-legal">
-      <div className="wrap">
-        <h1>Điều khoản sử dụng SafeStay</h1>
-        <p className="t-lead muted">
-          Quy định đăng tin phòng trọ, kết nối ở ghép và sử dụng trợ lý SafeStay AI.
-        </p>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+      <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 sm:p-8 space-y-5 text-sm text-[#1b1b4d] leading-relaxed">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1b1b4d]">Điều khoản sử dụng</h1>
+          <p className="text-xs text-[#6b7182] mt-1">Quy định sử dụng dành cho khách tìm phòng, chủ nhà trọ và ban quản trị.</p>
+        </div>
 
-        <h2>1. Trách nhiệm đối với tin đăng</h2>
-        <p>
-          Chủ trọ chịu trách nhiệm về tính trung thực của giá phòng, đơn giá điện nước, diện tích và tình trạng phòng trống. Mọi tin đăng phải qua kiểm duyệt trước khi hiển thị công khai.
-        </p>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">1. Quy định đăng tin của chủ trọ</h2>
+          <p>
+            Chủ trọ cam kết đăng đúng ảnh thực tế, địa chỉ, tiền thuê hàng tháng và đơn giá điện, nước, dịch vụ, gửi xe. Tin đăng mới hoặc chỉnh sửa thông tin giá đều qua bước kiểm duyệt trước khi hiển thị công khai.
+          </p>
+        </section>
 
-        <h2>2. Quy tắc an toàn giao dịch</h2>
-        <ul>
-          <li>Sinh viên không chuyển tiền đặt cọc khi chưa xem phòng thực tế và xác minh chủ nhà.</li>
-          <li>SafeStay không thu phí môi giới từ sinh viên tìm phòng trên nền tảng.</li>
-          <li>Tin đăng vi phạm hoặc sai lệch giá sẽ bị ẩn và ghi nhận trong nhật ký quản trị.</li>
-        </ul>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">2. Xem phòng và nhận ưu đãi tháng đầu</h2>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Khách thuê xem phòng trực tiếp và làm việc với chủ nhà, không chuyển tiền giữ chỗ online khi chưa kiểm tra phòng thực tế.</li>
+            <li>Ưu đãi tháng đầu là khoản giảm trực tiếp vào tiền thuê tháng đầu tiên khi hai bên ký hợp đồng thuê ngoài thực tế.</li>
+            <li>Nếu phát sinh sai lệch so với mức giảm đã giữ suất, khách hàng hoặc chủ trọ gửi báo chênh lệch để quản trị viên kiểm tra xử lý.</li>
+          </ul>
+        </section>
 
-        <h2>3. Phạm vi tư vấn của Chatbot AI</h2>
-        <p>
-          Trợ lý SafeStay AI chỉ tổng hợp và so sánh dựa trên tin đăng đã duyệt cùng dữ liệu cảnh báo ngập hiện có trong cơ sở dữ liệu. Người thuê cần đối chiếu trực tiếp điều khoản hợp đồng trước khi ký kết.
-        </p>
+        <section className="space-y-1.5">
+          <h2 className="text-base font-bold text-[#1b1b4d]">3. Tra cứu tại mục Hỏi về phòng</h2>
+          <p>
+            Mục Hỏi về phòng tổng hợp dữ liệu từ các tin phòng đang mở cho thuê và danh sách điểm từng ghi nhận ngập để bạn tham khảo nhanh trước khi đặt lịch xem trực tiếp.
+          </p>
+        </section>
 
-        <div className="btn-row">
-          <Link className="btn btn--secondary" to="/">Quay lại trang chủ</Link>
+        <div className="pt-2">
+          <Link to="/" className="inline-flex items-center px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold text-[#15162e] hover:border-[#1b1b4d]">
+            ← Quay lại trang chủ
+          </Link>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

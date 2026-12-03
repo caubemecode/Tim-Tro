@@ -2,31 +2,51 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: '/api',
+  timeout: 15000,
   headers: {
-    'Content-Type': 'application/json'
-  }
+    'Content-Type': 'application/json',
+  },
 });
 
-// Request interceptor to attach JWT token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('safestay_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    const guestToken = localStorage.getItem('safestay_guest_token');
+    if (guestToken && !token) {
+      config.headers['X-SafeStay-Guest-Token'] = guestToken;
+    }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor to catch 401
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.guestToken) {
+      localStorage.setItem('safestay_guest_token', response.data.guestToken);
+    }
+    return response;
+  },
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // Do not clear token if on login or checking me
-      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
-        // Option to handle logout if token expired
+    const status = error.response?.status;
+    const code = error.response?.data?.code;
+    if (status === 401 || code === 'ACCOUNT_LOCKED') {
+      const hadToken = Boolean(localStorage.getItem('safestay_token'));
+      if (hadToken && !window.location.pathname.startsWith('/login')) {
+        localStorage.removeItem('safestay_token');
+        window.dispatchEvent(
+          new CustomEvent('safestay:session-ended', {
+            detail: {
+              reason: code === 'ACCOUNT_LOCKED' ? 'locked' : 'expired',
+              message:
+                error.response?.data?.message ||
+                'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+            },
+          })
+        );
       }
     }
     return Promise.reject(error);

@@ -1,13 +1,11 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider, useAuth, getDefaultRouteForRole } from './context/AuthContext';
 
-// Layout & HomePage stay eager so initial homepage render is synchronous
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 
-// Lazy-load secondary routes so homepage JS stays lean
 const RoomsListPage = lazy(() => import('./pages/RoomsListPage'));
 const RoomDetailPage = lazy(() => import('./pages/RoomDetailPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
@@ -25,17 +23,23 @@ const TermsPage = lazy(() => import('./pages/LegalPages').then((m) => ({ default
 
 function ProtectedRoute({ children, requiredRoles = [] }) {
   const { user, loading, isAuthenticated } = useAuth();
+  const location = useLocation();
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-sm">Đang tải...</div>;
+    return (
+      <div className="min-h-[60svh] flex items-center justify-center text-sm text-[#545a6b]">
+        Đang kiểm tra phiên đăng nhập...
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    const nextUrl = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?next=${nextUrl}`} replace />;
   }
 
   if (requiredRoles.length > 0 && !requiredRoles.includes(user.VaiTro)) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getDefaultRouteForRole(user.VaiTro)} replace />;
   }
 
   return children;
@@ -43,8 +47,27 @@ function ProtectedRoute({ children, requiredRoles = [] }) {
 
 function RouteFallback() {
   return (
-    <div className="wrap" style={{ paddingBlock: '96px' }}>
-      <p>Đang tải trang...</p>
+    <div className="ss-wrap py-16 text-sm text-[#545a6b]">
+      Đang tải nội dung...
+    </div>
+  );
+}
+
+function SessionBanner() {
+  const { sessionNotice, clearSessionNotice } = useAuth();
+  if (!sessionNotice) return null;
+  return (
+    <div role="alert" className="bg-[#ffe58c] border-b border-[rgba(27,27,77,0.12)] px-4 py-2.5 text-xs sm:text-sm text-[#1b1b4d]">
+      <div className="ss-wrap flex items-center justify-between gap-3">
+        <span className="font-medium">{sessionNotice}</span>
+        <button
+          type="button"
+          onClick={clearSessionNotice}
+          className="font-semibold underline underline-offset-2 shrink-0"
+        >
+          Đóng
+        </button>
+      </div>
     </div>
   );
 }
@@ -54,9 +77,10 @@ function AppShell() {
   const isHome = location.pathname === '/';
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-white text-[#15162e] overflow-x-clip">
       <Header />
-      <main id="top" className={isHome ? undefined : 'main-subpage'}>
+      <SessionBanner />
+      <main id="top" className={isHome ? 'flex-1' : 'flex-1 main-subpage'}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -67,13 +91,14 @@ function AppShell() {
             <Route path="/roommates" element={<RoommatesPage />} />
             <Route path="/chatbot" element={<ChatbotPage />} />
             <Route path="/community" element={<CommunityPage />} />
+            <Route path="/feedback" element={<CommunityPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
 
             <Route
               path="/landlord"
               element={
-                <ProtectedRoute requiredRoles={['CHUTRO', 'QUANTRIVIEN']}>
+                <ProtectedRoute requiredRoles={['CHUTRO']}>
                   <LandlordDashboardPage />
                 </ProtectedRoute>
               }
@@ -90,6 +115,7 @@ function AppShell() {
 
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+
             <Route
               path="/profile"
               element={
@@ -104,7 +130,7 @@ function AppShell() {
         </Suspense>
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
 

@@ -99,18 +99,18 @@ router.post('/posts', optionalAuth, async (req, res) => {
     return res.status(201).json({
       success: true,
       message: isAnonymous
-        ? 'Phản ánh ẩn danh của bạn đã được đăng thành công (hiển thị công khai trong 48 giờ).'
-        : 'Phản ánh của bạn đã được chia sẻ lên Cộng đồng SafeStay thành công!',
+        ? 'Đã đăng phản ánh ẩn danh (hiển thị trong 48 giờ).'
+        : 'Đã đăng phản ánh của bạn.',
       postId: insertRes.recordset[0].MaPhanAnh
     });
   } catch (err) {
     console.error('Create community post error:', err);
-    return res.status(500).json({ success: false, message: 'Lỗi gửi phản ánh: ' + err.message });
+    return res.status(500).json({ success: false, message: 'Chưa gửi được phản ánh lúc này.' });
   }
 });
 
 /**
- * POST /api/community/posts/:id/verify - Confirm / Upvote post reliability
+ * POST /api/community/posts/:id/verify - Confirm post accuracy
  */
 router.post('/posts/:id/verify', authenticateJWT, async (req, res) => {
   try {
@@ -118,14 +118,13 @@ router.post('/posts/:id/verify', authenticateJWT, async (req, res) => {
     const userId = req.user.MaNguoiDung;
     const { agree = true, comment = '' } = req.body;
 
-    // Check duplicate vote
     const existing = await query(
       `SELECT Id FROM [dbo].[XACNHANPHANANH] WHERE MaPhanAnh = @postId AND MaNguoiDung = @userId`,
       { postId, userId }
     );
 
     if (existing.recordset.length > 0) {
-      return res.status(400).json({ success: false, message: 'Bạn đã đánh giá mức độ tin cậy của phản ánh này rồi.' });
+      return res.status(400).json({ success: false, message: 'Bạn đã xác nhận phản ánh này trước đó.' });
     }
 
     await query(
@@ -142,9 +141,44 @@ router.post('/posts/:id/verify', authenticateJWT, async (req, res) => {
       { postId }
     );
 
-    return res.json({ success: true, message: 'Cảm ơn bạn đã đóng góp xác thực độ tin cậy cho cộng đồng!' });
+    return res.json({ success: true, message: 'Đã ghi nhận xác nhận của bạn.' });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message });
+    return res.status(500).json({ success: false, message: 'Chưa cập nhật được xác nhận.' });
+  }
+});
+
+/**
+ * DELETE /api/community/posts/:id
+ * Author or QUANTRIVIEN can hide/remove inaccurate or spam feedback posts.
+ */
+router.delete('/posts/:id', authenticateJWT, async (req, res) => {
+  try {
+    const postId = parseInt(req.params.id, 10);
+    const cur = await query(
+      `SELECT MaPhanAnh, MaNguoiDung FROM [dbo].[PHANANHCONGDONG] WHERE MaPhanAnh = @postId`,
+      { postId }
+    );
+
+    if (cur.recordset.length === 0) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy bài phản ánh.' });
+    }
+
+    const post = cur.recordset[0];
+    const isOwner = post.MaNguoiDung && Number(post.MaNguoiDung) === Number(req.user.MaNguoiDung);
+    const isAdmin = req.user.VaiTro === 'QUANTRIVIEN';
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ success: false, message: 'Bạn không có quyền gỡ bài phản ánh này.' });
+    }
+
+    await query(
+      `UPDATE [dbo].[PHANANHCONGDONG] SET TrangThai = 'BI_TU_CHOI' WHERE MaPhanAnh = @postId`,
+      { postId }
+    );
+
+    return res.json({ success: true, message: isAdmin ? 'Đã gỡ bài phản ánh khỏi trang công khai.' : 'Đã xóa bài phản ánh của bạn.' });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Chưa gỡ được bài phản ánh.' });
   }
 });
 

@@ -15,7 +15,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
   const explanations = [];
   let score = 0;
 
-  // 1. Budget Compatibility (Weight: 25%)
   const budgetA = parseFloat(profileA.NganSachToiDa) || 2000000;
   const budgetB = parseFloat(profileB.NganSachToiDa) || 2000000;
   const budgetDiff = Math.abs(budgetA - budgetB);
@@ -44,7 +43,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
     });
   }
 
-  // 2. Location Compatibility (Weight: 20%)
   const locA = (profileA.KhuVucMongMuon || '').toLowerCase();
   const locB = (profileB.KhuVucMongMuon || '').toLowerCase();
   // Check common keywords (Nhổn, Minh Khai, Cầu Diễn, Tây Tựu, HaUI, v.v.)
@@ -75,7 +73,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
   }
   score += locationPoints;
 
-  // 3. Sleep / Living Schedule (Weight: 20%)
   const scheduleA = profileA.GioNgu || '23:00 - 07:00';
   const scheduleB = profileB.GioNgu || '23:00 - 07:00';
   let schedulePoints = 0;
@@ -96,7 +93,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
   }
   score += schedulePoints;
 
-  // 4. Cleanliness Level (Weight: 15%)
   const cleanA = parseInt(profileA.MucDoGonGang, 10) || 4;
   const cleanB = parseInt(profileB.MucDoGonGang, 10) || 4;
   const cleanDiff = Math.abs(cleanA - cleanB);
@@ -118,7 +114,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
     });
   }
 
-  // 5. Smoking Habit (Weight: 10%) - Critical for students
   const smokeA = profileA.HutThuoc ? true : false;
   const smokeB = profileB.HutThuoc ? true : false;
   let smokePoints = 0;
@@ -139,7 +134,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
   }
   score += smokePoints;
 
-  // 6. Lifestyle (Cooking, Pet, Guests) (Weight: 10%)
   let lifestyleMatches = 0;
   let totalLifestyleCriteria = 3;
 

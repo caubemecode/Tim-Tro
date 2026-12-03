@@ -1,12 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import { 
-  Search, Filter, SlidersHorizontal, ArrowUpDown, 
-  MapPin, X, Check, GitCompare, Building, ChevronDown
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import {
+  Search,
+  SlidersHorizontal,
+  Map as MapIcon,
+  List,
+  X,
+  GitCompare,
+  AlertCircle,
+  RefreshCw,
+  Tag,
 } from 'lucide-react';
 import api from '../services/api';
 import RoomCard from '../components/rooms/RoomCard';
-import { FALLBACK_ROOMS, FALLBACK_UNIVERSITIES } from '../data/fallbackData';
 
 export default function RoomsListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,345 +21,581 @@ export default function RoomsListPage() {
   const [rooms, setRooms] = useState([]);
   const [categories, setCategories] = useState({ universities: [], areas: [], roomTypes: [], amenities: [] });
   const [loading, setLoading] = useState(true);
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [error, setError] = useState('');
 
-  // Compare selection tray
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [showMapView, setShowMapView] = useState(false);
   const [compareList, setCompareList] = useState([]);
+  const closeFilterBtnRef = useRef(null);
 
-  // Filter state
-  const [universityId, setUniversityId] = useState(searchParams.get('universityId') || '1');
-  const [areaId, setAreaId] = useState(searchParams.get('areaId') || '');
-  const [roomTypeId, setRoomTypeId] = useState(searchParams.get('roomTypeId') || '');
-  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
-  const [maxDistanceKm, setMaxDistanceKm] = useState(searchParams.get('maxDistanceKm') || '3');
-  const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'distance');
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [freeTime, setFreeTime] = useState(false);
-  const [petFriendly, setPetFriendly] = useState(false);
+  const keyword = searchParams.get('keyword') || '';
+  const universityId = searchParams.get('universityId') || '1';
+  const areaId = searchParams.get('areaId') || '';
+  const roomTypeId = searchParams.get('roomTypeId') || '';
+  const maxPrice = searchParams.get('maxPrice') || '';
+  const maxDistanceKm = searchParams.get('maxDistanceKm') || '';
+  const sortBy = searchParams.get('sortBy') || 'distance';
+  const hasVoucher = searchParams.get('hasVoucher') === '1';
+  const freeTime = searchParams.get('freeTime') === '1';
+  const petFriendly = searchParams.get('petFriendly') === '1';
+  const amenitiesParam = searchParams.get('amenities') || '';
 
-  // Fetch categories
+  const selectedAmenities = useMemo(
+    () =>
+      amenitiesParam
+        .split(',')
+        .map((x) => parseInt(x, 10))
+        .filter((n) => Number.isInteger(n)),
+    [amenitiesParam]
+  );
+
+  const [draftKeyword, setDraftKeyword] = useState(keyword);
   useEffect(() => {
-    async function loadCategories() {
-      try {
-        const res = await api.get('/categories/all');
-        if (res.data.success) {
-          setCategories(res.data);
-        }
-      } catch (err) {
-        console.error('Categories error:', err);
+    setDraftKeyword(keyword);
+  }, [keyword]);
+
+  const updateFilter = (patch) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(patch).forEach(([k, v]) => {
+      if (v === '' || v === null || v === undefined || v === false) {
+        next.delete(k);
+      } else {
+        next.set(k, String(v));
       }
-    }
-    loadCategories();
+    });
+    setSearchParams(next, { replace: false });
+  };
+
+  const clearAllFilters = () => {
+    setDraftKeyword('');
+    setSearchParams(new URLSearchParams(), { replace: false });
+  };
+
+  const activeFilterCount = useMemo(() => {
+    let c = 0;
+    if (keyword) c++;
+    if (areaId) c++;
+    if (roomTypeId) c++;
+    if (maxPrice) c++;
+    if (maxDistanceKm) c++;
+    if (hasVoucher) c++;
+    if (freeTime) c++;
+    if (petFriendly) c++;
+    if (selectedAmenities.length > 0) c += selectedAmenities.length;
+    return c;
+  }, [keyword, areaId, roomTypeId, maxPrice, maxDistanceKm, hasVoucher, freeTime, petFriendly, selectedAmenities]);
+
+  useEffect(() => {
+    if (!filterDrawerOpen) return;
+    closeFilterBtnRef.current?.focus();
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setFilterDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filterDrawerOpen]);
+
+  useEffect(() => {
+    api
+      .get('/categories/all')
+      .then((res) => {
+        if (res.data?.success) setCategories(res.data);
+      })
+      .catch(() => {});
   }, []);
 
-  // Fetch rooms whenever filter changes
-  useEffect(() => {
-    async function fetchRooms() {
-      setLoading(true);
-      try {
-        const queryParams = new URLSearchParams();
-        if (universityId) queryParams.append('universityId', universityId);
-        if (areaId) queryParams.append('areaId', areaId);
-        if (roomTypeId) queryParams.append('roomTypeId', roomTypeId);
-        if (maxPrice) queryParams.append('maxPrice', maxPrice);
-        if (maxDistanceKm) queryParams.append('maxDistanceKm', maxDistanceKm);
-        if (sortBy) queryParams.append('sortBy', sortBy);
-        if (selectedAmenities.length > 0) queryParams.append('amenities', selectedAmenities.join(','));
-        if (freeTime) queryParams.append('freeTime', '1');
-        if (petFriendly) queryParams.append('petFriendly', '1');
+  const fetchRooms = async (signal) => {
+    setLoading(true);
+    setError('');
+    try {
+      const qs = new URLSearchParams();
+      if (keyword) qs.set('keyword', keyword);
+      if (universityId && universityId !== 'all') qs.set('universityId', universityId);
+      if (areaId) qs.set('areaId', areaId);
+      if (roomTypeId) qs.set('roomTypeId', roomTypeId);
+      if (maxPrice) qs.set('maxPrice', maxPrice);
+      if (maxDistanceKm) qs.set('maxDistanceKm', maxDistanceKm);
+      if (sortBy) qs.set('sortBy', sortBy);
+      if (hasVoucher) qs.set('hasVoucher', '1');
+      if (freeTime) qs.set('freeTime', '1');
+      if (petFriendly) qs.set('petFriendly', '1');
+      if (selectedAmenities.length > 0) qs.set('amenities', selectedAmenities.join(','));
 
-        const res = await api.get(`/rooms?${queryParams.toString()}`, { timeout: 2500 });
-        if (res.data.success) {
-          setRooms(res.data.data);
-        }
-      } catch (err) {
-        const filtered = FALLBACK_ROOMS.filter((r) => {
-          if (universityId && String(r.TruongGanNhatId) !== String(universityId) && universityId !== 'all') return true;
-          if (maxPrice && Number(r.GiaThueThang) > Number(maxPrice)) return false;
-          return true;
-        }).map((r) => ({ ...r, MaTin: r.PhongTroId }));
-        setRooms(filtered);
-      } finally {
-        setLoading(false);
+      const res = await api.get(`/rooms?${qs.toString()}`, { signal });
+      if (res.data?.success) {
+        setRooms(res.data.data || []);
+      } else {
+        setRooms([]);
+        setError('Chưa tải được danh sách phòng.');
       }
+    } catch (err) {
+      if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return;
+      setRooms([]);
+      setError('Không kết nối được tới máy chủ phòng trọ. Kiểm tra mạng và thử lại.');
+    } finally {
+      setLoading(false);
     }
-    fetchRooms();
-  }, [universityId, areaId, roomTypeId, maxPrice, maxDistanceKm, sortBy, selectedAmenities, freeTime, petFriendly]);
+  };
 
-  const toggleAmenity = (id) => {
-    if (selectedAmenities.includes(id)) {
-      setSelectedAmenities(selectedAmenities.filter(a => a !== id));
-    } else {
-      setSelectedAmenities([...selectedAmenities, id]);
-    }
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchRooms(controller.signal);
+    return () => controller.abort();
+  }, [searchParams.toString()]);
+
+  const handleTopSearchSubmit = (e) => {
+    e.preventDefault();
+    updateFilter({ keyword: draftKeyword.trim() });
+  };
+
+  const toggleAmenity = (amId) => {
+    const nextList = selectedAmenities.includes(amId)
+      ? selectedAmenities.filter((id) => id !== amId)
+      : [...selectedAmenities, amId];
+    updateFilter({ amenities: nextList.join(',') });
   };
 
   const handleAddToCompare = (room) => {
-    if (compareList.some(r => r.MaTin === room.MaTin)) {
-      setCompareList(compareList.filter(r => r.MaTin !== room.MaTin));
-    } else {
-      if (compareList.length >= 4) {
-        alert('Hệ thống hỗ trợ so sánh tối đa 4 phòng cùng lúc.');
-        return;
-      }
-      setCompareList([...compareList, room]);
+    if (compareList.some((r) => r.MaTin === room.MaTin)) {
+      setCompareList(compareList.filter((r) => r.MaTin !== room.MaTin));
+      return;
     }
+    if (compareList.length >= 4) {
+      return;
+    }
+    setCompareList([...compareList, room]);
   };
 
   const executeCompare = () => {
-    if (compareList.length < 2) {
-      alert('Vui lòng chọn ít nhất 2 phòng để so sánh.');
-      return;
-    }
-    const ids = compareList.map(r => r.MaTin).join(',');
-    navigate(`/compare?ids=${ids}&universityId=${universityId}`);
+    if (compareList.length < 2) return;
+    const ids = compareList.map((r) => r.MaTin).join(',');
+    navigate(`/compare?ids=${ids}&universityId=${universityId === 'all' ? '1' : universityId}`);
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      
-      {/* Title & Stats */}
-      <div className="flex flex-col md:flex-row items-baseline justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Tìm kiếm phòng trọ sinh viên</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Tìm thấy <strong className="text-brand-600">{rooms.length} phòng</strong> đã kiểm duyệt quanh cơ sở học tập của bạn
-          </p>
-        </div>
+  const filterFormBody = (
+    <div className="space-y-5 text-sm">
+      <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] cursor-pointer">
+        <input
+          type="checkbox"
+          checked={hasVoucher}
+          onChange={(e) => updateFilter({ hasVoucher: e.target.checked ? '1' : '' })}
+          className="rounded border-emerald-400 text-[#17694a] focus:ring-emerald-500"
+        />
+        <span className="text-xs font-semibold text-[#0e3a2c] flex items-center gap-1.5">
+          <Tag className="w-3.5 h-3.5 text-[#0e3a2c]" />
+          Có ưu đãi tháng đầu
+        </span>
+      </label>
 
-        {/* Sort selector */}
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <button
-            onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-            className="md:hidden flex-1 flex items-center justify-center gap-2 py-2 px-3 border border-slate-200 rounded-lg bg-white text-xs font-semibold text-slate-700"
-          >
-            <SlidersHorizontal className="w-4 h-4 text-brand-600" />
-            <span>Bộ lọc nâng cao</span>
-          </button>
+      <div>
+        <label htmlFor="filter-uni" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+          Trường học làm mốc
+        </label>
+        <select
+          id="filter-uni"
+          value={universityId}
+          onChange={(e) => updateFilter({ universityId: e.target.value })}
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+        >
+          <option value="all">Tất cả trường</option>
+          {categories.universities.map((u) => (
+            <option key={u.MaTruong} value={u.MaTruong}>
+              {u.MaVietTat} — {u.CoSo}
+            </option>
+          ))}
+        </select>
+      </div>
 
-          <div className="flex items-center gap-2 flex-1 md:flex-none">
-            <span className="text-xs text-slate-500 font-medium whitespace-nowrap hidden sm:inline">Sắp xếp:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="w-full md:w-auto bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500"
-            >
-              <option value="distance">Gần trường nhất</option>
-              <option value="price_asc">Giá: Thấp đến cao</option>
-              <option value="price_desc">Giá: Cao đến thấp</option>
-              <option value="newest">Mới đăng gần đây</option>
-              <option value="views">Lượt xem nhiều nhất</option>
-              <option value="rating">Đánh giá chủ trọ cao</option>
-            </select>
-          </div>
+      <div>
+        <label htmlFor="filter-area" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+          Khu vực / Phường
+        </label>
+        <select
+          id="filter-area"
+          value={areaId}
+          onChange={(e) => updateFilter({ areaId: e.target.value })}
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+        >
+          <option value="">Tất cả khu vực</option>
+          {categories.areas.map((a) => (
+            <option key={a.MaKhuVuc} value={a.MaKhuVuc}>
+              {a.TenKhuVuc}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="filter-dist" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+          Khoảng cách đường thẳng tối đa
+        </label>
+        <select
+          id="filter-dist"
+          value={maxDistanceKm}
+          onChange={(e) => updateFilter({ maxDistanceKm: e.target.value })}
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+        >
+          <option value="">Không giới hạn</option>
+          <option value="1">Dưới 1 km</option>
+          <option value="2">Dưới 2 km</option>
+          <option value="3">Dưới 3 km</option>
+          <option value="5">Dưới 5 km</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="filter-roomtype" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+          Loại phòng
+        </label>
+        <select
+          id="filter-roomtype"
+          value={roomTypeId}
+          onChange={(e) => updateFilter({ roomTypeId: e.target.value })}
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+        >
+          <option value="">Tất cả loại phòng</option>
+          {categories.roomTypes.map((t) => (
+            <option key={t.MaLoaiPhong} value={t.MaLoaiPhong}>
+              {t.TenLoaiPhong}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <span className="block text-xs font-semibold text-[#1b1b4d] mb-2">Tiện ích</span>
+        <div className="grid grid-cols-2 gap-2">
+          {categories.amenities.map((am) => (
+            <label key={am.MaTienIch} className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selectedAmenities.includes(am.MaTienIch)}
+                onChange={() => toggleAmenity(am.MaTienIch)}
+                className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+              />
+              <span className="truncate">{am.TenTienIch}</span>
+            </label>
+          ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        
-        {/* LEFT SIDEBAR: FILTERS */}
-        <aside className={`lg:block ${mobileFilterOpen ? 'block' : 'hidden'} space-y-6 bg-white p-5 rounded-2xl border border-slate-200 h-fit sticky top-20`}>
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 font-bold text-sm text-slate-900">
-              <Filter className="w-4 h-4 text-brand-600" />
-              <span>Bộ lọc chi tiết</span>
-            </div>
-            <button
-              onClick={() => {
-                setSelectedAmenities([]);
-                setMaxPrice('');
-                setAreaId('');
-                setFreeTime(false);
-                setPetFriendly(false);
-              }}
-              className="text-xs text-slate-400 hover:text-brand-600"
-            >
-              Xóa bộ lọc
-            </button>
-          </div>
+      <div className="pt-2 border-t border-slate-100 space-y-2">
+        <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={freeTime}
+            onChange={(e) => updateFilter({ freeTime: e.target.checked ? '1' : '' })}
+            className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+          />
+          <span>Giờ giấc tự do</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={petFriendly}
+            onChange={(e) => updateFilter({ petFriendly: e.target.checked ? '1' : '' })}
+            className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+          />
+          <span>Cho nuôi thú cưng</span>
+        </label>
+      </div>
+    </div>
+  );
 
-          {/* 1. Trường ĐH */}
+  return (
+    <div className="ss-wrap py-5 sm:py-7 space-y-6 pb-24">
+      <div className="ss-phead bg-[#c8dbf8] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Trường Đại học</label>
-            <select
-              value={universityId}
-              onChange={(e) => setUniversityId(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl p-2.5 outline-none font-medium"
-            >
-              {categories.universities.map(u => (
-                <option key={u.MaTruong} value={u.MaTruong}>
-                  {u.MaVietTat} - {u.CoSo}
-                </option>
-              ))}
-            </select>
+            <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
+              Tìm phòng còn trống
+            </h1>
+            <p className="text-sm text-[#1b1b4d]/80 mt-2">
+              Chỉ hiển thị các tin đã duyệt, còn phòng trống và rõ đơn giá điện nước.
+            </p>
           </div>
+          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#1b1b4d] self-start sm:self-end tabular-nums">
+            {loading ? 'Đang tìm...' : `${rooms.length} phòng phù hợp`}
+          </span>
+        </div>
 
-          {/* 2. Bán kính */}
+        <form
+          onSubmit={handleTopSearchSubmit}
+          className="bg-white rounded-[20px] p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-[2fr_1.2fr_auto] gap-2.5 items-end shadow-sm"
+        >
           <div>
-            <div className="flex justify-between items-center text-xs font-bold text-slate-700 mb-2">
-              <span className="uppercase tracking-wider">Bán kính tối đa</span>
-              <span className="text-brand-600 font-bold">{maxDistanceKm} km</span>
-            </div>
+            <label htmlFor="rooms-keyword" className="block text-xs font-semibold text-[#1b1b4d] mb-1">
+              Khu vực hoặc trường học
+            </label>
             <input
-              type="range"
-              min="0.5"
-              max="5"
-              step="0.5"
-              value={maxDistanceKm}
-              onChange={(e) => setMaxDistanceKm(e.target.value)}
-              className="w-full accent-brand-600"
+              id="rooms-keyword"
+              type="text"
+              value={draftKeyword}
+              onChange={(e) => setDraftKeyword(e.target.value)}
+              placeholder="Phố Nhổn, Tây Tựu, Cầu Diễn..."
+              className="ss-input !min-h-[42px]"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-              <span>500m</span>
-              <span>2km</span>
-              <span>5km</span>
-            </div>
           </div>
 
-          {/* 3. Mức giá tối đa */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Khoảng giá thuê</label>
+            <label htmlFor="rooms-price" className="block text-xs font-semibold text-[#1b1b4d] mb-1">
+              Khoảng giá
+            </label>
             <select
+              id="rooms-price"
               value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl p-2.5 outline-none font-medium"
+              onChange={(e) => updateFilter({ maxPrice: e.target.value })}
+              className="ss-input !min-h-[42px]"
             >
               <option value="">Tất cả mức giá</option>
-              <option value="2000000">Dưới 2 triệu</option>
-              <option value="2500000">Dưới 2.5 triệu</option>
-              <option value="3000000">Dưới 3 triệu</option>
-              <option value="3500000">Dưới 3.5 triệu</option>
-              <option value="4500000">Dưới 4.5 triệu</option>
+              <option value="2000000">Dưới 2.000.000 đ</option>
+              <option value="2500000">Dưới 2.500.000 đ</option>
+              <option value="3000000">Dưới 3.000.000 đ</option>
+              <option value="3500000">Dưới 3.500.000 đ</option>
+              <option value="4500000">Dưới 4.500.000 đ</option>
             </select>
           </div>
 
-          {/* 4. Loại phòng */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Loại phòng</label>
-            <select
-              value={roomTypeId}
-              onChange={(e) => setRoomTypeId(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-xl p-2.5 outline-none font-medium"
-            >
-              <option value="">Tất cả loại phòng</option>
-              {categories.roomTypes.map(t => (
-                <option key={t.MaLoaiPhong} value={t.MaLoaiPhong}>{t.TenLoaiPhong}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* 5. Tiện ích */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Tiện ích mong muốn</label>
-            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-              {categories.amenities.map(am => (
-                <label key={am.MaTienIch} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={selectedAmenities.includes(am.MaTienIch)}
-                    onChange={() => toggleAmenity(am.MaTienIch)}
-                    className="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  <span className="truncate">{am.TenTienIch}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* 6. Nội quy */}
-          <div className="border-t border-slate-100 pt-3 space-y-2">
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={freeTime}
-                onChange={(e) => setFreeTime(e.target.checked)}
-                className="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Giờ giấc tự do 24/7</span>
-            </label>
-            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={petFriendly}
-                onChange={(e) => setPetFriendly(e.target.checked)}
-                className="rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-              />
-              <span>Cho phép nuôi thú cưng</span>
-            </label>
-          </div>
-        </aside>
-
-        {/* RIGHT AREA: ROOMS GRID */}
-        <main className="lg:col-span-3">
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map(i => (
-                <div key={i} className="h-80 bg-slate-200/80 rounded-2xl animate-pulse"></div>
-              ))}
-            </div>
-          ) : rooms.length === 0 ? (
-            <div className="bg-white rounded-2xl p-12 text-center border border-slate-200">
-              <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-4">
-                <Search className="w-8 h-8" />
-              </div>
-              <h3 className="font-bold text-slate-800 text-lg mb-1">Không tìm thấy phòng trọ phù hợp</h3>
-              <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
-                Hãy thử nới lỏng mức giá tối đa, mở rộng bán kính tìm kiếm quanh trường hoặc bỏ bớt các tiêu chí tiện ích.
-              </p>
-              <button
-                onClick={() => {
-                  setMaxPrice('');
-                  setMaxDistanceKm('5');
-                  setSelectedAmenities([]);
-                }}
-                className="px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold hover:bg-brand-700 transition"
-              >
-                Đặt lại bộ lọc tìm kiếm
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {rooms.map(room => (
-                <RoomCard
-                  key={room.MaTin}
-                  room={room}
-                  onAddToCompare={handleAddToCompare}
-                />
-              ))}
-            </div>
-          )}
-        </main>
+          <button
+            type="submit"
+            className="ss-btn ss-btn-navy !min-h-[42px]"
+          >
+            <Search className="w-4 h-4" />
+            <span>Tìm phòng</span>
+          </button>
+        </form>
       </div>
 
-      {/* FLOATING COMPARE BAR */}
-      {compareList.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-6 border border-slate-800 animate-slide-up">
-          <div className="flex items-center gap-3">
-            <GitCompare className="w-5 h-5 text-brand-400" />
-            <div>
-              <span className="text-xs font-bold block">Đã chọn {compareList.length}/4 phòng</span>
-              <span className="text-[11px] text-slate-400 hidden sm:inline">So sánh chi phí, khoảng cách và tiện ích</span>
-            </div>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#1b1b4d]">
+            {loading ? 'Đang tải danh sách...' : `Danh sách phòng (${rooms.length})`}
+          </h2>
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="px-3 py-1 rounded-full bg-[#ecfbcf] hover:bg-[#c4f26a] text-xs font-semibold text-[#1b1b4d] transition-colors"
+            >
+              Xóa {activeFilterCount} bộ lọc
+            </button>
+          )}
+        </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={executeCompare}
-              className="bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition"
-            >
-              So sánh ngay ({compareList.length})
-            </button>
-            <button
-              onClick={() => setCompareList([])}
-              className="text-slate-400 hover:text-white p-1"
-              title="Xóa danh sách so sánh"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setFilterDrawerOpen(true)}
+            aria-expanded={filterDrawerOpen}
+            className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-semibold text-[#15162e]"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0e3a2c]" />
+            <span>Bộ lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowMapView((v) => !v)}
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-semibold ${
+              showMapView
+                ? 'border-[#1b1b4d] bg-[#ecfbcf] text-[#0e3a2c]'
+                : 'border-[rgba(27,27,77,0.18)] bg-white text-[#15162e]'
+            }`}
+          >
+            {showMapView ? <List className="w-3.5 h-3.5" /> : <MapIcon className="w-3.5 h-3.5 text-[#0e3a2c]" />}
+            <span>{showMapView ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
+          </button>
+
+          <select
+            aria-label="Sắp xếp kết quả"
+            value={sortBy}
+            onChange={(e) => updateFilter({ sortBy: e.target.value })}
+            className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#15162e] flex-1 sm:flex-none"
+          >
+            <option value="distance">Gần trường nhất</option>
+            <option value="price_asc">Giá thấp đến cao</option>
+            <option value="price_desc">Giá cao đến thấp</option>
+            <option value="newest">Mới đăng nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-2xl border border-[rgba(27,27,77,0.1)] sticky top-20 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="text-sm font-bold text-[#1b1b4d]">
+              Bộ lọc {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+            </span>
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="text-xs font-semibold text-[#0e3a2c] hover:underline"
+              >
+                Xóa lọc
+              </button>
+            )}
+          </div>
+          {filterFormBody}
+        </aside>
+
+        <div className={showMapView ? 'lg:col-span-9 grid grid-cols-1 xl:grid-cols-12 gap-5' : 'lg:col-span-9'}>
+          {showMapView && (
+            <div className="xl:col-span-5 xl:order-2 bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-4 space-y-3 h-fit xl:sticky top-20">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-[#1b1b4d]">Vị trí phòng trên bản đồ</h2>
+                <Link to="/map" className="text-xs font-semibold text-[#0e3a2c] hover:underline">
+                  Mở bản đồ đầy đủ
+                </Link>
+              </div>
+              <div className="rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] p-3 space-y-2 max-h-96 overflow-y-auto text-xs">
+                {rooms.length === 0 ? (
+                  <p className="text-[#6b7182]">Không có phòng để hiển thị tọa độ.</p>
+                ) : (
+                  rooms.map((r) => (
+                    <Link
+                      key={r.MaTin}
+                      to={`/rooms/${r.MaTin}`}
+                      className="block p-2.5 rounded-lg bg-white border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#1b1b4d] truncate">{r.TieuDe}</span>
+                        <span className="font-mono font-bold text-[#0e3a2c] shrink-0">
+                          {Math.round(r.GiaThue).toLocaleString('vi-VN')} đ
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#6b7182] mt-0.5">
+                        {r.distanceToTargetUniversity?.distanceLabel || r.TenKhuVuc}
+                      </p>
+                    </Link>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className={showMapView ? 'xl:col-span-7 xl:order-1' : ''}>
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="h-80 rounded-2xl bg-slate-200/80 animate-pulse" />
+                ))}
+              </div>
+            ) : error ? (
+              <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-10 text-center space-y-3">
+                <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+                <p className="text-sm font-semibold text-[#15162e]">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchRooms()}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  <span>Thử lại</span>
+                </button>
+              </div>
+            ) : rooms.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-10 text-center space-y-3">
+                <Search className="w-8 h-8 text-slate-400 mx-auto" />
+                <h2 className="text-base font-bold text-[#1b1b4d]">Không có phòng phù hợp với bộ lọc hiện tại</h2>
+                <p className="text-xs sm:text-sm text-[#545a6b] max-w-md mx-auto">
+                  Thử tăng mức giá tối đa, mở rộng khoảng cách hoặc gỡ bớt tiêu chí lọc.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+                >
+                  Gỡ toàn bộ bộ lọc
+                </button>
+              </div>
+            ) : (
+              <div className={`grid grid-cols-1 sm:grid-cols-2 ${showMapView ? '' : 'lg:grid-cols-3'} gap-5`}>
+                {rooms.map((room) => (
+                  <RoomCard
+                    key={room.MaTin}
+                    room={room}
+                    onAddToCompare={handleAddToCompare}
+                    isInCompare={compareList.some((c) => c.MaTin === room.MaTin)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {filterDrawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bộ lọc tìm phòng"
+          className="fixed inset-0 z-50 bg-[#1b1b4d]/50 flex justify-end"
+        >
+          <div className="w-full max-w-sm bg-white h-full flex flex-col shadow-2xl">
+            <div className="p-4 border-b border-[rgba(27,27,77,0.1)] flex items-center justify-between">
+              <span className="font-bold text-[#1b1b4d] text-sm">
+                Bộ lọc {activeFilterCount > 0 ? `(${activeFilterCount} đang áp dụng)` : ''}
+              </span>
+              <button
+                ref={closeFilterBtnRef}
+                type="button"
+                onClick={() => setFilterDrawerOpen(false)}
+                aria-label="Đóng bộ lọc"
+                className="p-1.5 rounded-lg text-[#545a6b] hover:bg-[#e8ece6]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">{filterFormBody}</div>
+            <div className="p-4 border-t border-[rgba(27,27,77,0.1)] flex gap-2.5">
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] text-sm font-semibold"
+              >
+                Xóa bộ lọc
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterDrawerOpen(false)}
+                className="flex-1 h-10 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+              >
+                Xem {rooms.length} phòng
+              </button>
+            </div>
           </div>
         </div>
       )}
 
+      {compareList.length > 0 && (
+        <div className="fixed bottom-4 inset-x-3 sm:left-1/2 sm:inset-x-auto sm:-translate-x-1/2 z-40 bg-[#1b1b4d] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-4 max-w-lg w-auto">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <GitCompare className="w-4 h-4 text-sky-400 shrink-0" />
+            <span className="text-xs font-semibold truncate">
+              Đã chọn {compareList.length}/4 phòng
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={executeCompare}
+              disabled={compareList.length < 2}
+              className="px-3.5 py-1.5 rounded-lg bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-700 text-white text-xs font-semibold"
+            >
+              So sánh ({compareList.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setCompareList([])}
+              aria-label="Xóa danh sách so sánh"
+              className="p-1 text-slate-300 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

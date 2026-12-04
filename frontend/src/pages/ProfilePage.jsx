@@ -21,20 +21,20 @@ import { formatVndPrice } from '../components/rooms/RoomCard';
 import { GoogleLogoIcon, FacebookLogoIcon } from './LoginPage';
 
 const STATUS_LABELS = {
-  DANG_GIU: { label: 'Chờ xác nhận thuê', cls: 'bg-[#ecfbcf] text-[#0e3a2c] border-[rgba(14,58,44,0.2)]' },
-  CHO_DOI_SOAT: { label: 'Chờ bên còn lại xác nhận', cls: 'bg-[#ffe58c]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
-  DA_DUNG: { label: 'Đã áp dụng ưu đãi', cls: 'bg-[#ecfbcf] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
-  DA_HUY: { label: 'Đã hủy', cls: 'bg-[#e8ece6] text-[#545a6b] border-[rgba(27,27,77,0.1)]' },
-  HET_HAN: { label: 'Hết hạn giữ suất', cls: 'bg-[#e8ece6] text-[#545a6b] border-[rgba(27,27,77,0.1)]' },
+  DANG_GIU: { label: 'Chờ xác nhận thuê', cls: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.2)]' },
+  CHO_DOI_SOAT: { label: 'Chờ bên còn lại xác nhận', cls: 'bg-[#ffe9a8]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
+  DA_DUNG: { label: 'Đã áp dụng ưu đãi', cls: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
+  DA_HUY: { label: 'Đã hủy', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
+  HET_HAN: { label: 'Hết hạn giữ suất', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
   TRANH_CHAP: { label: 'Đang chờ quản trị kiểm tra', cls: 'bg-rose-50 text-rose-800 border-rose-200' },
 };
 
 const APPT_LABELS = {
-  CHO_XAC_NHAN: { label: 'Đang chờ chủ trọ', cls: 'bg-[#ffe58c]/55 text-[#9a5b00]' },
-  DA_XAC_NHAN: { label: 'Đã xác nhận', cls: 'bg-[#ecfbcf] text-[#0e3a2c]' },
-  DE_XUAT_GIO_KHAC: { label: 'Chủ trọ hẹn giờ khác', cls: 'bg-[#ecfbcf] text-[#0e3a2c]' },
-  DA_HOAN_THANH: { label: 'Đã xem phòng', cls: 'bg-[#e8ece6] text-[#15162e]' },
-  DA_HUY: { label: 'Đã hủy', cls: 'bg-[#e8ece6] text-[#6b7182]' },
+  CHO_XAC_NHAN: { label: 'Đang chờ chủ trọ', cls: 'bg-[#ffe9a8]/55 text-[#9a5b00]' },
+  DA_XAC_NHAN: { label: 'Đã xác nhận', cls: 'bg-[#eef8d9] text-[#0e3a2c]' },
+  DE_XUAT_GIO_KHAC: { label: 'Chủ trọ hẹn giờ khác', cls: 'bg-[#eef8d9] text-[#0e3a2c]' },
+  DA_HOAN_THANH: { label: 'Đã xem phòng', cls: 'bg-[#ebe8df] text-[#14201b]' },
+  DA_HUY: { label: 'Đã hủy', cls: 'bg-[#ebe8df] text-[#6b766f]' },
   TU_CHOI: { label: 'Chủ trọ từ chối', cls: 'bg-rose-50 text-rose-700' },
 };
 
@@ -356,12 +356,12 @@ export default function ProfilePage() {
 
   return (
     <div className="ss-wrap max-w-6xl py-6 space-y-5">
-      <div className="ss-phead bg-[#ecfbcf] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="ss-phead flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display font-extrabold text-[clamp(26px,3.2vw,38px)] text-[#1b1b4d] leading-none">
+          <h1 className="font-display font-bold text-[clamp(26px,3.2vw,38px)] text-[#14201b] leading-[1.08]">
             {user?.HoTen}
           </h1>
-          <p className="text-sm text-[#1b1b4d]/80 mt-2">
+          <p className="text-sm text-[#14201b]/80 mt-2">
             {user?.Email} · Phân quyền: <strong>{getRoleDisplayLabel(user?.VaiTro)}</strong>
           </p>
         </div>
@@ -372,7 +372,7 @@ export default function ProfilePage() {
             </Link>
           )}
           {user?.VaiTro === 'QUANTRIVIEN' && (
-            <Link to="/admin" className="ss-btn ss-btn-navy !min-h-[42px] !text-xs">
+            <Link to="/admin" className="ss-btn ss-btn-primary !min-h-[42px] !text-xs">
               Vào Khu quản trị
             </Link>
           )}
@@ -405,7 +405,7 @@ export default function ProfilePage() {
           role="alert"
           className={`p-3.5 rounded-xl text-xs sm:text-sm border ${
             tabFeedback.type === 'success'
-              ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]'
+              ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -416,21 +416,21 @@ export default function ProfilePage() {
       {activeTab === 'vouchers' && (
         <div className="space-y-4">
           {claims.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center space-y-3">
-              <p className="text-sm font-semibold text-[#15162e]">Bạn chưa giữ mã ưu đãi tháng đầu nào.</p>
-              <Link to="/rooms?hasVoucher=1" className="inline-block px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold">
+            <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center space-y-3">
+              <p className="text-sm font-semibold text-[#14201b]">Bạn chưa giữ mã ưu đãi tháng đầu nào.</p>
+              <Link to="/rooms?hasVoucher=1" className="inline-block px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-xs font-semibold">
                 Tìm phòng có ưu đãi tháng đầu
               </Link>
             </div>
           ) : (
             claims.map((c) => {
-              const st = STATUS_LABELS[c.TrangThai] || { label: c.TrangThai, cls: 'bg-[#e8ece6] text-[#1b1b4d] border-[rgba(27,27,77,0.1)]' };
+              const st = STATUS_LABELS[c.TrangThai] || { label: c.TrangThai, cls: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' };
               const canConfirm = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai) && !c.NguoiThueXacNhanLuc;
               const canDispute = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai);
               const canCancel = c.TrangThai === 'DANG_GIU' && !c.ChuTroXacNhanLuc && !c.NguoiThueXacNhanLuc;
 
               return (
-                <div key={c.MaYeuCau} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3.5">
+                <div key={c.MaYeuCau} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -439,42 +439,42 @@ export default function ProfilePage() {
                           {st.label}
                         </span>
                       </div>
-                      <Link to={`/rooms/${c.MaTin}`} className="font-bold text-base text-[#1b1b4d] hover:text-[#0e3a2c] mt-1 block">
+                      <Link to={`/rooms/${c.MaTin}`} className="font-bold text-base text-[#14201b] hover:text-[#0e3a2c] mt-1 block">
                         #{c.MaTin} · {c.TenPhong}
                       </Link>
-                      <p className="text-xs text-[#6b7182]">Chủ trọ: {c.TenChuTro} · Kỳ áp dụng: {c.KyApDung}</p>
+                      <p className="text-xs text-[#6b766f]">Chủ trọ: {c.TenChuTro} · Kỳ áp dụng: {c.KyApDung}</p>
                     </div>
                     <div className="text-left sm:text-right text-xs">
-                      <span className="text-[#6b7182] block">Hạn giữ suất</span>
-                      <strong className="text-[#15162e]">
+                      <span className="text-[#6b766f] block">Hạn giữ suất</span>
+                      <strong className="text-[#14201b]">
                         {c.HetHanGiuLuc ? new Date(c.HetHanGiuLuc).toLocaleString('vi-VN') : '—'}
                       </strong>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-[#f2f4f1] p-3.5 rounded-xl border border-[rgba(27,27,77,0.1)] text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-[#f4f2ec] p-3.5 rounded-xl border border-[rgba(20,32,27,0.1)] text-xs">
                     <div>
-                      <span className="text-[#6b7182] block">Giá thuê gốc (đã chốt)</span>
-                      <strong className="font-mono text-[#1b1b4d]">{formatVndPrice(c.GiaThueGoc)}</strong>
+                      <span className="text-[#6b766f] block">Giá thuê gốc (đã chốt)</span>
+                      <strong className="font-mono text-[#14201b]">{formatVndPrice(c.GiaThueGoc)}</strong>
                     </div>
                     <div>
-                      <span className="text-[#6b7182] block">Giảm tháng đầu</span>
+                      <span className="text-[#6b766f] block">Giảm tháng đầu</span>
                       <strong className="font-mono text-[#0e3a2c]">-{formatVndPrice(c.SoTienGiam)}</strong>
                     </div>
                     <div>
-                      <span className="text-[#6b7182] block">Tiền thuê tháng đầu</span>
+                      <span className="text-[#6b766f] block">Tiền thuê tháng đầu</span>
                       <strong className="font-mono text-[#0e3a2c]">{formatVndPrice(c.GiaThueThangDau)}</strong>
                     </div>
                     <div>
-                      <span className="text-[#6b7182] block">Xác nhận hai bên</span>
-                      <span className="text-[#1b1b4d]">
+                      <span className="text-[#6b766f] block">Xác nhận hai bên</span>
+                      <span className="text-[#14201b]">
                         Chủ: {c.ChuTroXacNhanLuc ? 'Đã xác nhận' : 'Chưa'} · Bạn: {c.NguoiThueXacNhanLuc ? 'Đã xác nhận' : 'Chưa'}
                       </span>
                     </div>
                   </div>
 
                   {c.TrangThai === 'DA_DUNG' && (
-                    <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-xs text-[#0e3a2c] flex items-start gap-2">
+                    <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-xs text-[#0e3a2c] flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#0e3a2c]" />
                       <span>
                         <strong>Biên nhận đối chiếu:</strong> Hai bên đã xác nhận mức giảm {formatVndPrice(c.SoTienGiam)} cho {c.KyApDung}. Đây là biên nhận đối chiếu ưu đãi, không phải chứng từ chuyển tiền trực tuyến.
@@ -489,7 +489,7 @@ export default function ProfilePage() {
                   )}
 
                   {c.KetQuaXuLyQuanTri && (
-                    <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs text-[#1b1b4d]">
+                    <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs text-[#14201b]">
                       <strong>Kết quả xử lý quản trị:</strong> {c.KetQuaXuLyQuanTri}
                     </div>
                   )}
@@ -520,7 +520,7 @@ export default function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => handleCancelVoucher(c.MaYeuCau)}
-                        className="px-3.5 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] hover:bg-[#f2f4f1] text-xs font-semibold"
+                        className="px-3.5 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] hover:bg-[#f4f2ec] text-xs font-semibold"
                       >
                         Hủy giữ suất
                       </button>
@@ -545,7 +545,7 @@ export default function ProfilePage() {
                         <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-rose-700 text-white font-semibold">
                           Gửi tranh chấp
                         </button>
-                        <button type="button" onClick={() => setDisputeClaimId(null)} className="px-3 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d]">
+                        <button type="button" onClick={() => setDisputeClaimId(null)} className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b]">
                           Đóng
                         </button>
                       </div>
@@ -561,21 +561,21 @@ export default function ProfilePage() {
       {activeTab === 'appointments' && (
         <div className="space-y-3">
           {appointments.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center text-sm text-[#545a6b]">
+            <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center text-sm text-[#4a5650]">
               Bạn chưa có lịch hẹn xem phòng nào.
             </div>
           ) : (
             appointments.map((a) => {
-              const st = APPT_LABELS[a.TrangThai] || { label: a.TrangThai, cls: 'bg-[#e8ece6] text-[#1b1b4d]' };
+              const st = APPT_LABELS[a.TrangThai] || { label: a.TrangThai, cls: 'bg-[#ebe8df] text-[#14201b]' };
               const isMineAsTenant = a.MaNguoiThue === user?.MaNguoiDung;
               return (
-                <div key={a.MaLich} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+                <div key={a.MaLich} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <Link to={`/rooms/${a.MaTin}`} className="font-bold text-[#1b1b4d] hover:text-[#0e3a2c]">
+                      <Link to={`/rooms/${a.MaTin}`} className="font-bold text-[#14201b] hover:text-[#0e3a2c]">
                         #{a.MaTin} · {a.TenPhong}
                       </Link>
-                      <p className="text-xs text-[#545a6b] mt-0.5">
+                      <p className="text-xs text-[#4a5650] mt-0.5">
                         Ngày {String(a.NgayXem).slice(0, 10)} lúc {String(a.GioXem).slice(0, 5)} (giờ VN) · Chủ trọ: {a.TenChuTro}
                       </p>
                     </div>
@@ -583,14 +583,14 @@ export default function ProfilePage() {
                   </div>
 
                   {!a.PhongTrong && ['CHO_XAC_NHAN', 'DA_XAC_NHAN', 'DE_XUAT_GIO_KHAC'].includes(a.TrangThai) && (
-                    <div className="p-2.5 rounded-xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-xs text-[#1b1b4d] flex items-center gap-2">
+                    <div className="p-2.5 rounded-xl bg-[#ffe9a8]/55 border border-[rgba(154,91,0,0.22)] text-xs text-[#14201b] flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>Phòng này vừa được đánh dấu hết phòng. Bạn có thể hủy lịch hoặc chọn phòng khác.</span>
                     </div>
                   )}
 
                   {a.TrangThai === 'DE_XUAT_GIO_KHAC' && a.NgayDeXuatMoi && (
-                    <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs text-[#15162e] space-y-1">
+                    <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.2)] text-xs text-[#14201b] space-y-1">
                       <p className="font-semibold text-[#0e3a2c]">
                         Chủ trọ đề xuất giờ mới: {String(a.GioDeXuatMoi).slice(0, 5)} ngày {String(a.NgayDeXuatMoi).slice(0, 10)}
                       </p>
@@ -608,7 +608,7 @@ export default function ProfilePage() {
                         <button
                           type="button"
                           onClick={() => handleAppointmentAction(a.MaLich, 'CHAP_NHAN_GIO_MOI')}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold"
+                          className="px-3.5 py-1.5 rounded-xl bg-[#0e3a2c] text-white text-xs font-semibold"
                         >
                           Đồng ý giờ mới
                         </button>
@@ -617,7 +617,7 @@ export default function ProfilePage() {
                         <button
                           type="button"
                           onClick={() => handleAppointmentAction(a.MaLich, 'DA_HUY')}
-                          className="px-3.5 py-1.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] text-xs font-semibold hover:bg-[#f2f4f1]"
+                          className="px-3.5 py-1.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] text-xs font-semibold hover:bg-[#f4f2ec]"
                         >
                           Hủy lịch
                         </button>
@@ -634,22 +634,22 @@ export default function ProfilePage() {
       {activeTab === 'saved' && (
         <div className="space-y-3">
           {savedRooms.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center text-sm text-[#545a6b]">
+            <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center text-sm text-[#4a5650]">
               Bạn chưa lưu phòng nào.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {savedRooms.map((r) => (
-                <div key={r.MaTin} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-4 flex items-center justify-between gap-3">
+                <div key={r.MaTin} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <Link to={`/rooms/${r.MaTin}`} className="font-bold text-sm text-[#1b1b4d] hover:text-[#0e3a2c] truncate block">
+                    <Link to={`/rooms/${r.MaTin}`} className="font-bold text-sm text-[#14201b] hover:text-[#0e3a2c] truncate block">
                       {r.TieuDe}
                     </Link>
-                    <p className="text-xs text-[#6b7182] mt-0.5">
+                    <p className="text-xs text-[#6b766f] mt-0.5">
                       {formatVndPrice(r.GiaThue)}/tháng · {r.availabilityStatus?.label}
                     </p>
                   </div>
-                  <Link to={`/rooms/${r.MaTin}`} className="px-3 py-1.5 rounded-lg bg-[#1b1b4d] text-white text-xs font-semibold shrink-0">
+                  <Link to={`/rooms/${r.MaTin}`} className="px-3 py-1.5 rounded-lg bg-[#0e3a2c] text-white text-xs font-semibold shrink-0">
                     Xem
                   </Link>
                 </div>
@@ -660,11 +660,11 @@ export default function ProfilePage() {
       )}
 
       {activeTab === 'messages' && (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[420px]">
-          <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-[rgba(27,27,77,0.1)] p-3 space-y-2 bg-[#f2f4f1]">
-            <h2 className="text-xs font-bold uppercase text-[#6b7182] px-2">Hội thoại trực tiếp</h2>
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[420px]">
+          <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-[rgba(20,32,27,0.1)] p-3 space-y-2 bg-[#f4f2ec]">
+            <h2 className="text-xs font-bold uppercase text-[#6b766f] px-2">Hội thoại trực tiếp</h2>
             {conversations.length === 0 ? (
-              <p className="text-xs text-[#6b7182] p-2">Chưa có tin nhắn với chủ trọ hoặc bạn ở ghép.</p>
+              <p className="text-xs text-[#6b766f] p-2">Chưa có tin nhắn với chủ trọ hoặc bạn ở ghép.</p>
             ) : (
               conversations.map((c) => (
                 <button
@@ -673,13 +673,13 @@ export default function ProfilePage() {
                   onClick={() => setActiveConvId(c.MaCuocTroChuyen)}
                   className={`w-full text-left p-3 rounded-xl border text-xs transition-colors ${
                     activeConvId === c.MaCuocTroChuyen
-                      ? 'bg-white border-[#1b1b4d] shadow-sm'
+                      ? 'bg-white border-[#14201b] shadow-sm'
                       : 'bg-transparent border-transparent hover:bg-white'
                   }`}
                 >
-                  <p className="font-bold text-[#1b1b4d] truncate">{c.PeerName || 'Người dùng'}</p>
+                  <p className="font-bold text-[#14201b] truncate">{c.PeerName || 'Người dùng'}</p>
                   {c.TenPhong && <p className="text-[11px] text-[#0e3a2c] truncate">{c.TenPhong}</p>}
-                  <p className="text-[11px] text-[#6b7182] truncate mt-0.5">{c.LastMessage || 'Bắt đầu trò chuyện...'}</p>
+                  <p className="text-[11px] text-[#6b766f] truncate mt-0.5">{c.LastMessage || 'Bắt đầu trò chuyện...'}</p>
                 </button>
               ))
             )}
@@ -690,7 +690,7 @@ export default function ProfilePage() {
               <>
                 <div className="flex-1 p-4 space-y-2.5 overflow-y-auto max-h-[340px]">
                   {convMessages.length === 0 ? (
-                    <p className="text-xs text-[#6b7182] text-center py-8">Hãy gửi tin nhắn đầu tiên để trao đổi trực tiếp.</p>
+                    <p className="text-xs text-[#6b766f] text-center py-8">Hãy gửi tin nhắn đầu tiên để trao đổi trực tiếp.</p>
                   ) : (
                     convMessages.map((m) => {
                       const isMe = m.NguoiGui === user?.MaNguoiDung;
@@ -698,10 +698,10 @@ export default function ProfilePage() {
                         <div key={m.MaTinNhan} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                           <div
                             className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${
-                              isMe ? 'bg-[#1b1b4d] text-white' : 'bg-[#e8ece6] text-[#1b1b4d]'
+                              isMe ? 'bg-[#0e3a2c] text-white' : 'bg-[#ebe8df] text-[#14201b]'
                             }`}
                           >
-                            {!isMe && <span className="block text-[10px] font-semibold text-[#6b7182] mb-0.5">{m.TenNguoiGui}</span>}
+                            {!isMe && <span className="block text-[10px] font-semibold text-[#6b766f] mb-0.5">{m.TenNguoiGui}</span>}
                             <p>{m.NoiDung}</p>
                           </div>
                         </div>
@@ -709,25 +709,25 @@ export default function ProfilePage() {
                     })
                   )}
                 </div>
-                <form onSubmit={handleSendDirectMessage} className="p-3 border-t border-[rgba(27,27,77,0.1)] flex gap-2">
+                <form onSubmit={handleSendDirectMessage} className="p-3 border-t border-[rgba(20,32,27,0.1)] flex gap-2">
                   <input
                     type="text"
                     value={newMsgText}
                     onChange={(e) => setNewMsgText(e.target.value)}
                     placeholder="Nhập tin nhắn gửi trực tiếp..."
-                    className="flex-1 h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm"
+                    className="flex-1 h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm"
                   />
                   <button
                     type="submit"
                     disabled={!newMsgText.trim()}
-                    className="h-10 px-4 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold inline-flex items-center gap-1"
+                    className="h-10 px-4 rounded-xl bg-[#0e3a2c] text-white text-xs font-semibold inline-flex items-center gap-1"
                   >
                     <Send className="w-3.5 h-3.5" /> Gửi
                   </button>
                 </form>
               </>
             ) : (
-              <div className="flex-1 flex items-center justify-center p-6 text-xs text-[#6b7182]">
+              <div className="flex-1 flex items-center justify-center p-6 text-xs text-[#6b766f]">
                 Chọn một cuộc trò chuyện bên trái hoặc bấm “Nhắn chủ trọ” tại trang phòng.
               </div>
             )}
@@ -737,38 +737,38 @@ export default function ProfilePage() {
 
       {activeTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs sm:text-sm">
-          <form onSubmit={handleSaveProfile} className="lg:col-span-7 bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 space-y-4">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Thông tin tài khoản</h2>
+          <form onSubmit={handleSaveProfile} className="lg:col-span-7 bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-6 space-y-4">
+            <h2 className="text-base font-bold text-[#14201b]">Thông tin tài khoản</h2>
             {profileMsg.text && (
-              <div className={`p-3 rounded-xl border text-xs ${profileMsg.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+              <div className={`p-3 rounded-xl border text-xs ${profileMsg.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
                 {profileMsg.text}
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1">Họ và tên</label>
-                <input type="text" required value={hoTen} onChange={(e) => setHoTen(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+                <label className="block font-medium text-[#14201b] mb-1">Họ và tên</label>
+                <input type="text" required value={hoTen} onChange={(e) => setHoTen(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
               </div>
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1">Tên tài khoản đăng nhập</label>
+                <label className="block font-medium text-[#14201b] mb-1">Tên tài khoản đăng nhập</label>
                 <input
                   type="text"
                   value={tenDangNhap}
                   onChange={(e) => setTenDangNhap(e.target.value)}
                   placeholder="nguyenvana"
-                  className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]"
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1">Số điện thoại</label>
-                <input type="tel" value={soDienThoai} onChange={(e) => setSoDienThoai(e.target.value)} placeholder="09xxxxxxxx" className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+                <label className="block font-medium text-[#14201b] mb-1">Số điện thoại</label>
+                <input type="tel" value={soDienThoai} onChange={(e) => setSoDienThoai(e.target.value)} placeholder="09xxxxxxxx" className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
               </div>
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1">Nhóm người dùng</label>
-                <select value={loaiHoSo} onChange={(e) => setLoaiHoSo(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white">
+                <label className="block font-medium text-[#14201b] mb-1">Nhóm người dùng</label>
+                <select value={loaiHoSo} onChange={(e) => setLoaiHoSo(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white">
                   <option value="SINHVIEN">Sinh viên</option>
                   <option value="NGUOI_DI_LAM">Người đi làm / Gia đình</option>
                   <option value="KHAC">Khác</option>
@@ -779,70 +779,70 @@ export default function ProfilePage() {
             {isTenant && loaiHoSo === 'SINHVIEN' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-[#1b1b4d] mb-1">Trường học</label>
-                  <input type="text" value={truongHoc} onChange={(e) => setTruongHoc(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+                  <label className="block font-medium text-[#14201b] mb-1">Trường học</label>
+                  <input type="text" value={truongHoc} onChange={(e) => setTruongHoc(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
                 </div>
                 <div>
-                  <label className="block font-medium text-[#1b1b4d] mb-1">Mã sinh viên (tuỳ chọn)</label>
-                  <input type="text" value={maSinhVien} onChange={(e) => setMaSinhVien(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+                  <label className="block font-medium text-[#14201b] mb-1">Mã sinh viên (tuỳ chọn)</label>
+                  <input type="text" value={maSinhVien} onChange={(e) => setMaSinhVien(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
                 </div>
               </div>
             )}
 
             {isLandlord && (
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1">Số CCCD chủ trọ</label>
-                <input type="text" value={soCCCDProfile} onChange={(e) => setSoCCCDProfile(e.target.value.replace(/\D/g, ''))} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+                <label className="block font-medium text-[#14201b] mb-1">Số CCCD chủ trọ</label>
+                <input type="text" value={soCCCDProfile} onChange={(e) => setSoCCCDProfile(e.target.value.replace(/\D/g, ''))} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
               </div>
             )}
 
-            <button type="submit" disabled={profileSaving} className="h-10 px-5 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white font-semibold text-sm">
+            <button type="submit" disabled={profileSaving} className="h-10 px-5 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold text-sm">
               {profileSaving ? 'Đang lưu...' : 'Lưu thông tin'}
             </button>
           </form>
 
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-              <h2 className="text-base font-bold text-[#1b1b4d]">Liên kết đăng nhập</h2>
-              <p className="text-xs text-[#6b7182]">
+            <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+              <h2 className="text-base font-bold text-[#14201b]">Liên kết đăng nhập</h2>
+              <p className="text-xs text-[#6b766f]">
                 Đăng nhập nhanh vào cùng một tài khoản bằng Email/SĐT, Google hoặc Facebook.
               </p>
 
               <div className="space-y-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <GoogleLogoIcon className="w-4 h-4 shrink-0" />
-                    <span className="font-semibold text-[#15162e]">Tài khoản Google</span>
+                    <span className="font-semibold text-[#14201b]">Tài khoản Google</span>
                   </div>
                   {user?.googleLinked ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#eef8d9] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] font-semibold">
                       Đã liên kết
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleLinkSocial('google')}
-                      className="px-3 py-1 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white hover:border-[#1b1b4d] font-semibold text-[#1b1b4d]"
+                      className="px-3 py-1 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white hover:border-[#14201b] font-semibold text-[#14201b]"
                     >
                       Liên kết
                     </button>
                   )}
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <FacebookLogoIcon className="w-4 h-4 shrink-0" />
-                    <span className="font-semibold text-[#15162e]">Tài khoản Facebook</span>
+                    <span className="font-semibold text-[#14201b]">Tài khoản Facebook</span>
                   </div>
                   {user?.facebookLinked ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#eef8d9] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] font-semibold">
                       Đã liên kết
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleLinkSocial('facebook')}
-                      className="px-3 py-1 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white hover:border-[#1b1b4d] font-semibold text-[#1b1b4d]"
+                      className="px-3 py-1 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white hover:border-[#14201b] font-semibold text-[#14201b]"
                     >
                       Liên kết
                     </button>
@@ -851,40 +851,40 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <form onSubmit={handleChangePasswordSubmit} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-              <h2 className="text-base font-bold text-[#1b1b4d] flex items-center gap-2">
+            <form onSubmit={handleChangePasswordSubmit} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+              <h2 className="text-base font-bold text-[#14201b] flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#0e3a2c]" />
                 <span>{user?.hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu đăng nhập'}</span>
               </h2>
               {pwdMsg.text && (
-                <div className={`p-2.5 rounded-xl border text-xs ${pwdMsg.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                <div className={`p-2.5 rounded-xl border text-xs ${pwdMsg.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
                   {pwdMsg.text}
                 </div>
               )}
               {user?.hasPassword && (
                 <div>
-                  <label className="block font-medium text-[#1b1b4d] mb-1 text-xs">Mật khẩu hiện tại</label>
+                  <label className="block font-medium text-[#14201b] mb-1 text-xs">Mật khẩu hiện tại</label>
                   <input
                     type="password"
                     required
                     value={curPassword}
                     onChange={(e) => setCurPassword(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm"
                   />
                 </div>
               )}
               <div>
-                <label className="block font-medium text-[#1b1b4d] mb-1 text-xs">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                <label className="block font-medium text-[#14201b] mb-1 text-xs">Mật khẩu mới (tối thiểu 6 ký tự)</label>
                 <input
                   type="password"
                   required
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm"
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm"
                 />
               </div>
-              <button type="submit" disabled={pwdSaving} className="h-10 px-4 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white font-semibold text-xs">
+              <button type="submit" disabled={pwdSaving} className="h-10 px-4 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold text-xs">
                 {pwdSaving ? 'Đang cập nhật...' : user?.hasPassword ? 'Cập nhật mật khẩu' : 'Lưu mật khẩu'}
               </button>
             </form>
@@ -893,19 +893,19 @@ export default function ProfilePage() {
       )}
 
       {activeTab === 'become-landlord' && isTenant && (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 max-w-2xl space-y-4">
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-6 max-w-2xl space-y-4">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-[#1b1b4d] flex items-center gap-2">
+            <h2 className="text-lg font-bold text-[#14201b] flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-[#0e3a2c]" />
               <span>Đăng phòng cho thuê (Chuyển sang tài khoản Chủ trọ)</span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#545a6b]">
+            <p className="text-xs sm:text-sm text-[#4a5650]">
               Gửi thông tin xác minh để quản trị viên xét duyệt. Toàn bộ lịch sử cá nhân trước đây của tài khoản sẽ được giữ nguyên sau khi duyệt.
             </p>
           </div>
 
           {landlordRequest && (
-            <div className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs sm:text-sm space-y-1">
+            <div className="p-4 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs sm:text-sm space-y-1">
               <p>
                 Trạng thái yêu cầu gần nhất:{' '}
                 <strong className="text-[#0e3a2c]">
@@ -924,7 +924,7 @@ export default function ProfilePage() {
           )}
 
           {upgradeMsg.text && (
-            <div className={`p-3 rounded-xl border text-xs ${upgradeMsg.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+            <div className={`p-3 rounded-xl border text-xs ${upgradeMsg.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
               {upgradeMsg.text}
             </div>
           )}
@@ -932,7 +932,7 @@ export default function ProfilePage() {
           {landlordRequest?.TrangThai !== 'CHO_DUYET' && (
             <form onSubmit={handleSubmitLandlordUpgrade} className="space-y-3.5 text-xs sm:text-sm">
               <div>
-                <label htmlFor="up-cccd" className="block font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="up-cccd" className="block font-medium text-[#14201b] mb-1">
                   Số CCCD chính chủ (9–12 chữ số)
                 </label>
                 <input
@@ -942,11 +942,11 @@ export default function ProfilePage() {
                   value={cccd}
                   onChange={(e) => setCccd(e.target.value.replace(/\D/g, ''))}
                   placeholder="0010xxxxxxxx"
-                  className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]"
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]"
                 />
               </div>
               <div>
-                <label htmlFor="up-phone" className="block font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="up-phone" className="block font-medium text-[#14201b] mb-1">
                   Số điện thoại liên hệ đăng tin
                 </label>
                 <input
@@ -955,11 +955,11 @@ export default function ProfilePage() {
                   required
                   value={landlordPhone}
                   onChange={(e) => setLandlordPhone(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]"
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]"
                 />
               </div>
               <div>
-                <label htmlFor="up-addr" className="block font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="up-addr" className="block font-medium text-[#14201b] mb-1">
                   Địa chỉ nhà trọ dự kiến cho thuê
                 </label>
                 <input
@@ -969,11 +969,11 @@ export default function ProfilePage() {
                   value={houseAddress}
                   onChange={(e) => setHouseAddress(e.target.value)}
                   placeholder="Số nhà, ngõ, phường, quận..."
-                  className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]"
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]"
                 />
               </div>
               <div>
-                <label htmlFor="up-note" className="block font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="up-note" className="block font-medium text-[#14201b] mb-1">
                   Ghi chú thêm (tuỳ chọn)
                 </label>
                 <textarea
@@ -982,13 +982,13 @@ export default function ProfilePage() {
                   value={landlordNote}
                   onChange={(e) => setLandlordNote(e.target.value)}
                   placeholder="Số phòng hiện có hoặc thời gian tiện liên hệ xác minh..."
-                  className="w-full p-2.5 rounded-xl border border-[rgba(27,27,77,0.18)]"
+                  className="w-full p-2.5 rounded-xl border border-[rgba(20,32,27,0.18)]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={upgradeLoading}
-                className="h-11 px-5 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white font-semibold text-sm"
+                className="h-11 px-5 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold text-sm"
               >
                 {upgradeLoading ? 'Đang gửi yêu cầu...' : 'Gửi yêu cầu làm chủ trọ'}
               </button>

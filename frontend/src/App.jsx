@@ -27,7 +27,7 @@ function ProtectedRoute({ children, requiredRoles = [] }) {
 
   if (loading) {
     return (
-      <div className="min-h-[60svh] flex items-center justify-center text-sm text-[#545a6b]">
+      <div className="min-h-[60svh] flex items-center justify-center text-sm text-[#4a5650]">
         Đang kiểm tra phiên đăng nhập...
       </div>
     );
@@ -47,7 +47,7 @@ function ProtectedRoute({ children, requiredRoles = [] }) {
 
 function RouteFallback() {
   return (
-    <div className="ss-wrap py-16 text-sm text-[#545a6b]">
+    <div className="ss-wrap py-16 text-sm text-[#4a5650]">
       Đang tải nội dung...
     </div>
   );
@@ -57,7 +57,7 @@ function SessionBanner() {
   const { sessionNotice, clearSessionNotice } = useAuth();
   if (!sessionNotice) return null;
   return (
-    <div role="alert" className="bg-[#ffe58c] border-b border-[rgba(27,27,77,0.12)] px-4 py-2.5 text-xs sm:text-sm text-[#1b1b4d]">
+    <div role="alert" className="bg-[#ffe9a8] border-b border-[rgba(20,32,27,0.12)] px-4 py-2.5 text-xs sm:text-sm text-[#14201b]">
       <div className="ss-wrap flex items-center justify-between gap-3">
         <span className="font-medium">{sessionNotice}</span>
         <button
@@ -77,7 +77,7 @@ function AppShell() {
   const isHome = location.pathname === '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#15162e] overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-white text-[#14201b] overflow-x-clip">
       <Header />
       <SessionBanner />
       <main id="top" className={isHome ? 'flex-1' : 'flex-1 main-subpage'}>

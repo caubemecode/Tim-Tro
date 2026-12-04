@@ -167,12 +167,12 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-8 sm:py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-6 sm:p-8 shadow-sm space-y-5">
         {step === 1 ? (
           <>
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-[#1b1b4d]">Đăng ký tài khoản</h1>
-              <p className="text-sm text-[#545a6b]">
+              <h1 className="text-2xl font-bold text-[#14201b]">Đăng ký tài khoản</h1>
+              <p className="text-sm text-[#4a5650]">
                 Đăng ký nhanh bằng Google, Facebook hoặc tạo tài khoản mới trên SafeStay.
               </p>
             </div>
@@ -192,7 +192,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => startSocialSignUp('google')}
                 disabled={loading || Boolean(oauthLoading)}
-                className="h-11 px-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:bg-[#f2f4f1] hover:border-slate-400 disabled:opacity-60 text-[#15162e] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white hover:bg-[#f4f2ec] hover:border-slate-400 disabled:opacity-60 text-[#14201b] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <GoogleLogoIcon className="w-4 h-4 shrink-0" />
                 <span>{oauthLoading === 'google' ? 'Đang mở...' : 'Google'}</span>
@@ -202,7 +202,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => startSocialSignUp('facebook')}
                 disabled={loading || Boolean(oauthLoading)}
-                className="h-11 px-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:bg-[#f2f4f1] hover:border-slate-400 disabled:opacity-60 text-[#15162e] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white hover:bg-[#f4f2ec] hover:border-slate-400 disabled:opacity-60 text-[#14201b] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <FacebookLogoIcon className="w-4 h-4 shrink-0" />
                 <span>{oauthLoading === 'facebook' ? 'Đang mở...' : 'Facebook'}</span>
@@ -210,14 +210,14 @@ export default function RegisterPage() {
             </div>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-[rgba(27,27,77,0.1)]" />
+              <div className="flex-grow border-t border-[rgba(20,32,27,0.1)]" />
               <span className="shrink-0 mx-3 text-xs font-medium text-slate-400">hoặc tạo tài khoản mới</span>
-              <div className="flex-grow border-t border-[rgba(27,27,77,0.1)]" />
+              <div className="flex-grow border-t border-[rgba(20,32,27,0.1)]" />
             </div>
 
             <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
               <div>
-                <label htmlFor="reg-name" className="block text-sm font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="reg-name" className="block text-sm font-medium text-[#14201b] mb-1">
                   Họ và tên
                 </label>
                 <div className="relative">
@@ -229,14 +229,14 @@ export default function RegisterPage() {
                     placeholder="Nguyễn Văn A"
                     value={hoTen}
                     onChange={(e) => setHoTen(e.target.value)}
-                    className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="reg-username" className="block text-sm font-medium text-[#1b1b4d] mb-1">
+                  <label htmlFor="reg-username" className="block text-sm font-medium text-[#14201b] mb-1">
                     Tên tài khoản <span className="text-xs text-slate-400 font-normal">(tuỳ chọn)</span>
                   </label>
                   <div className="relative">
@@ -247,13 +247,13 @@ export default function RegisterPage() {
                       placeholder="nguyenvana"
                       value={tenDangNhap}
                       onChange={(e) => setTenDangNhap(e.target.value)}
-                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d]"
+                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="reg-phone" className="block text-sm font-medium text-[#1b1b4d] mb-1">
+                  <label htmlFor="reg-phone" className="block text-sm font-medium text-[#14201b] mb-1">
                     Số điện thoại
                   </label>
                   <div className="relative">
@@ -264,14 +264,14 @@ export default function RegisterPage() {
                       placeholder="09xxxxxxxx"
                       value={soDienThoai}
                       onChange={(e) => setSoDienThoai(e.target.value)}
-                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d]"
+                      className="w-full h-10 pl-9 pr-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b]"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="reg-email" className="block text-sm font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="reg-email" className="block text-sm font-medium text-[#14201b] mb-1">
                   Email xác minh
                 </label>
                 <div className="relative">
@@ -284,13 +284,13 @@ export default function RegisterPage() {
                     placeholder="ten@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="reg-password" className="block text-sm font-medium text-[#1b1b4d] mb-1">
+                <label htmlFor="reg-password" className="block text-sm font-medium text-[#14201b] mb-1">
                   Mật khẩu (tối thiểu 6 ký tự)
                 </label>
                 <div className="relative">
@@ -304,34 +304,34 @@ export default function RegisterPage() {
                     placeholder="Tạo mật khẩu"
                     value={matKhau}
                     onChange={(e) => setMatKhau(e.target.value)}
-                    className="w-full h-10 pl-10 pr-11 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-10 pl-10 pr-11 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6b7182]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6b766f]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              <p className="text-xs text-[#6b7182] bg-[#f2f4f1] p-3 rounded-xl border border-[rgba(27,27,77,0.1)]">
+              <p className="text-xs text-[#6b766f] bg-[#f4f2ec] p-3 rounded-xl border border-[rgba(20,32,27,0.1)]">
                 Bạn có nhà cho thuê? Sau khi đăng ký tài khoản khách hàng, mở mục <strong>Đăng phòng cho thuê</strong> trong trang Tài khoản để gửi hồ sơ chủ trọ.
               </p>
 
               <button
                 type="submit"
                 disabled={loading || Boolean(oauthLoading)}
-                className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
               >
                 <span>{loading ? 'Đang tạo tài khoản...' : 'Đăng ký & nhận mã xác minh'}</span>
                 {!loading && <ArrowRight className="w-4 h-4" />}
               </button>
             </form>
 
-            <div className="pt-4 border-t border-slate-100 text-center text-sm text-[#545a6b]">
+            <div className="pt-4 border-t border-slate-100 text-center text-sm text-[#4a5650]">
               Đã có tài khoản?{' '}
               <Link to={loginHref} className="font-semibold text-[#0e3a2c] hover:underline">
                 Đăng nhập
@@ -341,11 +341,11 @@ export default function RegisterPage() {
         ) : (
           <>
             <div className="space-y-1 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-[#ecfbcf] text-[#0e3a2c] mx-auto flex items-center justify-center mb-2">
+              <div className="w-12 h-12 rounded-2xl bg-[#eef8d9] text-[#0e3a2c] mx-auto flex items-center justify-center mb-2">
                 <KeyRound className="w-6 h-6" />
               </div>
-              <h1 className="text-xl font-bold text-[#1b1b4d]">Xác minh email</h1>
-              <p className="text-sm text-[#545a6b]">
+              <h1 className="text-xl font-bold text-[#14201b]">Xác minh email</h1>
+              <p className="text-sm text-[#4a5650]">
                 Nhập mã 6 chữ số đã gửi tới <strong>{email}</strong>. Mã có hiệu lực trong 5 phút.
               </p>
             </div>
@@ -361,7 +361,7 @@ export default function RegisterPage() {
             )}
 
             {notice && (
-              <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{notice}</span>
               </div>
@@ -369,7 +369,7 @@ export default function RegisterPage() {
 
             <form onSubmit={handleVerifySubmit} className="space-y-4">
               <div>
-                <label htmlFor="otp-input" className="block text-sm font-medium text-[#1b1b4d] mb-1.5 text-center">
+                <label htmlFor="otp-input" className="block text-sm font-medium text-[#14201b] mb-1.5 text-center">
                   Mã xác minh 6 chữ số
                 </label>
                 <input
@@ -381,14 +381,14 @@ export default function RegisterPage() {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                   placeholder="123456"
-                  className="w-full h-12 text-center rounded-xl border border-[rgba(27,27,77,0.18)] text-lg font-mono tracking-[0.4em] text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                  className="w-full h-12 text-center rounded-xl border border-[rgba(20,32,27,0.18)] text-lg font-mono tracking-[0.4em] text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || otpCode.length !== 6}
-                className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-sm font-semibold"
+                className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-sm font-semibold"
               >
                 {loading ? 'Đang xác minh...' : 'Hoàn tất đăng ký'}
               </button>
@@ -402,7 +402,7 @@ export default function RegisterPage() {
                   setError('');
                   setNotice('');
                 }}
-                className="text-[#545a6b] hover:text-[#1b1b4d] font-medium"
+                className="text-[#4a5650] hover:text-[#14201b] font-medium"
               >
                 ← Sửa thông tin
               </button>

@@ -5,12 +5,12 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 const TYPE_LABELS = {
-  DUONG_NGAP: { label: 'Đường ngập', color: 'bg-[#ffe58c]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
+  DUONG_NGAP: { label: 'Đường ngập', color: 'bg-[#ffe9a8]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
   LUA_DAO_COC: { label: 'Cảnh báo cọc ảo', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   PHONG_KHAC_HINH: { label: 'Phòng khác hình', color: 'bg-orange-50 text-orange-800 border-orange-200' },
-  DOI_CHI_PHI: { label: 'Tăng chi phí', color: 'bg-[#ffe58c] text-[#1b1b4d] border-[rgba(27,27,77,0.14)]' },
-  KINH_NGHIEM: { label: 'Kinh nghiệm thuê', color: 'bg-[#ecfbcf] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
-  KHAC: { label: 'Phản ánh khác', color: 'bg-[#e8ece6] text-[#1b1b4d] border-[rgba(27,27,77,0.1)]' },
+  DOI_CHI_PHI: { label: 'Tăng chi phí', color: 'bg-[#ffe9a8] text-[#14201b] border-[rgba(20,32,27,0.14)]' },
+  KINH_NGHIEM: { label: 'Kinh nghiệm thuê', color: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
+  KHAC: { label: 'Phản ánh khác', color: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' },
 };
 
 export default function CommunityPage() {
@@ -127,19 +127,19 @@ export default function CommunityPage() {
 
   return (
     <div className="ss-wrap py-6 space-y-6">
-      <div className="ss-phead bg-[#f9d2e2] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="ss-phead flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
-            Phản ánh & Góp ý thực tế
+          <h1 className="font-display font-bold text-[clamp(30px,4vw,48px)] text-[#14201b] leading-[1.08]">
+            Phản ánh khu vực quanh HaUI
           </h1>
-          <p className="text-sm text-[#1b1b4d]/80 mt-2 max-w-[56ch]">
+          <p className="text-sm text-[#14201b]/80 mt-2 max-w-[56ch]">
             Tổng hợp điểm từng ghi nhận ngập, cảnh báo rủi ro cọc ảo và kinh nghiệm thuê phòng thực tế. Bài ẩn danh hiển thị trong 48 giờ.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openModalWithType(activeFilter || 'DUONG_NGAP')}
-          className="ss-btn ss-btn-navy !min-h-[44px] self-start sm:self-end shrink-0"
+          className="ss-btn ss-btn-primary !min-h-[44px] self-start sm:self-end shrink-0"
         >
           <PlusCircle className="w-4 h-4 shrink-0" />
           <span>Gửi phản ánh mới</span>
@@ -147,7 +147,7 @@ export default function CommunityPage() {
       </div>
 
       {feedback.text && (
-        <div role="alert" className={`p-3 rounded-xl border text-xs ${feedback.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+        <div role="alert" className={`p-3 rounded-xl border text-xs ${feedback.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
           {feedback.text}
         </div>
       )}
@@ -166,7 +166,7 @@ export default function CommunityPage() {
             type="button"
             onClick={() => setActiveFilter(f.id)}
             className={`px-3 py-1.5 rounded-xl border whitespace-nowrap ${
-              activeFilter === f.id ? 'bg-[#1b1b4d] text-white border-[#1b1b4d]' : 'bg-white text-[#1b1b4d] border-[rgba(27,27,77,0.1)] hover:border-[rgba(27,27,77,0.18)]'
+              activeFilter === f.id ? 'bg-[#0e3a2c] text-white border-[#14201b]' : 'bg-white text-[#14201b] border-[rgba(20,32,27,0.1)] hover:border-[rgba(20,32,27,0.18)]'
             }`}
           >
             {f.label}
@@ -175,14 +175,14 @@ export default function CommunityPage() {
       </div>
 
       {(activeFilter === '' || activeFilter === 'DUONG_NGAP') && (
-        <section className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+        <section className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d] flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#14201b] flex items-center gap-2">
                 <CloudRain className="w-5 h-5 text-amber-600 shrink-0" />
                 <span>Điểm từng ghi nhận ngập gần khu vực</span>
               </h2>
-              <p className="text-xs text-[#6b7182] mt-0.5">
+              <p className="text-xs text-[#6b766f] mt-0.5">
                 Dữ liệu tham khảo từ các phản ánh trước đây; tình trạng thực tế phụ thuộc lượng mưa từng thời điểm.
               </p>
             </div>
@@ -203,36 +203,36 @@ export default function CommunityPage() {
           {floodLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="h-24 rounded-xl bg-[#e8ece6] animate-pulse" />
+                <div key={n} className="h-24 rounded-xl bg-[#ebe8df] animate-pulse" />
               ))}
             </div>
           ) : floodError ? (
-            <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs text-[#545a6b]">
+            <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs text-[#4a5650]">
               <span>Chưa tải được dữ liệu điểm từng ghi nhận ngập.</span>
               <button
                 type="button"
                 onClick={loadFloodPoints}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[rgba(27,27,77,0.18)] font-semibold text-[#1b1b4d] hover:border-[#1b1b4d]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[rgba(20,32,27,0.18)] font-semibold text-[#14201b] hover:border-[#14201b]"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Thử lại
               </button>
             </div>
           ) : floodPoints.length === 0 ? (
-            <p className="text-xs text-[#6b7182]">Chưa có thông tin điểm ngập trong dữ liệu hiện có.</p>
+            <p className="text-xs text-[#6b766f]">Chưa có thông tin điểm ngập trong dữ liệu hiện có.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {floodPoints.map((fp) => (
-                <div key={fp.MaDiemNgap} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs space-y-1.5 flex flex-col justify-between">
+                <div key={fp.MaDiemNgap} className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs space-y-1.5 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-semibold text-[#1b1b4d] leading-snug">{fp.TenDiemNgap}</span>
-                      <span className="px-2 py-0.5 rounded bg-[#ffe58c] text-[#1b1b4d] font-semibold text-[11px] shrink-0">
+                      <span className="font-semibold text-[#14201b] leading-snug">{fp.TenDiemNgap}</span>
+                      <span className="px-2 py-0.5 rounded bg-[#ffe9a8] text-[#14201b] font-semibold text-[11px] shrink-0">
                         {fp.MucDoNgap === 'NGHIEM_TRONG' ? 'Ngập sâu' : fp.MucDoNgap === 'TRUNG_BINH' ? 'Ngập vừa' : 'Đọng nước nhẹ'}
                       </span>
                     </div>
-                    <p className="text-[#545a6b] leading-relaxed">{fp.MoTa}</p>
+                    <p className="text-[#4a5650] leading-relaxed">{fp.MoTa}</p>
                   </div>
-                  <p className="text-[11px] text-[#6b7182] pt-1 border-t border-[rgba(27,27,77,0.1)]/70">
+                  <p className="text-[11px] text-[#6b766f] pt-1 border-t border-[rgba(20,32,27,0.1)]/70">
                     Nguồn: {fp.NguonDuLieu || 'Chưa rõ nguồn'}
                   </p>
                 </div>
@@ -247,7 +247,7 @@ export default function CommunityPage() {
           {[1, 2].map((n) => <div key={n} className="h-36 bg-slate-200 rounded-2xl animate-pulse" />)}
         </div>
       ) : posts.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center text-sm text-[#6b7182]">
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center text-sm text-[#6b766f]">
           Chưa có phản ánh nào trong mục này.
         </div>
       ) : (
@@ -255,26 +255,26 @@ export default function CommunityPage() {
           {posts.map((p) => {
             const badge = TYPE_LABELS[p.LoaiPhanAnh] || TYPE_LABELS.KHAC;
             return (
-              <article key={p.MaPhanAnh} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 flex flex-col justify-between gap-3">
+              <article key={p.MaPhanAnh} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 flex flex-col justify-between gap-3">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className={`px-2 py-0.5 rounded-md font-semibold border ${badge.color}`}>{badge.label}</span>
                     {p.LaAnDanh && (
-                      <span className="inline-flex items-center gap-1 text-[#6b7182]">
+                      <span className="inline-flex items-center gap-1 text-[#6b766f]">
                         <Clock className="w-3 h-3" /> Ẩn danh (48 giờ)
                       </span>
                     )}
                   </div>
-                  <h2 className="font-bold text-[#1b1b4d] text-sm sm:text-base">{p.TieuDe}</h2>
+                  <h2 className="font-bold text-[#14201b] text-sm sm:text-base">{p.TieuDe}</h2>
                   {p.DiaChi && (
-                    <p className="text-xs text-[#6b7182] flex items-center gap-1">
+                    <p className="text-xs text-[#6b766f] flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 shrink-0" /> {p.DiaChi}
                     </p>
                   )}
-                  <p className="text-xs sm:text-sm text-[#1b1b4d] whitespace-pre-line leading-relaxed">{p.NoiDung}</p>
+                  <p className="text-xs sm:text-sm text-[#14201b] whitespace-pre-line leading-relaxed">{p.NoiDung}</p>
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#545a6b] font-medium">{p.TenNguoiGui}</span>
+                  <span className="text-[#4a5650] font-medium">{p.TenNguoiGui}</span>
                   <div className="flex items-center gap-2">
                     {(isAdmin || (user && p.MaNguoiDung && Number(p.MaNguoiDung) === Number(user.MaNguoiDung))) && (
                       <button
@@ -288,7 +288,7 @@ export default function CommunityPage() {
                     <button
                       type="button"
                       onClick={() => handleVerifyPost(p.MaPhanAnh)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d] text-[#1b1b4d] font-semibold"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b] text-[#14201b] font-semibold"
                     >
                       <ThumbsUp className="w-3.5 h-3.5" /> Xác nhận ({p.SoXacNhan || 0})
                     </button>
@@ -301,12 +301,12 @@ export default function CommunityPage() {
       )}
 
       {modalOpen && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
-          <form onSubmit={handleCreatePost} className="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3.5 border border-[rgba(27,27,77,0.1)] text-xs sm:text-sm">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Gửi phản ánh cộng đồng</h2>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#0e3a2c]/60 flex items-center justify-center p-4">
+          <form onSubmit={handleCreatePost} className="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3.5 border border-[rgba(20,32,27,0.1)] text-xs sm:text-sm">
+            <h2 className="text-base font-bold text-[#14201b]">Gửi phản ánh cộng đồng</h2>
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1">Phân loại</label>
-              <select value={loaiPhanAnh} onChange={(e) => setLoaiPhanAnh(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white">
+              <label className="block font-semibold text-[#14201b] mb-1">Phân loại</label>
+              <select value={loaiPhanAnh} onChange={(e) => setLoaiPhanAnh(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white">
                 <option value="DUONG_NGAP">Điểm đọng nước / đường ngập</option>
                 <option value="LUA_DAO_COC">Cảnh báo cọc ảo</option>
                 <option value="PHONG_KHAC_HINH">Phòng thực tế khác hình</option>
@@ -316,24 +316,24 @@ export default function CommunityPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1">Tiêu đề</label>
-              <input type="text" required value={tieuDe} onChange={(e) => setTieuDe(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+              <label className="block font-semibold text-[#14201b] mb-1">Tiêu đề</label>
+              <input type="text" required value={tieuDe} onChange={(e) => setTieuDe(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
             </div>
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1">Địa chỉ liên quan</label>
-              <input type="text" value={diaChi} onChange={(e) => setDiaChi(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+              <label className="block font-semibold text-[#14201b] mb-1">Địa chỉ liên quan</label>
+              <input type="text" value={diaChi} onChange={(e) => setDiaChi(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
             </div>
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1">Nội dung chi tiết</label>
-              <textarea rows={3} required value={noiDung} onChange={(e) => setNoiDung(e.target.value)} className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)]" />
+              <label className="block font-semibold text-[#14201b] mb-1">Nội dung chi tiết</label>
+              <textarea rows={3} required value={noiDung} onChange={(e) => setNoiDung(e.target.value)} className="w-full p-3 rounded-xl border border-[rgba(20,32,27,0.18)]" />
             </div>
-            <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#14201b] cursor-pointer">
               <input type="checkbox" checked={laAnDanh} onChange={(e) => setLaAnDanh(e.target.checked)} />
               <span>Đăng ẩn danh (tự ẩn sau 48 giờ)</span>
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold">Hủy</button>
-              <button type="submit" className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-xs font-semibold">Đăng phản ánh</button>
+              <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-xs font-semibold">Hủy</button>
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-xs font-semibold">Đăng phản ánh</button>
             </div>
           </form>
         </div>

@@ -7,35 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        limebrand: {
-          DEFAULT: '#c4f26a',
-          deep: '#aee346',
-          soft: '#ecfbcf',
+        ink: {
+          DEFAULT: '#14201b',
+          muted: '#4a5650',
+          soft: '#6b766f',
         },
         forest: {
           DEFAULT: '#0e3a2c',
           mid: '#17503e',
           deep: '#0a2a20',
         },
-        navy: {
-          DEFAULT: '#1b1b4d',
-          hover: '#2a2a66',
+        limebrand: {
+          DEFAULT: '#c4f26a',
+          deep: '#aee346',
+          soft: '#eef8d9',
         },
-        panel: {
-          DEFAULT: '#f2f4f1',
-          deep: '#e8ece6',
+        sand: {
+          DEFAULT: '#f6f4ee',
+          panel: '#f4f2ec',
+          deep: '#ebe8df',
         },
-        pastel: {
-          butter: '#ffe58c',
-          sky: '#c8dbf8',
-          peach: '#fdd1bd',
-          pink: '#f9d2e2',
-          mint: '#c6efe0',
-          aqua: '#aee6e1',
-        },
+        mint: '#e3efe8',
+        butter: '#ffe9a8',
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+        display: ['"Inter Tight"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
         sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },

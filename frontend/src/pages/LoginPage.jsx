@@ -220,12 +220,12 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-[calc(100vh-140px)] flex items-center justify-center px-4 py-8 sm:py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-6 sm:p-8 shadow-sm space-y-5">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-6 sm:p-8 shadow-sm space-y-5">
         {mode === 'login' && (
           <>
             <div className="space-y-1">
-              <h1 className="text-2xl font-bold text-[#1b1b4d]">Đăng nhập</h1>
-              <p className="text-sm text-[#545a6b]">
+              <h1 className="text-2xl font-bold text-[#14201b]">Đăng nhập</h1>
+              <p className="text-sm text-[#4a5650]">
                 Đăng nhập bằng Google, Facebook hoặc tài khoản SafeStay của bạn.
               </p>
             </div>
@@ -241,7 +241,7 @@ export default function LoginPage() {
             )}
 
             {notice && (
-              <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{notice}</span>
               </div>
@@ -252,7 +252,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => startSocialLogin('google')}
                 disabled={loading || Boolean(oauthLoading)}
-                className="h-11 px-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:bg-[#f2f4f1] hover:border-slate-400 disabled:opacity-60 text-[#15162e] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white hover:bg-[#f4f2ec] hover:border-slate-400 disabled:opacity-60 text-[#14201b] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <GoogleLogoIcon className="w-4 h-4 shrink-0" />
                 <span>{oauthLoading === 'google' ? 'Đang mở Google...' : 'Google'}</span>
@@ -262,7 +262,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => startSocialLogin('facebook')}
                 disabled={loading || Boolean(oauthLoading)}
-                className="h-11 px-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:bg-[#f2f4f1] hover:border-slate-400 disabled:opacity-60 text-[#15162e] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="h-11 px-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white hover:bg-[#f4f2ec] hover:border-slate-400 disabled:opacity-60 text-[#14201b] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <FacebookLogoIcon className="w-4 h-4 shrink-0" />
                 <span>{oauthLoading === 'facebook' ? 'Đang mở Facebook...' : 'Facebook'}</span>
@@ -270,16 +270,16 @@ export default function LoginPage() {
             </div>
 
             <div className="relative flex items-center py-0.5">
-              <div className="flex-grow border-t border-[rgba(27,27,77,0.1)]" />
+              <div className="flex-grow border-t border-[rgba(20,32,27,0.1)]" />
               <span className="shrink-0 mx-3 text-xs font-medium text-slate-400">
                 hoặc đăng nhập bằng tài khoản
               </span>
-              <div className="flex-grow border-t border-[rgba(27,27,77,0.1)]" />
+              <div className="flex-grow border-t border-[rgba(20,32,27,0.1)]" />
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
-                <label htmlFor="login-account" className="block text-sm font-medium text-[#1b1b4d] mb-1.5">
+                <label htmlFor="login-account" className="block text-sm font-medium text-[#14201b] mb-1.5">
                   Tài khoản (Email, SĐT hoặc tên đăng nhập)
                 </label>
                 <div className="relative">
@@ -292,14 +292,14 @@ export default function LoginPage() {
                     placeholder="Email, số điện thoại hoặc tên tài khoản"
                     value={taiKhoan}
                     onChange={(e) => setTaiKhoan(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="login-password" className="block text-sm font-medium text-[#1b1b4d]">
+                  <label htmlFor="login-password" className="block text-sm font-medium text-[#14201b]">
                     Mật khẩu
                   </label>
                   <button
@@ -325,13 +325,13 @@ export default function LoginPage() {
                     placeholder="Nhập mật khẩu"
                     value={matKhau}
                     onChange={(e) => setMatKhau(e.target.value)}
-                    className="w-full h-11 pl-10 pr-11 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-11 pl-10 pr-11 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#6b7182] hover:text-[#15162e]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#6b766f] hover:text-[#14201b]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -341,14 +341,14 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading || Boolean(oauthLoading)}
-                className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <span>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
                 {!loading && <ArrowRight className="w-4 h-4" />}
               </button>
             </form>
 
-            <div className="pt-4 border-t border-slate-100 text-center text-sm text-[#545a6b]">
+            <div className="pt-4 border-t border-slate-100 text-center text-sm text-[#4a5650]">
               Chưa có tài khoản?{' '}
               <Link to={registerHref} className="font-semibold text-[#0e3a2c] hover:underline">
                 Đăng ký ngay
@@ -366,13 +366,13 @@ export default function LoginPage() {
                 setNotice('');
                 setMode('login');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#545a6b] hover:text-[#0e3a2c]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a5650] hover:text-[#0e3a2c]"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Quay lại đăng nhập
             </button>
             <div className="space-y-1">
-              <h1 className="text-xl font-bold text-[#1b1b4d]">Khôi phục mật khẩu</h1>
-              <p className="text-sm text-[#545a6b]">
+              <h1 className="text-xl font-bold text-[#14201b]">Khôi phục mật khẩu</h1>
+              <p className="text-sm text-[#4a5650]">
                 Nhập email đã đăng ký để nhận mã xác minh 6 chữ số (có hiệu lực 5 phút).
               </p>
             </div>
@@ -389,7 +389,7 @@ export default function LoginPage() {
 
             <form onSubmit={handleForgotEmailSubmit} className="space-y-4">
               <div>
-                <label htmlFor="forgot-email" className="block text-sm font-medium text-[#1b1b4d] mb-1.5">
+                <label htmlFor="forgot-email" className="block text-sm font-medium text-[#14201b] mb-1.5">
                   Email tài khoản
                 </label>
                 <div className="relative">
@@ -401,14 +401,14 @@ export default function LoginPage() {
                     value={recoveryEmail}
                     onChange={(e) => setRecoveryEmail(e.target.value)}
                     placeholder="ten@email.com"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d] focus:ring-2 focus:ring-[#c4f26a]/70"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b] focus:ring-2 focus:ring-[#c4f26a]/70"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-sm font-semibold"
+                className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-sm font-semibold"
               >
                 {loading ? 'Đang gửi mã...' : 'Nhận mã khôi phục'}
               </button>
@@ -425,20 +425,20 @@ export default function LoginPage() {
                 setNotice('');
                 setMode('forgot_email');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#545a6b] hover:text-[#0e3a2c]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a5650] hover:text-[#0e3a2c]"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Đổi email khác
             </button>
 
             <div className="space-y-1">
-              <h1 className="text-xl font-bold text-[#1b1b4d]">Đặt mật khẩu mới</h1>
-              <p className="text-sm text-[#545a6b]">
+              <h1 className="text-xl font-bold text-[#14201b]">Đặt mật khẩu mới</h1>
+              <p className="text-sm text-[#4a5650]">
                 Nhập mã xác minh 6 số gửi tới <strong>{recoveryEmail}</strong> và mật khẩu mới (tối thiểu 6 ký tự).
               </p>
             </div>
 
             {notice && (
-              <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-[#0e3a2c] text-xs sm:text-sm flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{notice}</span>
               </div>
@@ -456,7 +456,7 @@ export default function LoginPage() {
 
             <form onSubmit={handleResetSubmit} className="space-y-4">
               <div>
-                <label htmlFor="reset-otp" className="block text-sm font-medium text-[#1b1b4d] mb-1.5">
+                <label htmlFor="reset-otp" className="block text-sm font-medium text-[#14201b] mb-1.5">
                   Mã xác minh (6 chữ số)
                 </label>
                 <div className="relative">
@@ -470,13 +470,13 @@ export default function LoginPage() {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                     placeholder="123456"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm font-mono tracking-widest text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d]"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm font-mono tracking-widest text-[#14201b] focus:outline-none focus:border-[#14201b]"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="reset-password" className="block text-sm font-medium text-[#1b1b4d] mb-1.5">
+                <label htmlFor="reset-password" className="block text-sm font-medium text-[#14201b] mb-1.5">
                   Mật khẩu mới
                 </label>
                 <div className="relative">
@@ -489,13 +489,13 @@ export default function LoginPage() {
                     value={matKhauMoi}
                     onChange={(e) => setMatKhauMoi(e.target.value)}
                     placeholder="Tối thiểu 6 ký tự"
-                    className="w-full h-11 pl-10 pr-11 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm text-[#1b1b4d] focus:outline-none focus:border-[#1b1b4d]"
+                    className="w-full h-11 pl-10 pr-11 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm text-[#14201b] focus:outline-none focus:border-[#14201b]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword((v) => !v)}
                     aria-label={showNewPassword ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6b7182]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6b766f]"
                   >
                     {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -505,7 +505,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-sm font-semibold"
+                className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-sm font-semibold"
               >
                 {loading ? 'Đang lưu...' : 'Cập nhật mật khẩu'}
               </button>

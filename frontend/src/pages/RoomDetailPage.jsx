@@ -342,14 +342,14 @@ export default function RoomDetailPage() {
   if (notFound) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 space-y-3">
-          <h1 className="text-xl font-bold text-[#1b1b4d]">Tin không còn hiển thị</h1>
-          <p className="text-sm text-[#545a6b]">
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 space-y-3">
+          <h1 className="text-xl font-bold text-[#14201b]">Tin không còn hiển thị</h1>
+          <p className="text-sm text-[#4a5650]">
             Tin phòng này có thể đã hết phòng, tạm ẩn hoặc không tồn tại trên hệ thống.
           </p>
           <Link
             to="/rooms"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold hover:bg-[#17503e]"
           >
             Xem phòng đang còn trống
           </Link>
@@ -361,13 +361,13 @@ export default function RoomDetailPage() {
   if (loadError) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 space-y-3">
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 space-y-3">
           <AlertTriangle className="w-8 h-8 text-rose-500 mx-auto" />
-          <p className="text-sm font-semibold text-[#15162e]">{loadError}</p>
+          <p className="text-sm font-semibold text-[#14201b]">{loadError}</p>
           <button
             type="button"
             onClick={loadRoom}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold"
           >
             <RefreshCw className="w-4 h-4" /> Thử lại
           </button>
@@ -388,7 +388,7 @@ export default function RoomDetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <Link to="/rooms" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#545a6b] hover:text-[#0e3a2c]">
+        <Link to="/rooms" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#4a5650] hover:text-[#0e3a2c]">
           <ArrowLeft className="w-4 h-4" /> Danh sách phòng
         </Link>
         <div className="flex items-center gap-2">
@@ -398,7 +398,7 @@ export default function RoomDetailPage() {
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${
               saved
                 ? 'bg-rose-50 border-rose-200 text-rose-700'
-                : 'bg-white border-[rgba(27,27,77,0.1)] text-[#1b1b4d] hover:border-[#1b1b4d]'
+                : 'bg-white border-[rgba(20,32,27,0.1)] text-[#14201b] hover:border-[#14201b]'
             }`}
           >
             <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
@@ -406,7 +406,7 @@ export default function RoomDetailPage() {
           </button>
           <Link
             to={`/compare?ids=${room.MaTin}`}
-            className="px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)] bg-white text-xs font-semibold text-[#1b1b4d] hover:border-[#1b1b4d]"
+            className="px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.1)] bg-white text-xs font-semibold text-[#14201b] hover:border-[#14201b]"
           >
             So sánh
           </Link>
@@ -414,7 +414,7 @@ export default function RoomDetailPage() {
       </div>
 
       {!isAvailable && (
-        <div role="status" className="p-4 rounded-2xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-[#1b1b4d] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div role="status" className="p-4 rounded-2xl bg-[#ffe9a8]/55 border border-[rgba(154,91,0,0.22)] text-[#14201b] text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <strong>Trạng thái tin: {room.availabilityStatus?.label || 'Không còn trống'}.</strong>{' '}
             Bạn vẫn có thể xem lại trạng thái lịch hẹn hoặc phiếu ưu đãi đã tạo trước đó.
@@ -426,7 +426,7 @@ export default function RoomDetailPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-8 aspect-[16/10] bg-[#e8ece6] rounded-2xl overflow-hidden border border-[rgba(27,27,77,0.1)]">
+        <div className="lg:col-span-8 aspect-[16/10] bg-[#ebe8df] rounded-2xl overflow-hidden border border-[rgba(20,32,27,0.1)]">
           {currentImg && !brokenPhotos[selectedPhoto] ? (
             <img
               src={currentImg}
@@ -437,7 +437,7 @@ export default function RoomDetailPage() {
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400">
               <ImageOff className="w-10 h-10" />
-              <span className="text-sm font-medium text-[#6b7182]">Chưa có ảnh</span>
+              <span className="text-sm font-medium text-[#6b766f]">Chưa có ảnh</span>
             </div>
           )}
         </div>
@@ -449,11 +449,11 @@ export default function RoomDetailPage() {
                 type="button"
                 onClick={() => setSelectedPhoto(idx)}
                 className={`rounded-xl overflow-hidden aspect-[16/10] lg:aspect-auto lg:h-28 w-36 lg:w-full shrink-0 border-2 ${
-                  selectedPhoto === idx ? 'border-[#1b1b4d]' : 'border-[rgba(27,27,77,0.1)] opacity-75 hover:opacity-100'
+                  selectedPhoto === idx ? 'border-[#14201b]' : 'border-[rgba(20,32,27,0.1)] opacity-75 hover:opacity-100'
                 }`}
               >
                 {brokenPhotos[idx] ? (
-                  <div className="w-full h-full bg-[#e8ece6] flex items-center justify-center text-[11px] text-slate-400">
+                  <div className="w-full h-full bg-[#ebe8df] flex items-center justify-center text-[11px] text-slate-400">
                     Ảnh lỗi
                   </div>
                 ) : (
@@ -472,25 +472,25 @@ export default function RoomDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span
                 className={`px-2.5 py-0.5 rounded-full font-semibold ${
-                  isAvailable ? 'bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)]' : 'bg-[#e8ece6] text-[#1b1b4d]'
+                  isAvailable ? 'bg-[#eef8d9] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)]' : 'bg-[#ebe8df] text-[#14201b]'
                 }`}
               >
                 {room.availabilityStatus?.label || (isAvailable ? 'Còn phòng' : 'Hết phòng')}
               </span>
               {room.TenLoaiPhong && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#e8ece6] text-[#1b1b4d] font-medium">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#ebe8df] text-[#14201b] font-medium">
                   {room.TenLoaiPhong}
                 </span>
               )}
-              <span className="text-[#6b7182]">Mã tin #{room.MaTin}</span>
+              <span className="text-[#6b766f]">Mã tin #{room.MaTin}</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-[#1b1b4d] leading-snug">{room.TieuDe}</h1>
-            <p className="text-sm text-[#545a6b] flex items-start gap-1.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#14201b] leading-snug">{room.TieuDe}</h1>
+            <p className="text-sm text-[#4a5650] flex items-start gap-1.5">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <span>
                 {room.DiaChiChiTiet}
@@ -500,26 +500,26 @@ export default function RoomDetailPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs">
               <div>
-                <span className="text-[#6b7182] block">Giá thuê gốc</span>
+                <span className="text-[#6b766f] block">Giá thuê gốc</span>
                 <strong className="text-base text-[#0e3a2c] font-mono">{formatVndPrice(room.GiaThue)}</strong>
               </div>
               <div>
-                <span className="text-[#6b7182] block">Diện tích</span>
-                <strong className="text-sm text-[#1b1b4d]">{room.DienTich} m²</strong>
+                <span className="text-[#6b766f] block">Diện tích</span>
+                <strong className="text-sm text-[#14201b]">{room.DienTich} m²</strong>
               </div>
               <div>
-                <span className="text-[#6b7182] block">Sức chứa</span>
-                <strong className="text-sm text-[#1b1b4d]">Tối đa {room.SoNguoiToiDa || 2} người</strong>
+                <span className="text-[#6b766f] block">Sức chứa</span>
+                <strong className="text-sm text-[#14201b]">Tối đa {room.SoNguoiToiDa || 2} người</strong>
               </div>
               <div>
-                <span className="text-[#6b7182] block">Chung chủ</span>
-                <strong className="text-sm text-[#1b1b4d]">{room.ChungChu ? 'Có chung chủ' : 'Không chung chủ'}</strong>
+                <span className="text-[#6b766f] block">Chung chủ</span>
+                <strong className="text-sm text-[#14201b]">{room.ChungChu ? 'Có chung chủ' : 'Không chung chủ'}</strong>
               </div>
             </div>
           </div>
 
           {(bestVoucher || claimedRecord) && (
-            <div className="bg-[#ecfbcf]/70 rounded-2xl border border-[rgba(14,58,44,0.18)] p-5 space-y-4">
+            <div className="bg-[#eef8d9]/70 rounded-2xl border border-[rgba(14,58,44,0.18)] p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0e3a2c]">
@@ -528,20 +528,20 @@ export default function RoomDetailPage() {
                   </div>
                   {bestVoucher && (
                     <>
-                      <h2 className="text-lg font-bold text-[#1b1b4d]">{bestVoucher.shortHeadline}</h2>
-                      <p className="text-sm text-[#15162e]">
+                      <h2 className="text-lg font-bold text-[#14201b]">{bestVoucher.shortHeadline}</h2>
+                      <p className="text-sm text-[#14201b]">
                         Tiền thuê tháng đầu còn{' '}
                         <strong className="font-mono text-[#0e3a2c]">
                           {formatVndPrice(bestVoucher.firstMonthRentAfterDiscount)}
                         </strong>{' '}
                         · Từ tháng thứ 2: <strong className="font-mono">{formatVndPrice(room.GiaThue)}</strong>/tháng.
                       </p>
-                      <p className="text-xs text-[#545a6b]">
+                      <p className="text-xs text-[#4a5650]">
                         {bestVoucher.benTaiTroLabel} · Kỳ áp dụng: {bestVoucher.kyApDung} · Còn{' '}
                         <strong>{bestVoucher.remainingSlots}/{bestVoucher.tongSoSuat} suất</strong> · Giữ suất {bestVoucher.thoiGianGiuGio} giờ.
                       </p>
                       {bestVoucher.moTaDieuKien && (
-                        <p className="text-xs text-[#545a6b] bg-white/80 p-2.5 rounded-xl border border-emerald-100">
+                        <p className="text-xs text-[#4a5650] bg-white/80 p-2.5 rounded-xl border border-emerald-100">
                           Điều kiện: {bestVoucher.moTaDieuKien}
                         </p>
                       )}
@@ -577,10 +577,10 @@ export default function RoomDetailPage() {
               {claimedRecord && (
                 <div className="bg-white rounded-xl border border-[rgba(14,58,44,0.26)] p-4 space-y-2 text-xs sm:text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-[#1b1b4d]">
+                    <span className="font-bold text-[#14201b]">
                       Mã tham chiếu: <span className="font-mono text-[#0e3a2c]">{claimedRecord.MaThamChieu}</span>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] font-semibold text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#eef8d9] text-[#0e3a2c] font-semibold text-xs">
                       {claimedRecord.TrangThai === 'DANG_GIU'
                         ? 'Chờ xác nhận thuê'
                         : claimedRecord.TrangThai === 'CHO_DOI_SOAT'
@@ -590,7 +590,7 @@ export default function RoomDetailPage() {
                         : claimedRecord.TrangThai}
                     </span>
                   </div>
-                  <p className="text-[#1b1b4d]">
+                  <p className="text-[#14201b]">
                     Cam kết giảm <strong className="font-mono">{formatVndPrice(claimedRecord.SoTienGiam)}</strong> (tiền thuê tháng đầu còn{' '}
                     <strong className="font-mono">{formatVndPrice(claimedRecord.GiaThueThangDau)}</strong>). Không bị thay đổi nếu tin đổi giá sau này.
                   </p>
@@ -616,7 +616,7 @@ export default function RoomDetailPage() {
                     value={manualVoucherCode}
                     onChange={(e) => setManualVoucherCode(e.target.value)}
                     placeholder="Có mã khác? Nhập mã ưu đãi (tuỳ chọn)"
-                    className="flex-1 h-9 px-3 rounded-xl border border-[rgba(14,58,44,0.18)] bg-white text-xs text-[#1b1b4d]"
+                    className="flex-1 h-9 px-3 rounded-xl border border-[rgba(14,58,44,0.18)] bg-white text-xs text-[#14201b]"
                   />
                   <button
                     type="submit"
@@ -629,32 +629,32 @@ export default function RoomDetailPage() {
               )}
 
               {activeVouchers.length > 1 && (
-                <p className="text-[11px] text-[#545a6b]">
+                <p className="text-[11px] text-[#4a5650]">
                   Mỗi giao dịch áp dụng tối đa một mã; hệ thống đang đề xuất mã có mức giảm thực tế cao nhất.
                 </p>
               )}
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d] flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#14201b] flex items-center gap-2">
                 <Calculator className="w-5 h-5 text-[#0e3a2c]" />
                 <span>Chi phí tháng đầu, tháng sau và tiền cọc</span>
               </h2>
-              {costLoading && <span className="text-xs text-[#6b7182]">Đang tính...</span>}
+              {costLoading && <span className="text-xs text-[#6b766f]">Đang tính...</span>}
             </div>
 
             {costCalc?.hasMissingFees && (
-              <div className="p-3 rounded-xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-xs text-[#1b1b4d] space-y-1">
+              <div className="p-3 rounded-xl bg-[#ffe9a8]/55 border border-[rgba(154,91,0,0.22)] text-xs text-[#14201b] space-y-1">
                 <p className="font-semibold">Một số khoản phí chưa rõ đơn giá/đơn vị (không tự quy về 0 đ):</p>
                 <p>{costCalc.missingFees.join(' · ')}. Hãy hỏi chủ trọ trước khi ký thuê.</p>
               </div>
             )}
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f2f4f1] p-3.5 rounded-xl border border-[rgba(27,27,77,0.1)] text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f4f2ec] p-3.5 rounded-xl border border-[rgba(20,32,27,0.1)] text-xs">
               <div>
-                <label htmlFor="calc-occ" className="font-semibold text-[#1b1b4d] block mb-1">
+                <label htmlFor="calc-occ" className="font-semibold text-[#14201b] block mb-1">
                   Số người ở
                 </label>
                 <input
@@ -664,11 +664,11 @@ export default function RoomDetailPage() {
                   max={6}
                   value={occupants}
                   onChange={(e) => setOccupants(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white font-mono"
                 />
               </div>
               <div>
-                <label htmlFor="calc-veh" className="font-semibold text-[#1b1b4d] block mb-1">
+                <label htmlFor="calc-veh" className="font-semibold text-[#14201b] block mb-1">
                   Số xe gửi
                 </label>
                 <input
@@ -678,11 +678,11 @@ export default function RoomDetailPage() {
                   max={6}
                   value={vehicles}
                   onChange={(e) => setVehicles(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white font-mono"
                 />
               </div>
               <div>
-                <label htmlFor="calc-kwh" className="font-semibold text-[#1b1b4d] block mb-1">
+                <label htmlFor="calc-kwh" className="font-semibold text-[#14201b] block mb-1">
                   Điện dự kiến (kWh)
                 </label>
                 <input
@@ -693,11 +693,11 @@ export default function RoomDetailPage() {
                   step={10}
                   value={estKwh}
                   onChange={(e) => setEstKwh(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white font-mono"
                 />
               </div>
               <div>
-                <label htmlFor="calc-m3" className="font-semibold text-[#1b1b4d] block mb-1">
+                <label htmlFor="calc-m3" className="font-semibold text-[#14201b] block mb-1">
                   Nước / người (m³)
                 </label>
                 <input
@@ -708,7 +708,7 @@ export default function RoomDetailPage() {
                   step={0.5}
                   value={estM3}
                   onChange={(e) => setEstM3(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white font-mono"
+                  className="w-full h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white font-mono"
                 />
               </div>
             </div>
@@ -716,38 +716,38 @@ export default function RoomDetailPage() {
             {components && (
               <div className="divide-y divide-slate-100 text-xs sm:text-sm">
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#545a6b]">Tiền thuê phòng gốc</span>
-                  <strong className="font-mono text-[#1b1b4d]">{formatVndPrice(components.rent.amount)}</strong>
+                  <span className="text-[#4a5650]">Tiền thuê phòng gốc</span>
+                  <strong className="font-mono text-[#14201b]">{formatVndPrice(components.rent.amount)}</strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#545a6b]">
+                  <span className="text-[#4a5650]">
                     Tiền điện <span className="text-slate-400 text-xs">({components.electric.formula})</span>
                   </span>
-                  <strong className={`font-mono ${components.electric.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                  <strong className={`font-mono ${components.electric.isMissing ? 'text-amber-700' : 'text-[#14201b]'}`}>
                     {components.electric.isMissing ? 'Chưa rõ' : formatVndPrice(components.electric.amount)}
                   </strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#545a6b]">
+                  <span className="text-[#4a5650]">
                     Tiền nước <span className="text-slate-400 text-xs">({components.water.formula})</span>
                   </span>
-                  <strong className={`font-mono ${components.water.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                  <strong className={`font-mono ${components.water.isMissing ? 'text-amber-700' : 'text-[#14201b]'}`}>
                     {components.water.isMissing ? 'Chưa rõ' : formatVndPrice(components.water.amount)}
                   </strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#545a6b]">
+                  <span className="text-[#4a5650]">
                     Phí dịch vụ <span className="text-slate-400 text-xs">({components.service.formula})</span>
                   </span>
-                  <strong className={`font-mono ${components.service.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                  <strong className={`font-mono ${components.service.isMissing ? 'text-amber-700' : 'text-[#14201b]'}`}>
                     {components.service.isMissing ? 'Chưa rõ' : formatVndPrice(components.service.amount)}
                   </strong>
                 </div>
                 <div className="py-2 flex justify-between gap-2">
-                  <span className="text-[#545a6b]">
+                  <span className="text-[#4a5650]">
                     Phí gửi xe <span className="text-slate-400 text-xs">({components.parking.formula})</span>
                   </span>
-                  <strong className={`font-mono ${components.parking.isMissing ? 'text-amber-700' : 'text-[#1b1b4d]'}`}>
+                  <strong className={`font-mono ${components.parking.isMissing ? 'text-amber-700' : 'text-[#14201b]'}`}>
                     {components.parking.isMissing ? 'Chưa rõ' : formatVndPrice(components.parking.amount)}
                   </strong>
                 </div>
@@ -756,12 +756,12 @@ export default function RoomDetailPage() {
 
             {totals && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-3.5 rounded-xl bg-[#ecfbcf]/80 border border-[rgba(14,58,44,0.2)] space-y-1">
-                  <span className="text-xs font-semibold text-[#1b1b4d] block">Tháng đầu tiên (ước tính)</span>
+                <div className="p-3.5 rounded-xl bg-[#eef8d9]/80 border border-[rgba(14,58,44,0.2)] space-y-1">
+                  <span className="text-xs font-semibold text-[#14201b] block">Tháng đầu tiên (ước tính)</span>
                   <strong className="text-lg font-bold text-[#0e3a2c] font-mono block">
                     {formatVndPrice(totals.firstMonth.estimatedTotal)}
                   </strong>
-                  <span className="text-[11px] text-[#545a6b] block">
+                  <span className="text-[11px] text-[#4a5650] block">
                     {totals.firstMonth.discount > 0
                       ? `Đã trừ ${formatVndPrice(totals.firstMonth.discount)} ưu đãi vào tiền thuê`
                       : 'Chưa áp dụng ưu đãi tháng đầu'}{' '}
@@ -769,25 +769,25 @@ export default function RoomDetailPage() {
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1">
-                  <span className="text-xs font-semibold text-[#1b1b4d] block">Từ tháng thứ hai (ước tính)</span>
-                  <strong className="text-lg font-bold text-[#1b1b4d] font-mono block">
+                <div className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-1">
+                  <span className="text-xs font-semibold text-[#14201b] block">Từ tháng thứ hai (ước tính)</span>
+                  <strong className="text-lg font-bold text-[#14201b] font-mono block">
                     {formatVndPrice(totals.subsequentMonth.estimatedTotal)}
                   </strong>
-                  <span className="text-[11px] text-[#545a6b] block">
+                  <span className="text-[11px] text-[#4a5650] block">
                     Tiền thuê + phí cố định: {formatVndPrice(totals.subsequentMonth.withFixedFees)} + điện/nước theo dùng
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1">
-                  <span className="text-xs font-semibold text-[#1b1b4d] block">Tiền đặt cọc hoàn lại (tách riêng)</span>
-                  <strong className="text-base font-bold text-[#1b1b4d] font-mono block">
+                <div className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-1">
+                  <span className="text-xs font-semibold text-[#14201b] block">Tiền đặt cọc hoàn lại (tách riêng)</span>
+                  <strong className="text-base font-bold text-[#14201b] font-mono block">
                     {totals.deposit !== null ? formatVndPrice(totals.deposit) : 'Chưa ghi rõ'}
                   </strong>
-                  <span className="text-[11px] text-[#6b7182] block">Không tham gia phép giảm ưu đãi tháng đầu</span>
+                  <span className="text-[11px] text-[#6b766f] block">Không tham gia phép giảm ưu đãi tháng đầu</span>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-[#1b1b4d] text-white space-y-1">
+                <div className="p-3.5 rounded-xl bg-[#0e3a2c] text-white space-y-1">
                   <span className="text-xs text-slate-300 block">Cần chuẩn bị lúc nhận phòng</span>
                   <strong className="text-base font-bold font-mono block">
                     {formatVndPrice(totals.firstMonth.moveInCashWithDepositExclMetered)}
@@ -800,32 +800,32 @@ export default function RoomDetailPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
-            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">Khoảng cách và điểm từng ghi nhận ngập</h2>
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#14201b]">Khoảng cách và điểm từng ghi nhận ngập</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               {room.nearbyUniversities?.slice(0, 4).map((u) => (
-                <div key={u.id} className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex items-center justify-between gap-2">
-                  <span className="font-medium text-[#15162e]">{u.name}</span>
+                <div key={u.id} className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] flex items-center justify-between gap-2">
+                  <span className="font-medium text-[#14201b]">{u.name}</span>
                   <span className="font-semibold text-[#0e3a2c] shrink-0">
                     {u.distanceKm !== null ? `~${String(u.distanceKm).replace('.', ',')} km đường thẳng` : 'Chưa có tọa độ'}
                   </span>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-[#6b7182]">
+            <p className="text-[11px] text-[#6b766f]">
               Khoảng cách đo theo đường thẳng (Haversine), chưa gồm quãng đường di chuyển thực tế qua các ngõ/nút giao.
             </p>
 
-            <div className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-2 text-xs">
-              <p className="font-bold text-[#1b1b4d]">{room.floodAssessment?.label || 'Chưa có thông tin'}</p>
-              <p className="text-[#545a6b]">{room.floodAssessment?.message}</p>
+            <div className="p-4 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-2 text-xs">
+              <p className="font-bold text-[#14201b]">{room.floodAssessment?.label || 'Chưa có thông tin'}</p>
+              <p className="text-[#4a5650]">{room.floodAssessment?.message}</p>
               {room.floodAssessment?.points?.length > 0 && (
                 <ul className="space-y-1.5 pt-1">
                   {room.floodAssessment.points.map((fp) => (
-                    <li key={fp.maDiemNgap} className="p-2.5 rounded-lg bg-white border border-[rgba(154,91,0,0.22)] text-[#1b1b4d]">
-                      <strong>{fp.tenDiemNgap}</strong> ({fp.distanceFromRoomKm} km) — {fp.moTa || 'Từng ghi nhận đọng nước'}.{' '}
-                      <span className="text-[#6b7182]">Nguồn: {fp.nguonDuLieu}</span>
+                    <li key={fp.maDiemNgap} className="p-2.5 rounded-lg bg-white border border-[rgba(154,91,0,0.22)] text-[#14201b]">
+                      <strong>{fp.tenDiemNgap}</strong> ({fp.distanceFromRoomKm} km): {fp.moTa || 'Từng ghi nhận đọng nước'}.{' '}
+                      <span className="text-[#6b766f]">Nguồn: {fp.nguonDuLieu}</span>
                     </li>
                   ))}
                 </ul>
@@ -833,22 +833,22 @@ export default function RoomDetailPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
-            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">Thông tin chi tiết phòng</h2>
-            <p className="text-sm text-[#1b1b4d] whitespace-pre-line leading-relaxed">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#14201b]">Thông tin chi tiết phòng</h2>
+            <p className="text-sm text-[#14201b] whitespace-pre-line leading-relaxed">
               {room.MoTa || 'Chủ trọ chưa nhập mô tả chi tiết.'}
             </p>
             {room.ThongTinPCCC && (
-              <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-xs text-[#1b1b4d]">
+              <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs text-[#14201b]">
                 <strong>Thông tin PCCC (do chủ trọ cung cấp):</strong> {room.ThongTinPCCC}
               </div>
             )}
             {room.amenities?.length > 0 && (
               <div className="pt-2 border-t border-slate-100">
-                <h3 className="text-xs font-semibold text-[#6b7182] uppercase mb-2.5">Tiện nghi trong phòng</h3>
+                <h3 className="text-xs font-semibold text-[#6b766f] uppercase mb-2.5">Tiện nghi trong phòng</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {room.amenities.map((am) => (
-                    <div key={am.MaTienIch} className="flex items-center gap-2 p-2.5 rounded-xl bg-[#f2f4f1] text-xs font-medium text-[#15162e]">
+                    <div key={am.MaTienIch} className="flex items-center gap-2 p-2.5 rounded-xl bg-[#f4f2ec] text-xs font-medium text-[#14201b]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#17694a] shrink-0" />
                       <span>{am.TenTienIch}</span>
                     </div>
@@ -858,23 +858,23 @@ export default function RoomDetailPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
-            <h2 className="text-base sm:text-lg font-bold text-[#1b1b4d]">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
+            <h2 className="text-base sm:text-lg font-bold text-[#14201b]">
               Đánh giá từ người đã xem / đã thuê ({room.reviews?.length || 0})
             </h2>
 
             {room.reviewEligibility?.canReview && (
-              <form onSubmit={handleSubmitReview} className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-3 text-xs">
-                <p className="font-semibold text-[#15162e]">
+              <form onSubmit={handleSubmitReview} className="p-4 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-3 text-xs">
+                <p className="font-semibold text-[#14201b]">
                   Viết đánh giá thực tế ({room.reviewEligibility.proofLabel}):
                 </p>
                 <div className="flex items-center gap-2">
-                  <label htmlFor="rev-stars" className="font-medium text-[#1b1b4d]">Số sao:</label>
+                  <label htmlFor="rev-stars" className="font-medium text-[#14201b]">Số sao:</label>
                   <select
                     id="rev-stars"
                     value={reviewStars}
                     onChange={(e) => setReviewStars(parseInt(e.target.value, 10))}
-                    className="h-8 px-2 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white"
+                    className="h-8 px-2 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white"
                   >
                     {[5, 4, 3, 2, 1].map((s) => (
                       <option key={s} value={s}>{s} sao</option>
@@ -887,8 +887,8 @@ export default function RoomDetailPage() {
                   minLength={5}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Chia sẻ trải nghiệm thực tế về phòng, chi phí và chủ trọ..."
-                  className="w-full p-2.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs"
+                  placeholder="Phòng có giống ảnh không, điện nước tính đúng như tin không, chủ nhà hỗ trợ thế nào..."
+                  className="w-full p-2.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs"
                 />
                 {reviewFeedback.text && (
                   <p className={reviewFeedback.type === 'success' ? 'text-[#0e3a2c] font-medium' : 'text-red-600 font-medium'}>
@@ -898,7 +898,7 @@ export default function RoomDetailPage() {
                 <button
                   type="submit"
                   disabled={reviewSubmitting}
-                  className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[#0e3a2c] text-white font-semibold"
                 >
                   {reviewSubmitting ? 'Đang gửi...' : 'Gửi đánh giá'}
                 </button>
@@ -906,15 +906,15 @@ export default function RoomDetailPage() {
             )}
 
             {room.reviews?.length === 0 ? (
-              <p className="text-xs text-[#6b7182]">Chưa có đánh giá nào cho phòng này.</p>
+              <p className="text-xs text-[#6b766f]">Chưa có đánh giá nào cho phòng này.</p>
             ) : (
               <div className="space-y-3">
                 {room.reviews.map((rev) => (
-                  <div key={rev.MaDanhGia} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-1 text-xs">
+                  <div key={rev.MaDanhGia} className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-1 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <strong className="text-[#1b1b4d]">{rev.TenNguoiDanhGia}</strong>
-                        <span className="px-2 py-0.5 rounded-full bg-[#ecfbcf] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] text-[11px] font-semibold">
+                        <strong className="text-[#14201b]">{rev.TenNguoiDanhGia}</strong>
+                        <span className="px-2 py-0.5 rounded-full bg-[#eef8d9] text-[#0e3a2c] border border-[rgba(14,58,44,0.18)] text-[11px] font-semibold">
                           {rev.LoaiBangChung === 'DA_THUE' || rev.DaXacThucThue ? 'Đã thuê' : 'Đã xem phòng'}
                         </span>
                       </div>
@@ -922,7 +922,7 @@ export default function RoomDetailPage() {
                         <Star className="w-3.5 h-3.5 fill-current" /> {rev.SoSao}/5
                       </span>
                     </div>
-                    <p className="text-[#1b1b4d]">{rev.BinhLuan}</p>
+                    <p className="text-[#14201b]">{rev.BinhLuan}</p>
                   </div>
                 ))}
               </div>
@@ -931,23 +931,23 @@ export default function RoomDetailPage() {
         </div>
 
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4 lg:sticky lg:top-20 shadow-sm">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4 lg:sticky lg:top-20 shadow-sm">
             <div className="space-y-1">
-              <p className="text-xs text-[#6b7182]">Chủ trọ phụ trách</p>
-              <h2 className="text-base font-bold text-[#1b1b4d]">{room.TenChuTro || 'Chủ nhà'}</h2>
+              <p className="text-xs text-[#6b766f]">Chủ trọ phụ trách</p>
+              <h2 className="text-base font-bold text-[#14201b]">{room.TenChuTro || 'Chủ nhà'}</h2>
               <div>
                 {room.ChuTroXacMinh ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#ecfbcf] px-2.5 py-0.5 rounded-full border border-[rgba(14,58,44,0.18)]">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#eef8d9] px-2.5 py-0.5 rounded-full border border-[rgba(14,58,44,0.18)]">
                     <ShieldCheck className="w-3.5 h-3.5" /> Đã xác minh chủ trọ
                   </span>
                 ) : (
-                  <span className="text-xs text-[#6b7182]">Thông tin do chủ trọ cung cấp</span>
+                  <span className="text-xs text-[#6b766f]">Thông tin do chủ trọ cung cấp</span>
                 )}
               </div>
             </div>
 
             {room.userAppointment && (
-              <div className="p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs text-[#15162e] space-y-1">
+              <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.2)] text-xs text-[#14201b] space-y-1">
                 <p className="font-semibold text-[#0e3a2c]">Bạn đã có lịch hẹn cho phòng này</p>
                 <p>
                   Ngày {String(room.userAppointment.NgayXem).slice(0, 10)} lúc{' '}
@@ -961,7 +961,7 @@ export default function RoomDetailPage() {
             )}
 
             {isOwner && (
-              <div className="p-3.5 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] text-xs space-y-2">
+              <div className="p-3.5 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-xs space-y-2">
                 <p className="font-bold text-[#0a2a20] flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-[#0e3a2c]" />
                   <span>Tin đăng của bạn</span>
@@ -980,8 +980,8 @@ export default function RoomDetailPage() {
             )}
 
             {isAdmin && (
-              <div className="p-3.5 rounded-xl bg-[#ecfbcf]/80 border border-[rgba(14,58,44,0.2)] text-xs space-y-2.5">
-                <p className="font-bold text-[#1b1b4d]">
+              <div className="p-3.5 rounded-xl bg-[#eef8d9]/80 border border-[rgba(14,58,44,0.2)] text-xs space-y-2.5">
+                <p className="font-bold text-[#14201b]">
                   Kiểm duyệt tin · <span className="text-[#0e3a2c]">{LISTING_STATUS_TEXT[room.TrangThai] || room.TrangThai}</span>
                 </p>
                 {adminModMsg && <p className="text-[#0e3a2c] font-semibold">{adminModMsg}</p>}
@@ -1010,7 +1010,7 @@ export default function RoomDetailPage() {
                       value={adminRejectReason}
                       onChange={(e) => setAdminRejectReason(e.target.value)}
                       placeholder="Nhập lý do gửi chủ trọ..."
-                      className="w-full h-9 px-2.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-xs"
+                      className="w-full h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-xs"
                     />
                     <button
                       type="button"
@@ -1035,7 +1035,7 @@ export default function RoomDetailPage() {
                 <button
                   type="button"
                   onClick={handleOpenBooking}
-                  className="w-full h-11 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full h-11 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Hẹn xem phòng</span>
@@ -1047,7 +1047,7 @@ export default function RoomDetailPage() {
                   type="button"
                   onClick={handleStartChatWithLandlord}
                   disabled={chatOpening}
-                  className="w-full h-11 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white hover:border-[#1b1b4d] hover:text-[#0e3a2c] text-[#15162e] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full h-11 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white hover:border-[#14201b] hover:text-[#0e3a2c] text-[#14201b] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" />
                   <span>{chatOpening ? 'Đang mở hội thoại...' : 'Nhắn chủ trọ'}</span>
@@ -1057,16 +1057,16 @@ export default function RoomDetailPage() {
               {room.SdtChuTro && (
                 <a
                   href={`tel:${room.SdtChuTro}`}
-                  className="w-full h-10 rounded-xl bg-[#e8ece6] hover:bg-slate-200 text-[#15162e] font-semibold text-xs inline-flex items-center justify-center gap-2"
+                  className="w-full h-10 rounded-xl bg-[#ebe8df] hover:bg-slate-200 text-[#14201b] font-semibold text-xs inline-flex items-center justify-center gap-2"
                 >
-                  <Phone className="w-4 h-4 text-[#545a6b]" />
+                  <Phone className="w-4 h-4 text-[#4a5650]" />
                   <span>Gọi {room.SdtChuTro}</span>
                 </a>
               )}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] text-[11px] text-[#545a6b] space-y-1">
-              <p className="font-semibold text-[#15162e] flex items-center gap-1">
+            <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-[11px] text-[#4a5650] space-y-1">
+              <p className="font-semibold text-[#14201b] flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#0e3a2c]" /> Quy định đặt lịch xem phòng:
               </p>
               <p>• Khung giờ xem: 07:00 – 21:00 (giờ Việt Nam).</p>
@@ -1086,7 +1086,7 @@ export default function RoomDetailPage() {
                     setReportMsg({ type: '', text: '' });
                     setReportOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7182] hover:text-rose-600"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6b766f] hover:text-rose-600"
                 >
                   <Flag className="w-3.5 h-3.5" />
                   <span>Báo tin chưa đúng thực tế</span>
@@ -1098,20 +1098,20 @@ export default function RoomDetailPage() {
       </div>
 
       {reportOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Báo tin chưa đúng thực tế" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
-          <form onSubmit={handleReportSubmit} className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[rgba(27,27,77,0.1)] space-y-3.5 text-xs sm:text-sm">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Báo tin chưa đúng thực tế</h2>
-            <p className="text-xs text-[#545a6b]">
+        <div role="dialog" aria-modal="true" aria-label="Báo tin chưa đúng thực tế" className="fixed inset-0 z-50 bg-[#0e3a2c]/60 flex items-center justify-center p-4">
+          <form onSubmit={handleReportSubmit} className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[rgba(20,32,27,0.1)] space-y-3.5 text-xs sm:text-sm">
+            <h2 className="text-base font-bold text-[#14201b]">Báo tin chưa đúng thực tế</h2>
+            <p className="text-xs text-[#4a5650]">
               Báo cáo được chuyển trực tiếp cho quản trị viên kiểm tra và phản hồi qua thông báo tài khoản.
             </p>
             {reportMsg.text && (
-              <div className={`p-3 rounded-xl border text-xs ${reportMsg.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
+              <div className={`p-3 rounded-xl border text-xs ${reportMsg.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'}`}>
                 {reportMsg.text}
               </div>
             )}
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1 text-xs">Vấn đề gặp phải</label>
-              <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs sm:text-sm">
+              <label className="block font-semibold text-[#14201b] mb-1 text-xs">Vấn đề gặp phải</label>
+              <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs sm:text-sm">
                 <option value="Phòng đã cho thuê nhưng chưa gỡ">Phòng đã cho thuê nhưng chưa gỡ</option>
                 <option value="Giá thuê hoặc phí điện nước khác tin đăng">Giá thuê hoặc phí điện nước khác tin đăng</option>
                 <option value="Hình ảnh, địa chỉ không đúng phòng thật">Hình ảnh, địa chỉ không đúng phòng thật</option>
@@ -1119,17 +1119,17 @@ export default function RoomDetailPage() {
               </select>
             </div>
             <div>
-              <label className="block font-semibold text-[#1b1b4d] mb-1 text-xs">Chi tiết thêm (tuỳ chọn)</label>
+              <label className="block font-semibold text-[#14201b] mb-1 text-xs">Chi tiết thêm (tuỳ chọn)</label>
               <textarea
                 rows={3}
                 value={reportDetail}
                 onChange={(e) => setReportDetail(e.target.value)}
                 placeholder="Ghi rõ thông tin bạn gặp khi liên hệ hoặc đến xem..."
-                className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs sm:text-sm"
+                className="w-full p-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-xs sm:text-sm"
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setReportOpen(false)} className="px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold text-[#1b1b4d]">
+              <button type="button" onClick={() => setReportOpen(false)} className="px-4 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-xs font-semibold text-[#14201b]">
                 Đóng
               </button>
               <button type="submit" disabled={reportSubmitting} className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
@@ -1141,28 +1141,28 @@ export default function RoomDetailPage() {
       )}
 
       {bookingOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Hẹn xem phòng" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(27,27,77,0.1)] space-y-4">
-            <h2 className="text-lg font-bold text-[#1b1b4d]">Hẹn xem phòng</h2>
-            <p className="text-xs text-[#545a6b] bg-[#f2f4f1] p-3 rounded-xl border border-[rgba(27,27,77,0.1)]">
+        <div role="dialog" aria-modal="true" aria-label="Hẹn xem phòng" className="fixed inset-0 z-50 bg-[#0e3a2c]/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(20,32,27,0.1)] space-y-4">
+            <h2 className="text-lg font-bold text-[#14201b]">Hẹn xem phòng</h2>
+            <p className="text-xs text-[#4a5650] bg-[#f4f2ec] p-3 rounded-xl border border-[rgba(20,32,27,0.1)]">
               Khung giờ hỗ trợ: <strong>07:00 – 21:00</strong> (giờ Việt Nam), đặt trước tối thiểu <strong>2 giờ</strong> và tối đa <strong>14 ngày</strong>.
             </p>
 
             {bookingSuccessMsg ? (
               <div className="space-y-4 py-3 text-center">
                 <CheckCircle2 className="w-10 h-10 text-[#17694a] mx-auto" />
-                <p className="text-sm font-semibold text-[#1b1b4d]">{bookingSuccessMsg}</p>
+                <p className="text-sm font-semibold text-[#14201b]">{bookingSuccessMsg}</p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setBookingOpen(false)}
-                    className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-sm font-semibold text-[#1b1b4d]"
+                    className="flex-1 h-10 rounded-xl border border-[rgba(20,32,27,0.18)] text-sm font-semibold text-[#14201b]"
                   >
                     Đóng
                   </button>
                   <Link
                     to="/profile?tab=appointments"
-                    className="flex-1 h-10 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold inline-flex items-center justify-center"
+                    className="flex-1 h-10 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold inline-flex items-center justify-center"
                   >
                     Xem lịch của tôi
                   </Link>
@@ -1177,7 +1177,7 @@ export default function RoomDetailPage() {
                 )}
 
                 <div>
-                  <label htmlFor="book-date" className="block font-semibold text-[#1b1b4d] mb-1">
+                  <label htmlFor="book-date" className="block font-semibold text-[#14201b] mb-1">
                     Ngày xem phòng
                   </label>
                   <input
@@ -1186,12 +1186,12 @@ export default function RoomDetailPage() {
                     required
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="book-time" className="block font-semibold text-[#1b1b4d] mb-1">
+                  <label htmlFor="book-time" className="block font-semibold text-[#14201b] mb-1">
                     Giờ xem (07:00 – 21:00)
                   </label>
                   <input
@@ -1202,12 +1202,12 @@ export default function RoomDetailPage() {
                     max="21:00"
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="book-phone" className="block font-semibold text-[#1b1b4d] mb-1">
+                  <label htmlFor="book-phone" className="block font-semibold text-[#14201b] mb-1">
                     Số điện thoại liên hệ
                   </label>
                   <input
@@ -1217,12 +1217,12 @@ export default function RoomDetailPage() {
                     value={bookingPhone}
                     onChange={(e) => setBookingPhone(e.target.value)}
                     placeholder="09xxxxxxxx"
-                    className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="book-note" className="block font-semibold text-[#1b1b4d] mb-1">
+                  <label htmlFor="book-note" className="block font-semibold text-[#14201b] mb-1">
                     Lời nhắn cho chủ trọ (tuỳ chọn)
                   </label>
                   <textarea
@@ -1231,7 +1231,7 @@ export default function RoomDetailPage() {
                     value={bookingNote}
                     onChange={(e) => setBookingNote(e.target.value)}
                     placeholder="Em muốn qua xem phòng và hỏi thêm về hợp đồng..."
-                    className="w-full p-2.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-sm"
+                    className="w-full p-2.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-sm"
                   />
                 </div>
 
@@ -1239,14 +1239,14 @@ export default function RoomDetailPage() {
                   <button
                     type="button"
                     onClick={() => setBookingOpen(false)}
-                    className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] font-semibold"
+                    className="flex-1 h-10 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] font-semibold"
                   >
                     Hủy
                   </button>
                   <button
                     type="submit"
                     disabled={bookingLoading}
-                    className="flex-1 h-10 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-400 text-white font-semibold"
+                    className="flex-1 h-10 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-400 text-white font-semibold"
                   >
                     {bookingLoading ? 'Đang gửi...' : 'Gửi lịch hẹn'}
                   </button>

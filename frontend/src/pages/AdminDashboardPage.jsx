@@ -13,12 +13,12 @@ import api from '../services/api';
 import { formatVndPrice } from '../components/rooms/RoomCard';
 
 const LISTING_STATUS_LABEL = {
-  DA_DUYET: { text: 'Đang hiển thị', cls: 'bg-[#ecfbcf] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
-  CHO_DUYET: { text: 'Chờ duyệt', cls: 'bg-[#ffe58c]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
+  DA_DUYET: { text: 'Đang hiển thị', cls: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
+  CHO_DUYET: { text: 'Chờ duyệt', cls: 'bg-[#ffe9a8]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
   BI_TU_CHOI: { text: 'Đã từ chối', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
   VI_PHAM: { text: 'Ẩn vi phạm', cls: 'bg-rose-50 text-rose-800 border-rose-300' },
-  TAM_AN: { text: 'Tạm ẩn', cls: 'bg-[#e8ece6] text-[#1b1b4d] border-[rgba(27,27,77,0.1)]' },
-  NHAP: { text: 'Bản nháp', cls: 'bg-[#e8ece6] text-[#545a6b] border-[rgba(27,27,77,0.1)]' },
+  TAM_AN: { text: 'Tạm ẩn', cls: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' },
+  NHAP: { text: 'Bản nháp', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
 };
 
 const UPGRADE_STATUS_LABEL = {
@@ -251,12 +251,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="ss-wrap py-6 space-y-6">
-      <div className="ss-phead bg-[#c8dbf8] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="ss-phead flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display font-extrabold text-[clamp(28px,3.6vw,44px)] text-[#1b1b4d] leading-none">
+          <h1 className="font-display font-bold text-[clamp(28px,3.6vw,44px)] text-[#14201b] leading-[1.08]">
             Quản trị vận hành
           </h1>
-          <p className="text-sm text-[#1b1b4d]/80 mt-2 max-w-[56ch]">
+          <p className="text-sm text-[#14201b]/80 mt-2 max-w-[56ch]">
             Duyệt tin phòng, xác minh chủ trọ, xử lý báo cáo tin sai thực tế và phân xử khiếu nại ưu đãi tháng đầu.
           </p>
         </div>
@@ -280,18 +280,18 @@ export default function AdminDashboardPage() {
               setListingStatusFilter('CHO_DUYET');
               setActiveTab('listings');
             }}
-            className="text-left bg-white p-4 rounded-2xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+            className="text-left bg-white p-4 rounded-2xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
           >
-            <span className="text-xs text-[#6b7182]">Tin chờ duyệt</span>
+            <span className="text-xs text-[#6b766f]">Tin chờ duyệt</span>
             <strong className="block text-2xl font-bold text-amber-700 mt-1">{stats.listings.pending || 0}</strong>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('landlord_requests')}
-            className="text-left bg-white p-4 rounded-2xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+            className="text-left bg-white p-4 rounded-2xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
           >
-            <span className="text-xs text-[#6b7182]">Hồ sơ chủ trọ chờ duyệt</span>
+            <span className="text-xs text-[#6b766f]">Hồ sơ chủ trọ chờ duyệt</span>
             <strong className="block text-2xl font-bold text-[#0e3a2c] mt-1">{stats.landlordRequestsPending || 0}</strong>
           </button>
 
@@ -301,9 +301,9 @@ export default function AdminDashboardPage() {
               setVoucherClaimFilter('TRANH_CHAP');
               setActiveTab('vouchers');
             }}
-            className="text-left bg-white p-4 rounded-2xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+            className="text-left bg-white p-4 rounded-2xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
           >
-            <span className="text-xs text-[#6b7182]">Khiếu nại ưu đãi</span>
+            <span className="text-xs text-[#6b766f]">Khiếu nại ưu đãi</span>
             <strong className="block text-2xl font-bold text-rose-700 mt-1">{stats.vouchers.disputedClaims || 0}</strong>
           </button>
 
@@ -313,9 +313,9 @@ export default function AdminDashboardPage() {
               setVoucherClaimFilter('DA_DUNG');
               setActiveTab('vouchers');
             }}
-            className="text-left bg-white p-4 rounded-2xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+            className="text-left bg-white p-4 rounded-2xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
           >
-            <span className="text-xs text-[#6b7182]">Tiền giảm đã áp dụng</span>
+            <span className="text-xs text-[#6b766f]">Tiền giảm đã áp dụng</span>
             <strong className="block text-lg font-bold font-mono text-[#0e3a2c] mt-1">
               {formatVndPrice(stats.vouchers.confirmedDiscountVnd || 0)}
             </strong>
@@ -324,10 +324,10 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab('users')}
-            className="text-left bg-white p-4 rounded-2xl border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+            className="text-left bg-white p-4 rounded-2xl border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
           >
-            <span className="text-xs text-[#6b7182]">Tổng tài khoản</span>
-            <strong className="block text-2xl font-bold text-[#1b1b4d] mt-1">{stats.users.total || 0}</strong>
+            <span className="text-xs text-[#6b766f]">Tổng tài khoản</span>
+            <strong className="block text-2xl font-bold text-[#14201b] mt-1">{stats.users.total || 0}</strong>
           </button>
         </div>
       )}
@@ -346,7 +346,7 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => setActiveTab(t.id)}
             className={`px-3.5 py-2 rounded-xl border ${
-              activeTab === t.id ? 'bg-[#1b1b4d] text-white border-[#1b1b4d]' : 'bg-white text-[#1b1b4d] border-[rgba(27,27,77,0.1)]'
+              activeTab === t.id ? 'bg-[#0e3a2c] text-white border-[#14201b]' : 'bg-white text-[#14201b] border-[rgba(20,32,27,0.1)]'
             }`}
           >
             {t.label}
@@ -358,7 +358,7 @@ export default function AdminDashboardPage() {
         <div
           role="alert"
           className={`p-3.5 rounded-xl text-xs sm:text-sm border flex items-start gap-2 ${
-            feedback.type === 'success' ? 'bg-[#ecfbcf] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'
+            feedback.type === 'success' ? 'bg-[#eef8d9] border-[rgba(14,58,44,0.18)] text-[#0e3a2c]' : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
           {feedback.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" /> : <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
@@ -367,12 +367,12 @@ export default function AdminDashboardPage() {
       )}
 
       {activeTab === 'listings' && (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] overflow-hidden">
-          <div className="p-4 border-b border-[rgba(27,27,77,0.1)] flex flex-wrap items-center gap-2.5 text-xs">
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] overflow-hidden">
+          <div className="p-4 border-b border-[rgba(20,32,27,0.1)] flex flex-wrap items-center gap-2.5 text-xs">
             <select
               value={listingStatusFilter}
               onChange={(e) => setListingStatusFilter(e.target.value)}
-              className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white font-medium"
+              className="h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white font-medium"
             >
               <option value="">Tất cả trạng thái</option>
               <option value="CHO_DUYET">Chờ duyệt</option>
@@ -386,15 +386,15 @@ export default function AdminDashboardPage() {
               value={listingSearch}
               onChange={(e) => setListingSearch(e.target.value)}
               placeholder="Tìm theo mã tin, tiêu đề, chủ trọ..."
-              className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] flex-1 min-w-[200px]"
+              className="h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] flex-1 min-w-[200px]"
             />
-            <button type="button" onClick={loadAll} className="h-9 px-3.5 rounded-xl bg-[#1b1b4d] text-white font-semibold">
+            <button type="button" onClick={loadAll} className="h-9 px-3.5 rounded-xl bg-[#0e3a2c] text-white font-semibold">
               Lọc
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[780px]">
-              <thead className="bg-[#f2f4f1] border-b border-[rgba(27,27,77,0.1)] text-[#545a6b]">
+              <thead className="bg-[#f4f2ec] border-b border-[rgba(20,32,27,0.1)] text-[#4a5650]">
                 <tr>
                   <th className="p-3.5">Mã & Tin đăng</th>
                   <th className="p-3.5">Chủ trọ</th>
@@ -405,20 +405,20 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {listings.map((r) => {
-                  const st = LISTING_STATUS_LABEL[r.TrangThai] || { text: r.TrangThai, cls: 'bg-[#e8ece6] text-[#1b1b4d] border-[rgba(27,27,77,0.1)]' };
+                  const st = LISTING_STATUS_LABEL[r.TrangThai] || { text: r.TrangThai, cls: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' };
                   return (
                     <tr key={r.MaTin}>
                       <td className="p-3.5">
-                        <Link to={`/rooms/${r.MaTin}`} className="font-bold text-[#1b1b4d] hover:text-[#0e3a2c] inline-flex items-center gap-1">
+                        <Link to={`/rooms/${r.MaTin}`} className="font-bold text-[#14201b] hover:text-[#0e3a2c] inline-flex items-center gap-1">
                           <span>#{r.MaTin} · {r.TieuDe}</span>
                           <ExternalLink className="w-3 h-3 shrink-0 text-slate-400" />
                         </Link>
-                        <span className="block text-[#6b7182]">{r.DiaChiChiTiet} · {r.SoAnh || 0} ảnh · {r.PhongTrong ? 'Còn phòng' : 'Hết phòng'}</span>
+                        <span className="block text-[#6b766f]">{r.DiaChiChiTiet} · {r.SoAnh || 0} ảnh · {r.PhongTrong ? 'Còn phòng' : 'Hết phòng'}</span>
                         {r.LyDoTuChoi && <span className="block text-rose-700 mt-0.5">Ghi chú: {r.LyDoTuChoi}</span>}
                       </td>
                       <td className="p-3.5">
                         <span className="font-semibold block">{r.TenChuTro}</span>
-                        <span className="text-[#6b7182]">{r.SdtChuTro || r.EmailChuTro}</span>
+                        <span className="text-[#6b766f]">{r.SdtChuTro || r.EmailChuTro}</span>
                       </td>
                       <td className="p-3.5 font-mono font-bold text-[#0e3a2c]">{formatVndPrice(r.GiaThue)}</td>
                       <td className="p-3.5">
@@ -428,7 +428,7 @@ export default function AdminDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleDirectChat(r.MaChutro, r.MaTin)}
-                          className="px-2.5 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] hover:border-[#1b1b4d] font-semibold"
+                          className="px-2.5 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] text-[#14201b] hover:border-[#14201b] font-semibold"
                         >
                           Nhắn chủ
                         </button>
@@ -466,27 +466,27 @@ export default function AdminDashboardPage() {
       )}
 
       {activeTab === 'landlord_requests' && (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3 text-xs">
-          <h2 className="text-base font-bold text-[#1b1b4d]">Hồ sơ đăng ký làm Chủ trọ</h2>
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3 text-xs">
+          <h2 className="text-base font-bold text-[#14201b]">Hồ sơ đăng ký làm Chủ trọ</h2>
           {landlordRequests.length === 0 ? (
-            <p className="text-[#6b7182]">Chưa có hồ sơ đăng ký nào.</p>
+            <p className="text-[#6b766f]">Chưa có hồ sơ đăng ký nào.</p>
           ) : (
             landlordRequests.map((reqItem) => (
-              <div key={reqItem.MaYeuCau} className="p-4 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={reqItem.MaYeuCau} className="p-4 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <p className="font-bold text-[#1b1b4d]">
+                  <p className="font-bold text-[#14201b]">
                     {reqItem.HoTen} ({reqItem.Email}) ·{' '}
                     <span className="text-[#0e3a2c]">{UPGRADE_STATUS_LABEL[reqItem.TrangThai] || reqItem.TrangThai}</span>
                   </p>
-                  <p className="text-[#1b1b4d]">CCCD: {reqItem.SoCCCD} · SĐT: {reqItem.SoDienThoaiLienHe} · Địa chỉ trọ: {reqItem.DiaChiNhaTro}</p>
-                  {reqItem.GhiChu && <p className="text-[#6b7182]">Ghi chú: {reqItem.GhiChu}</p>}
+                  <p className="text-[#14201b]">CCCD: {reqItem.SoCCCD} · SĐT: {reqItem.SoDienThoaiLienHe} · Địa chỉ trọ: {reqItem.DiaChiNhaTro}</p>
+                  {reqItem.GhiChu && <p className="text-[#6b766f]">Ghi chú: {reqItem.GhiChu}</p>}
                   {reqItem.LyDoTuChoi && <p className="text-rose-700">Lý do từ chối: {reqItem.LyDoTuChoi}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleDirectChat(reqItem.MaNguoiDung)}
-                    className="px-3 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold"
+                    className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b] font-semibold"
                   >
                     Nhắn trao đổi
                   </button>
@@ -513,18 +513,18 @@ export default function AdminDashboardPage() {
 
       {activeTab === 'vouchers' && (
         <div className="space-y-5 text-xs">
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Chương trình ưu đãi tháng đầu</h2>
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+            <h2 className="text-base font-bold text-[#14201b]">Chương trình ưu đãi tháng đầu</h2>
             {(voucherData.campaigns || []).map((c) => (
-              <div key={c.MaUuDai} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={c.MaUuDai} className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <p className="font-bold text-[#1b1b4d]">
-                    {c.MaCode} — {c.TenUuDai} · <span className="text-[#0e3a2c]">{CAMPAIGN_STATUS_LABEL[c.TrangThai] || c.TrangThai}</span>
+                  <p className="font-bold text-[#14201b]">
+                    {c.MaCode} · {c.TenUuDai} · <span className="text-[#0e3a2c]">{CAMPAIGN_STATUS_LABEL[c.TrangThai] || c.TrangThai}</span>
                   </p>
-                  <p className="text-[#545a6b]">
+                  <p className="text-[#4a5650]">
                     Người tạo: {c.TenNguoiTao} · Suất đã giữ: {c.SoSuatDaGiu}/{c.TongSoSuat} · Đã áp dụng: {c.SoSuatDaDung} · Phòng tham gia: {c.SoPhongApDung}
                   </p>
-                  {c.LyDoQuanTri && <p className="text-[#6b7182]">Ghi chú quản trị: {c.LyDoQuanTri}</p>}
+                  {c.LyDoQuanTri && <p className="text-[#6b766f]">Ghi chú quản trị: {c.LyDoQuanTri}</p>}
                 </div>
                 <div className="flex flex-wrap gap-1.5 shrink-0">
                   {c.TrangThai !== 'DANG_HOAT_DONG' && (
@@ -536,7 +536,7 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       onClick={() => openReasonDialog(`Tạm dừng mã ${c.MaCode}`, 'Nhập lý do tạm dừng (vẫn giữ hiệu lực các suất khách đã lấy)...', (rsn) => updateCampaignStatus(c.MaUuDai, 'TAM_DUNG', rsn))}
-                      className="px-3 py-1.5 rounded-lg border border-amber-300 bg-[#ffe58c]/55 text-[#1b1b4d] font-semibold"
+                      className="px-3 py-1.5 rounded-lg border border-amber-300 bg-[#ffe9a8]/55 text-[#14201b] font-semibold"
                     >
                       Tạm dừng
                     </button>
@@ -555,16 +555,16 @@ export default function AdminDashboardPage() {
             ))}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#1b1b4d]">Theo dõi lượt ưu đãi & Khiếu nại số tiền</h2>
-              <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#15162e] font-semibold hover:border-[#1b1b4d]">
+              <h2 className="text-base font-bold text-[#14201b]">Theo dõi lượt ưu đãi & Khiếu nại số tiền</h2>
+              <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] font-semibold hover:border-[#14201b]">
                 <Download className="w-3.5 h-3.5" /> Xuất danh sách CSV
               </button>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <select value={voucherClaimFilter} onChange={(e) => setVoucherClaimFilter(e.target.value)} className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white">
+              <select value={voucherClaimFilter} onChange={(e) => setVoucherClaimFilter(e.target.value)} className="h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white">
                 <option value="">Tất cả trạng thái</option>
                 <option value="TRANH_CHAP">Đang khiếu nại</option>
                 <option value="CHO_DOI_SOAT">Chờ hai bên xác nhận</option>
@@ -578,26 +578,26 @@ export default function AdminDashboardPage() {
                 value={voucherCodeSearch}
                 onChange={(e) => setVoucherCodeSearch(e.target.value)}
                 placeholder="Tìm mã tham chiếu, mã tin..."
-                className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] flex-1 min-w-[200px]"
+                className="h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] flex-1 min-w-[200px]"
               />
-              <button type="button" onClick={loadAll} className="h-9 px-3.5 rounded-xl bg-[#1b1b4d] text-white font-semibold">Lọc</button>
+              <button type="button" onClick={loadAll} className="h-9 px-3.5 rounded-xl bg-[#0e3a2c] text-white font-semibold">Lọc</button>
             </div>
 
             {(voucherData.claims || []).length === 0 ? (
-              <p className="text-[#6b7182]">Không có phiếu ưu đãi nào khớp bộ lọc.</p>
+              <p className="text-[#6b766f]">Không có phiếu ưu đãi nào khớp bộ lọc.</p>
             ) : (
               voucherData.claims.map((c) => (
-                <div key={c.MaYeuCau} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-2">
+                <div key={c.MaYeuCau} className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-[#1b1b4d]">
+                    <span className="font-bold text-[#14201b]">
                       <span className="font-mono text-[#0e3a2c]">{c.MaThamChieu}</span> · Mã {c.MaCode} ·{' '}
                       <Link to={`/rooms/${c.MaTin}`} className="hover:underline text-[#0e3a2c]">Phòng #{c.MaTin}</Link>
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[rgba(27,27,77,0.1)] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[rgba(20,32,27,0.1)] font-semibold">
                       {CLAIM_STATUS_LABEL[c.TrangThai] || c.TrangThai}
                     </span>
                   </div>
-                  <p className="text-[#1b1b4d]">
+                  <p className="text-[#14201b]">
                     Khách hàng: {c.TenNguoiThue} · Chủ trọ: {c.TenChuTro} · Giảm cam kết: <strong className="font-mono">{formatVndPrice(c.SoTienGiam)}</strong>
                   </p>
                   {c.LyDoTranhChap && <p className="text-rose-700">Nội dung khiếu nại: {c.LyDoTranhChap}</p>}
@@ -606,14 +606,14 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       onClick={() => handleDirectChat(c.MaNguoiThue, c.MaTin)}
-                      className="px-2.5 py-1 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold"
+                      className="px-2.5 py-1 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b] font-semibold"
                     >
                       Nhắn khách hàng
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDirectChat(c.MaChutro, c.MaTin)}
-                      className="px-2.5 py-1 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold"
+                      className="px-2.5 py-1 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b] font-semibold"
                     >
                       Nhắn chủ trọ
                     </button>
@@ -644,14 +644,14 @@ export default function AdminDashboardPage() {
       )}
 
       {activeTab === 'users' && (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] overflow-hidden text-xs">
-          <div className="p-4 border-b border-[rgba(27,27,77,0.1)] flex gap-2">
-            <input type="text" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder="Tìm tên, email, số điện thoại..." className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] flex-1" />
-            <button type="button" onClick={loadAll} className="h-9 px-4 rounded-xl bg-[#1b1b4d] text-white font-semibold">Tìm</button>
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] overflow-hidden text-xs">
+          <div className="p-4 border-b border-[rgba(20,32,27,0.1)] flex gap-2">
+            <input type="text" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder="Tìm tên, email, số điện thoại..." className="h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] flex-1" />
+            <button type="button" onClick={loadAll} className="h-9 px-4 rounded-xl bg-[#0e3a2c] text-white font-semibold">Tìm</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left min-w-[660px]">
-              <thead className="bg-[#f2f4f1] border-b border-[rgba(27,27,77,0.1)] text-[#545a6b]">
+              <thead className="bg-[#f4f2ec] border-b border-[rgba(20,32,27,0.1)] text-[#4a5650]">
                 <tr>
                   <th className="p-3.5">Tài khoản</th>
                   <th className="p-3.5">Phân quyền</th>
@@ -663,12 +663,12 @@ export default function AdminDashboardPage() {
                 {users.map((u) => (
                   <tr key={u.MaNguoiDung}>
                     <td className="p-3.5">
-                      <span className="font-bold text-[#1b1b4d] block">#{u.MaNguoiDung} · {u.HoTen}</span>
-                      <span className="text-[#6b7182]">{u.Email} {u.SoDienThoai ? `· ${u.SoDienThoai}` : ''}</span>
+                      <span className="font-bold text-[#14201b] block">#{u.MaNguoiDung} · {u.HoTen}</span>
+                      <span className="text-[#6b766f]">{u.Email} {u.SoDienThoai ? `· ${u.SoDienThoai}` : ''}</span>
                     </td>
                     <td className="p-3.5 font-semibold">{u.VaiTro === 'SINHVIEN' ? 'Khách hàng' : u.VaiTro === 'CHUTRO' ? 'Chủ trọ' : 'Quản trị viên'}</td>
                     <td className="p-3.5">
-                      <span className={`px-2.5 py-0.5 rounded-full font-semibold ${u.TrangThai === 'KHOA' ? 'bg-rose-50 text-rose-700' : 'bg-[#ecfbcf] text-[#0e3a2c]'}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full font-semibold ${u.TrangThai === 'KHOA' ? 'bg-rose-50 text-rose-700' : 'bg-[#eef8d9] text-[#0e3a2c]'}`}>
                         {USER_STATUS_LABEL[u.TrangThai] || u.TrangThai}
                       </span>
                     </td>
@@ -678,7 +678,7 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleDirectChat(u.MaNguoiDung)}
-                            className="px-2.5 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] font-semibold text-[#1b1b4d]"
+                            className="px-2.5 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] font-semibold text-[#14201b]"
                           >
                             Nhắn tin
                           </button>
@@ -689,7 +689,7 @@ export default function AdminDashboardPage() {
                                 ? toggleUserLock(u.MaNguoiDung, 'HOAT_DONG', 'Mở khóa tài khoản')
                                 : openReasonDialog(`Khóa tài khoản ${u.Email}`, 'Nhập lý do khóa tài khoản...', (rsn) => toggleUserLock(u.MaNguoiDung, 'KHOA', rsn))
                             }
-                            className="px-3 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] font-semibold"
+                            className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] font-semibold"
                           >
                             {u.TrangThai === 'KHOA' ? 'Mở khóa' : 'Khóa'}
                           </button>
@@ -706,26 +706,26 @@ export default function AdminDashboardPage() {
 
       {activeTab === 'reports' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Báo cáo từ khách hàng ({reports.length})</h2>
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+            <h2 className="text-base font-bold text-[#14201b]">Báo cáo từ khách hàng ({reports.length})</h2>
             {reports.length === 0 ? (
-              <p className="text-[#6b7182]">Chưa có báo cáo vi phạm nào.</p>
+              <p className="text-[#6b766f]">Chưa có báo cáo vi phạm nào.</p>
             ) : (
               reports.map((r) => (
-                <div key={r.MaBaoCao} className="p-3.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] space-y-2">
+                <div key={r.MaBaoCao} className="p-3.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-[#1b1b4d]">{r.LyDo}</p>
-                    <span className={`px-2 py-0.5 rounded-full font-semibold shrink-0 ${r.TrangThai === 'CHO_XU_LY' ? 'bg-[#ffe58c] text-[#1b1b4d]' : 'bg-slate-200 text-[#1b1b4d]'}`}>
+                    <p className="font-bold text-[#14201b]">{r.LyDo}</p>
+                    <span className={`px-2 py-0.5 rounded-full font-semibold shrink-0 ${r.TrangThai === 'CHO_XU_LY' ? 'bg-[#ffe9a8] text-[#14201b]' : 'bg-slate-200 text-[#14201b]'}`}>
                       {REPORT_STATUS_LABEL[r.TrangThai] || r.TrangThai}
                     </span>
                   </div>
                   {r.LoaiDoiTuong === 'TINDANG' && (
                     <Link to={`/rooms/${r.MaDoiTuong}`} className="text-[#0e3a2c] font-semibold hover:underline inline-flex items-center gap-1">
-                      <span>Xem phòng #{r.MaDoiTuong} {r.TenTinDang ? `— ${r.TenTinDang}` : ''}</span>
+                      <span>Xem phòng #{r.MaDoiTuong} {r.TenTinDang ? `· ${r.TenTinDang}` : ''}</span>
                       <ExternalLink className="w-3 h-3" />
                     </Link>
                   )}
-                  <p className="text-[#6b7182]">Người gửi: {r.TenNguoiBaoCao} ({r.EmailNguoiBaoCao})</p>
+                  <p className="text-[#6b766f]">Người gửi: {r.TenNguoiBaoCao} ({r.EmailNguoiBaoCao})</p>
                   {r.GhiChuXuLy && <p className="text-[#0e3a2c]">Kết quả xử lý: {r.GhiChuXuLy}</p>}
                   {r.TrangThai === 'CHO_XU_LY' && (
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -753,7 +753,7 @@ export default function AdminDashboardPage() {
                       <button
                         type="button"
                         onClick={() => openReasonDialog(`Đóng báo cáo #${r.MaBaoCao}`, 'Ghi rõ lý do đóng báo cáo...', (note) => resolveReport(r.MaBaoCao, 'TU_CHOI', note))}
-                        className="px-3 py-1.5 rounded-lg border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold"
+                        className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b] font-semibold"
                       >
                         Đóng báo cáo
                       </button>
@@ -764,17 +764,17 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-            <h2 className="text-base font-bold text-[#1b1b4d]">Nhật ký thao tác quản trị</h2>
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+            <h2 className="text-base font-bold text-[#14201b]">Nhật ký thao tác quản trị</h2>
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {auditLogs.map((log) => (
-                <div key={log.Id} className="p-2.5 rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)]">
-                  <p className="font-semibold text-[#1b1b4d]">
+                <div key={log.Id} className="p-2.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)]">
+                  <p className="font-semibold text-[#14201b]">
                     {AUDIT_ENTITY_LABEL[log.LoaiDoiTuong] || log.LoaiDoiTuong} #{log.MaDoiTuong}:{' '}
                     {log.TrangThaiCu || 'Mới'} → {log.TrangThaiMoi}
                   </p>
-                  <p className="text-[#545a6b]">{log.LyDo}</p>
-                  <p className="text-[11px] text-[#6b7182]">
+                  <p className="text-[#4a5650]">{log.LyDo}</p>
+                  <p className="text-[11px] text-[#6b766f]">
                     Thực hiện bởi: {log.TenNguoiThucHien || 'Hệ thống'} · {new Date(log.NgayTao).toLocaleString('vi-VN')}
                   </p>
                 </div>
@@ -793,20 +793,20 @@ export default function AdminDashboardPage() {
           ].map((grp) => {
             const items = configGroups[grp.key] || [];
             return (
-              <div key={grp.key} className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-3">
-                <h2 className="text-sm font-bold text-[#1b1b4d]">{grp.title}</h2>
+              <div key={grp.key} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3">
+                <h2 className="text-sm font-bold text-[#14201b]">{grp.title}</h2>
                 {items.map((item) => (
                   <div key={item.MaCauHinh}>
-                    <label className="block font-medium text-[#1b1b4d] mb-1">{item.MoTa || item.MaCauHinh}</label>
+                    <label className="block font-medium text-[#14201b] mb-1">{item.MoTa || item.MaCauHinh}</label>
                     <input
                       type="text"
                       value={configDraft[item.MaCauHinh] ?? ''}
                       onChange={(e) => setConfigDraft({ ...configDraft, [item.MaCauHinh]: e.target.value })}
-                      className="w-full h-9 px-3 rounded-lg border border-[rgba(27,27,77,0.18)] font-mono"
+                      className="w-full h-9 px-3 rounded-lg border border-[rgba(20,32,27,0.18)] font-mono"
                     />
                   </div>
                 ))}
-                <button type="button" onClick={() => saveConfigGroup(items)} className="h-9 px-4 rounded-xl bg-[#1b1b4d] text-white font-semibold">
+                <button type="button" onClick={() => saveConfigGroup(items)} className="h-9 px-4 rounded-xl bg-[#0e3a2c] text-white font-semibold">
                   Lưu cài đặt
                 </button>
               </div>
@@ -816,19 +816,19 @@ export default function AdminDashboardPage() {
       )}
 
       {reasonModal && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#1b1b4d]/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 border border-[rgba(27,27,77,0.1)] shadow-2xl">
-            <h3 className="text-base font-bold text-[#1b1b4d]">{reasonModal.title}</h3>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#0e3a2c]/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 border border-[rgba(20,32,27,0.1)] shadow-2xl">
+            <h3 className="text-base font-bold text-[#14201b]">{reasonModal.title}</h3>
             <textarea
               rows={3}
               required
               value={reasonInput}
               onChange={(e) => setReasonInput(e.target.value)}
               placeholder={reasonModal.placeholder}
-              className="w-full p-3 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs sm:text-sm"
+              className="w-full p-3 rounded-xl border border-[rgba(20,32,27,0.18)] text-xs sm:text-sm"
             />
             <div className="flex gap-2 justify-end">
-              <button type="button" onClick={() => setReasonModal(null)} className="px-4 py-2 rounded-xl border border-[rgba(27,27,77,0.18)] text-xs font-semibold text-[#1b1b4d]">
+              <button type="button" onClick={() => setReasonModal(null)} className="px-4 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-xs font-semibold text-[#14201b]">
                 Hủy
               </button>
               <button
@@ -840,7 +840,7 @@ export default function AdminDashboardPage() {
                   setReasonModal(null);
                   fn(val);
                 }}
-                className="px-4 py-2 rounded-xl bg-[#1b1b4d] disabled:bg-slate-300 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#0e3a2c] disabled:bg-slate-300 text-white text-xs font-semibold"
               >
                 Xác nhận
               </button>

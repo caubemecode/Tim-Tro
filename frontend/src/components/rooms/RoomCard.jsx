@@ -78,10 +78,10 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
               alt={room.TieuDe}
               decoding="async"
               onError={() => setImgBroken(true)}
-              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#6b7182] bg-white">
+            <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-[#6b766f] bg-white">
               <ImageOff className="w-7 h-7" />
               <span className="text-xs font-medium">Chưa có ảnh</span>
             </div>
@@ -106,7 +106,7 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
           className={`absolute top-2.5 right-2.5 w-9 h-9 rounded-full flex items-center justify-center border shadow-sm transition-colors ${
             saved
               ? 'bg-[#0e3a2c] text-[#c4f26a] border-[#0e3a2c]'
-              : 'bg-white/95 text-[#1b1b4d] border-[rgba(27,27,77,0.12)] hover:border-[#1b1b4d]'
+              : 'bg-white/95 text-[#14201b] border-[rgba(20,32,27,0.12)] hover:border-[#14201b]'
           }`}
         >
           <Heart className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
@@ -114,9 +114,9 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
 
         {distInfo?.distanceKm !== null && distInfo?.distanceKm !== undefined && (
           <div className="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none flex">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#1b1b4d]/90 text-white leading-snug">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-[#14201b]/85 text-white leading-snug">
               <MapPin className="w-3 h-3 text-[#c4f26a] shrink-0" />
-              <span>{distInfo.distanceLabel}</span>
+              <span>{String(distInfo.distanceLabel || '').replace(/_/g, ' ')}</span>
             </span>
           </div>
         )}
@@ -124,40 +124,40 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
 
       <div className="px-2 pt-3.5 pb-1.5 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#6b7182]">
-            <span className="truncate font-medium text-[#545a6b]">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6b766f]">
+            <span className="truncate font-medium text-[#4a5650]">
               {room.TenKhuVuc || 'Khu vực HaUI'}
             </span>
             {room.DienTich && (
-              <span className="inline-flex items-center gap-1 font-semibold text-[#1b1b4d] shrink-0 tabular-nums">
-                <Maximize2 className="w-3 h-3 text-[#6b7182]" />
+              <span className="inline-flex items-center gap-1 font-semibold text-[#14201b] shrink-0 tabular-nums">
+                <Maximize2 className="w-3 h-3 text-[#6b766f]" />
                 {room.DienTich} m²
               </span>
             )}
           </div>
 
-          <h3 className="font-sans text-[15px] font-semibold text-[#1b1b4d] leading-snug line-clamp-2 group-hover:underline underline-offset-2">
+          <h3 className="font-sans text-[15px] font-semibold text-[#14201b] leading-snug line-clamp-2 ">
             <Link to={`/rooms/${id}`} className="focus:outline-none">
               {room.TieuDe}
             </Link>
           </h3>
 
-          <p className="text-xs text-[#545a6b] truncate">{room.DiaChiChiTiet}</p>
+          <p className="text-xs text-[#4a5650] truncate">{room.DiaChiChiTiet}</p>
         </div>
 
-        <div className="pt-2.5 border-t border-[rgba(27,27,77,0.09)] space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#545a6b]">
+        <div className="pt-2.5 border-t border-[rgba(20,32,27,0.09)] space-y-2.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#4a5650]">
             <span>{hasMissingFees ? 'Ước tính (chưa đủ phí):' : 'Ước tính cả tháng (1 người):'}</span>
-            <strong className="font-mono font-semibold text-[#1b1b4d] tabular-nums">
+            <strong className="font-semibold text-[#14201b] tabular-nums">
               {costTotals ? `~${formatVndPrice(costTotals.monthlyTotal)}` : 'Xem chi tiết'}
             </strong>
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <div>
-              <p className="font-sans text-[17px] font-bold text-[#1b1b4d] tabular-nums leading-none">
+              <p className="font-display text-[19px] font-bold text-[#14201b] tabular-nums leading-none tracking-[-0.01em]">
                 {formatVndPrice(room.GiaThue)}
-                <span className="text-[11.5px] font-normal text-[#6b7182]">/tháng</span>
+                <span className="text-[11.5px] font-normal text-[#6b766f]">/tháng</span>
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
               className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold border transition-colors ${
                 isInCompare
                   ? 'bg-[#0e3a2c] text-white border-[#0e3a2c]'
-                  : 'bg-white text-[#1b1b4d] border-[#1b1b4d] hover:bg-[#1b1b4d] hover:text-white'
+                  : 'bg-white text-[#14201b] border-[#14201b] hover:bg-[#0e3a2c] hover:text-white'
               }`}
             >
               {isInCompare ? <Check className="w-3.5 h-3.5" /> : <GitCompare className="w-3.5 h-3.5" />}

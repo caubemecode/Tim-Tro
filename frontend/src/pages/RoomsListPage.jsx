@@ -174,7 +174,7 @@ export default function RoomsListPage() {
 
   const filterFormBody = (
     <div className="space-y-5 text-sm">
-      <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] cursor-pointer">
+      <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] cursor-pointer">
         <input
           type="checkbox"
           checked={hasVoucher}
@@ -188,33 +188,33 @@ export default function RoomsListPage() {
       </label>
 
       <div>
-        <label htmlFor="filter-uni" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+        <label htmlFor="filter-uni" className="block text-xs font-semibold text-[#14201b] mb-1.5">
           Trường học làm mốc
         </label>
         <select
           id="filter-uni"
           value={universityId}
           onChange={(e) => updateFilter({ universityId: e.target.value })}
-          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-medium text-[#14201b]"
         >
           <option value="all">Tất cả trường</option>
           {categories.universities.map((u) => (
             <option key={u.MaTruong} value={u.MaTruong}>
-              {u.MaVietTat} — {u.CoSo}
+              {String(u.MaVietTat || '').replace(/_/g, ' ')}, {u.CoSo}
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label htmlFor="filter-area" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+        <label htmlFor="filter-area" className="block text-xs font-semibold text-[#14201b] mb-1.5">
           Khu vực / Phường
         </label>
         <select
           id="filter-area"
           value={areaId}
           onChange={(e) => updateFilter({ areaId: e.target.value })}
-          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-medium text-[#14201b]"
         >
           <option value="">Tất cả khu vực</option>
           {categories.areas.map((a) => (
@@ -226,14 +226,14 @@ export default function RoomsListPage() {
       </div>
 
       <div>
-        <label htmlFor="filter-dist" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+        <label htmlFor="filter-dist" className="block text-xs font-semibold text-[#14201b] mb-1.5">
           Khoảng cách đường thẳng tối đa
         </label>
         <select
           id="filter-dist"
           value={maxDistanceKm}
           onChange={(e) => updateFilter({ maxDistanceKm: e.target.value })}
-          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-medium text-[#14201b]"
         >
           <option value="">Không giới hạn</option>
           <option value="1">Dưới 1 km</option>
@@ -244,14 +244,14 @@ export default function RoomsListPage() {
       </div>
 
       <div>
-        <label htmlFor="filter-roomtype" className="block text-xs font-semibold text-[#1b1b4d] mb-1.5">
+        <label htmlFor="filter-roomtype" className="block text-xs font-semibold text-[#14201b] mb-1.5">
           Loại phòng
         </label>
         <select
           id="filter-roomtype"
           value={roomTypeId}
           onChange={(e) => updateFilter({ roomTypeId: e.target.value })}
-          className="w-full h-10 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#1b1b4d]"
+          className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-medium text-[#14201b]"
         >
           <option value="">Tất cả loại phòng</option>
           {categories.roomTypes.map((t) => (
@@ -263,15 +263,15 @@ export default function RoomsListPage() {
       </div>
 
       <div>
-        <span className="block text-xs font-semibold text-[#1b1b4d] mb-2">Tiện ích</span>
+        <span className="block text-xs font-semibold text-[#14201b] mb-2">Tiện ích</span>
         <div className="grid grid-cols-2 gap-2">
           {categories.amenities.map((am) => (
-            <label key={am.MaTienIch} className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+            <label key={am.MaTienIch} className="flex items-center gap-2 text-xs text-[#14201b] cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedAmenities.includes(am.MaTienIch)}
                 onChange={() => toggleAmenity(am.MaTienIch)}
-                className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+                className="rounded border-[rgba(20,32,27,0.18)] text-[#0e3a2c]"
               />
               <span className="truncate">{am.TenTienIch}</span>
             </label>
@@ -280,21 +280,21 @@ export default function RoomsListPage() {
       </div>
 
       <div className="pt-2 border-t border-slate-100 space-y-2">
-        <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-[#14201b] cursor-pointer">
           <input
             type="checkbox"
             checked={freeTime}
             onChange={(e) => updateFilter({ freeTime: e.target.checked ? '1' : '' })}
-            className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+            className="rounded border-[rgba(20,32,27,0.18)] text-[#0e3a2c]"
           />
           <span>Giờ giấc tự do</span>
         </label>
-        <label className="flex items-center gap-2 text-xs text-[#1b1b4d] cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-[#14201b] cursor-pointer">
           <input
             type="checkbox"
             checked={petFriendly}
             onChange={(e) => updateFilter({ petFriendly: e.target.checked ? '1' : '' })}
-            className="rounded border-[rgba(27,27,77,0.18)] text-[#0e3a2c]"
+            className="rounded border-[rgba(20,32,27,0.18)] text-[#0e3a2c]"
           />
           <span>Cho nuôi thú cưng</span>
         </label>
@@ -304,17 +304,17 @@ export default function RoomsListPage() {
 
   return (
     <div className="ss-wrap py-5 sm:py-7 space-y-6 pb-24">
-      <div className="ss-phead bg-[#c8dbf8] space-y-4">
+      <div className="ss-phead space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
+            <h1 className="font-display font-bold text-[clamp(30px,4vw,48px)] text-[#14201b] leading-[1.08]">
               Tìm phòng còn trống
             </h1>
-            <p className="text-sm text-[#1b1b4d]/80 mt-2">
+            <p className="text-sm text-[#14201b]/80 mt-2">
               Chỉ hiển thị các tin đã duyệt, còn phòng trống và rõ đơn giá điện nước.
             </p>
           </div>
-          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#1b1b4d] self-start sm:self-end tabular-nums">
+          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white text-xs font-bold text-[#14201b] self-start sm:self-end tabular-nums">
             {loading ? 'Đang tìm...' : `${rooms.length} phòng phù hợp`}
           </span>
         </div>
@@ -324,7 +324,7 @@ export default function RoomsListPage() {
           className="bg-white rounded-[20px] p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-[2fr_1.2fr_auto] gap-2.5 items-end shadow-sm"
         >
           <div>
-            <label htmlFor="rooms-keyword" className="block text-xs font-semibold text-[#1b1b4d] mb-1">
+            <label htmlFor="rooms-keyword" className="block text-xs font-semibold text-[#14201b] mb-1">
               Khu vực hoặc trường học
             </label>
             <input
@@ -338,7 +338,7 @@ export default function RoomsListPage() {
           </div>
 
           <div>
-            <label htmlFor="rooms-price" className="block text-xs font-semibold text-[#1b1b4d] mb-1">
+            <label htmlFor="rooms-price" className="block text-xs font-semibold text-[#14201b] mb-1">
               Khoảng giá
             </label>
             <select
@@ -358,7 +358,7 @@ export default function RoomsListPage() {
 
           <button
             type="submit"
-            className="ss-btn ss-btn-navy !min-h-[42px]"
+            className="ss-btn ss-btn-primary !min-h-[42px]"
           >
             <Search className="w-4 h-4" />
             <span>Tìm phòng</span>
@@ -368,14 +368,14 @@ export default function RoomsListPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-display text-base sm:text-lg font-bold text-[#1b1b4d]">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#14201b]">
             {loading ? 'Đang tải danh sách...' : `Danh sách phòng (${rooms.length})`}
           </h2>
           {activeFilterCount > 0 && (
             <button
               type="button"
               onClick={clearAllFilters}
-              className="px-3 py-1 rounded-full bg-[#ecfbcf] hover:bg-[#c4f26a] text-xs font-semibold text-[#1b1b4d] transition-colors"
+              className="px-3 py-1 rounded-full bg-[#eef8d9] hover:bg-[#c4f26a] text-xs font-semibold text-[#14201b] transition-colors"
             >
               Xóa {activeFilterCount} bộ lọc
             </button>
@@ -387,7 +387,7 @@ export default function RoomsListPage() {
             type="button"
             onClick={() => setFilterDrawerOpen(true)}
             aria-expanded={filterDrawerOpen}
-            className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-semibold text-[#15162e]"
+            className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-semibold text-[#14201b]"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#0e3a2c]" />
             <span>Bộ lọc{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
@@ -398,8 +398,8 @@ export default function RoomsListPage() {
             onClick={() => setShowMapView((v) => !v)}
             className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-xs font-semibold ${
               showMapView
-                ? 'border-[#1b1b4d] bg-[#ecfbcf] text-[#0e3a2c]'
-                : 'border-[rgba(27,27,77,0.18)] bg-white text-[#15162e]'
+                ? 'border-[#14201b] bg-[#eef8d9] text-[#0e3a2c]'
+                : 'border-[rgba(20,32,27,0.18)] bg-white text-[#14201b]'
             }`}
           >
             {showMapView ? <List className="w-3.5 h-3.5" /> : <MapIcon className="w-3.5 h-3.5 text-[#0e3a2c]" />}
@@ -410,7 +410,7 @@ export default function RoomsListPage() {
             aria-label="Sắp xếp kết quả"
             value={sortBy}
             onChange={(e) => updateFilter({ sortBy: e.target.value })}
-            className="h-9 px-3 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-xs font-medium text-[#15162e] flex-1 sm:flex-none"
+            className="h-10 !py-0 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs font-medium text-[#14201b] flex-1 sm:flex-none"
           >
             <option value="distance">Gần trường nhất</option>
             <option value="price_asc">Giá thấp đến cao</option>
@@ -421,9 +421,9 @@ export default function RoomsListPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-2xl border border-[rgba(27,27,77,0.1)] sticky top-20 space-y-4">
+        <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-2xl border border-[rgba(20,32,27,0.1)] sticky top-20 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <span className="text-sm font-bold text-[#1b1b4d]">
+            <span className="text-sm font-bold text-[#14201b]">
               Bộ lọc {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
             </span>
             {activeFilterCount > 0 && (
@@ -441,30 +441,30 @@ export default function RoomsListPage() {
 
         <div className={showMapView ? 'lg:col-span-9 grid grid-cols-1 xl:grid-cols-12 gap-5' : 'lg:col-span-9'}>
           {showMapView && (
-            <div className="xl:col-span-5 xl:order-2 bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-4 space-y-3 h-fit xl:sticky top-20">
+            <div className="xl:col-span-5 xl:order-2 bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-4 space-y-3 h-fit xl:sticky top-20">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#1b1b4d]">Vị trí phòng trên bản đồ</h2>
+                <h2 className="text-sm font-bold text-[#14201b]">Vị trí phòng trên bản đồ</h2>
                 <Link to="/map" className="text-xs font-semibold text-[#0e3a2c] hover:underline">
                   Mở bản đồ đầy đủ
                 </Link>
               </div>
-              <div className="rounded-xl bg-[#f2f4f1] border border-[rgba(27,27,77,0.1)] p-3 space-y-2 max-h-96 overflow-y-auto text-xs">
+              <div className="rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] p-3 space-y-2 max-h-96 overflow-y-auto text-xs">
                 {rooms.length === 0 ? (
-                  <p className="text-[#6b7182]">Không có phòng để hiển thị tọa độ.</p>
+                  <p className="text-[#6b766f]">Không có phòng để hiển thị tọa độ.</p>
                 ) : (
                   rooms.map((r) => (
                     <Link
                       key={r.MaTin}
                       to={`/rooms/${r.MaTin}`}
-                      className="block p-2.5 rounded-lg bg-white border border-[rgba(27,27,77,0.1)] hover:border-[#1b1b4d]"
+                      className="block p-2.5 rounded-lg bg-white border border-[rgba(20,32,27,0.1)] hover:border-[#14201b]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#1b1b4d] truncate">{r.TieuDe}</span>
+                        <span className="font-semibold text-[#14201b] truncate">{r.TieuDe}</span>
                         <span className="font-mono font-bold text-[#0e3a2c] shrink-0">
                           {Math.round(r.GiaThue).toLocaleString('vi-VN')} đ
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#6b7182] mt-0.5">
+                      <p className="text-[11px] text-[#6b766f] mt-0.5">
                         {r.distanceToTargetUniversity?.distanceLabel || r.TenKhuVuc}
                       </p>
                     </Link>
@@ -482,29 +482,29 @@ export default function RoomsListPage() {
                 ))}
               </div>
             ) : error ? (
-              <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-10 text-center space-y-3">
+              <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-10 text-center space-y-3">
                 <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-                <p className="text-sm font-semibold text-[#15162e]">{error}</p>
+                <p className="text-sm font-semibold text-[#14201b]">{error}</p>
                 <button
                   type="button"
                   onClick={() => fetchRooms()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold hover:bg-[#17503e]"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Thử lại</span>
                 </button>
               </div>
             ) : rooms.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-10 text-center space-y-3">
+              <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-10 text-center space-y-3">
                 <Search className="w-8 h-8 text-slate-400 mx-auto" />
-                <h2 className="text-base font-bold text-[#1b1b4d]">Không có phòng phù hợp với bộ lọc hiện tại</h2>
-                <p className="text-xs sm:text-sm text-[#545a6b] max-w-md mx-auto">
+                <h2 className="text-base font-bold text-[#14201b]">Không có phòng phù hợp với bộ lọc hiện tại</h2>
+                <p className="text-xs sm:text-sm text-[#4a5650] max-w-md mx-auto">
                   Thử tăng mức giá tối đa, mở rộng khoảng cách hoặc gỡ bớt tiêu chí lọc.
                 </p>
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold hover:bg-[#2a2a66]"
+                  className="px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold hover:bg-[#17503e]"
                 >
                   Gỡ toàn bộ bộ lọc
                 </button>
@@ -530,11 +530,11 @@ export default function RoomsListPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Bộ lọc tìm phòng"
-          className="fixed inset-0 z-50 bg-[#1b1b4d]/50 flex justify-end"
+          className="fixed inset-0 z-50 bg-[#0e3a2c]/50 flex justify-end"
         >
           <div className="w-full max-w-sm bg-white h-full flex flex-col shadow-2xl">
-            <div className="p-4 border-b border-[rgba(27,27,77,0.1)] flex items-center justify-between">
-              <span className="font-bold text-[#1b1b4d] text-sm">
+            <div className="p-4 border-b border-[rgba(20,32,27,0.1)] flex items-center justify-between">
+              <span className="font-bold text-[#14201b] text-sm">
                 Bộ lọc {activeFilterCount > 0 ? `(${activeFilterCount} đang áp dụng)` : ''}
               </span>
               <button
@@ -542,24 +542,24 @@ export default function RoomsListPage() {
                 type="button"
                 onClick={() => setFilterDrawerOpen(false)}
                 aria-label="Đóng bộ lọc"
-                className="p-1.5 rounded-lg text-[#545a6b] hover:bg-[#e8ece6]"
+                className="p-1.5 rounded-lg text-[#4a5650] hover:bg-[#ebe8df]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-4">{filterFormBody}</div>
-            <div className="p-4 border-t border-[rgba(27,27,77,0.1)] flex gap-2.5">
+            <div className="p-4 border-t border-[rgba(20,32,27,0.1)] flex gap-2.5">
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="flex-1 h-10 rounded-xl border border-[rgba(27,27,77,0.18)] text-[#1b1b4d] text-sm font-semibold"
+                className="flex-1 h-10 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] text-sm font-semibold"
               >
                 Xóa bộ lọc
               </button>
               <button
                 type="button"
                 onClick={() => setFilterDrawerOpen(false)}
-                className="flex-1 h-10 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+                className="flex-1 h-10 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold"
               >
                 Xem {rooms.length} phòng
               </button>
@@ -569,7 +569,7 @@ export default function RoomsListPage() {
       )}
 
       {compareList.length > 0 && (
-        <div className="fixed bottom-4 inset-x-3 sm:left-1/2 sm:inset-x-auto sm:-translate-x-1/2 z-40 bg-[#1b1b4d] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-4 max-w-lg w-auto">
+        <div className="fixed bottom-4 inset-x-3 sm:left-1/2 sm:inset-x-auto sm:-translate-x-1/2 z-40 bg-[#0e3a2c] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-4 max-w-lg w-auto">
           <div className="flex items-center gap-2.5 min-w-0">
             <GitCompare className="w-4 h-4 text-sky-400 shrink-0" />
             <span className="text-xs font-semibold truncate">
@@ -581,7 +581,7 @@ export default function RoomsListPage() {
               type="button"
               onClick={executeCompare}
               disabled={compareList.length < 2}
-              className="px-3.5 py-1.5 rounded-lg bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-700 text-white text-xs font-semibold"
+              className="px-3.5 py-1.5 rounded-lg bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-700 text-white text-xs font-semibold"
             >
               So sánh ({compareList.length})
             </button>

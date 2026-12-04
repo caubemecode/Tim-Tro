@@ -92,33 +92,33 @@ export default function ComparePage() {
   if (!rawIds) {
     return (
       <div className="ss-wrap max-w-5xl py-6 space-y-6">
-        <div className="ss-phead bg-[#ffe58c] space-y-2">
-          <h1 className="font-display font-extrabold text-[clamp(30px,4vw,48px)] text-[#1b1b4d] leading-none">
+        <div className="ss-phead space-y-2">
+          <h1 className="font-display font-bold text-[clamp(30px,4vw,48px)] text-[#14201b] leading-[1.08]">
             So sánh phòng trọ
           </h1>
-          <p className="text-sm text-[#1b1b4d]/80 max-w-[54ch]">
+          <p className="text-sm text-[#14201b]/80 max-w-[54ch]">
             Chọn từ 2 đến 4 phòng đang còn trống để đối chiếu tiền thuê, tổng chi phí tháng đầu, ưu đãi và khoảng cách đường thẳng.
           </p>
         </div>
 
         {availableRooms.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center space-y-3">
-            <p className="text-sm text-[#545a6b]">Chưa có phòng nào được chọn để so sánh.</p>
-            <Link to="/rooms" className="inline-block px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center space-y-3">
+            <p className="text-sm text-[#4a5650]">Chưa có phòng nào được chọn để so sánh.</p>
+            <Link to="/rooms" className="inline-block px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold">
               Mở danh sách tìm phòng
             </Link>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-[#15162e]">
+              <span className="text-sm font-semibold text-[#14201b]">
                 Chọn phòng ({pickedIds.length}/4 đã chọn)
               </span>
               <button
                 type="button"
                 onClick={applyPicked}
                 disabled={pickedIds.length < 2}
-                className="px-4 py-2 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-300 text-white text-xs sm:text-sm font-semibold"
               >
                 So sánh {pickedIds.length >= 2 ? `(${pickedIds.length} phòng)` : '(chọn ít nhất 2)'}
               </button>
@@ -133,14 +133,14 @@ export default function ComparePage() {
                     type="button"
                     onClick={() => togglePick(r.MaTin)}
                     className={`text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                      selected ? 'border-[#1b1b4d] bg-[#ecfbcf]/80' : 'border-[rgba(27,27,77,0.1)] bg-white hover:border-[rgba(27,27,77,0.18)]'
+                      selected ? 'border-[#14201b] bg-[#eef8d9]/80' : 'border-[rgba(20,32,27,0.1)] bg-white hover:border-[rgba(20,32,27,0.18)]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1b1b4d] truncate">
+                      <p className="text-sm font-semibold text-[#14201b] truncate">
                         #{r.MaTin} · {r.TieuDe}
                       </p>
-                      <p className="text-xs text-[#6b7182] truncate">
+                      <p className="text-xs text-[#6b766f] truncate">
                         {r.TenKhuVuc} · {r.DienTich} m²
                       </p>
                     </div>
@@ -171,40 +171,40 @@ export default function ComparePage() {
 
   return (
     <div className="ss-wrap py-6 space-y-6">
-      <div className="ss-phead bg-[#ffe58c] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="ss-phead flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <Link to="/rooms" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1b1b4d]/80 hover:text-[#1b1b4d] mb-2">
+          <Link to="/rooms" className="inline-flex items-center gap-1 text-xs font-semibold text-[#14201b]/80 hover:text-[#14201b] mb-2">
             <ArrowLeft className="w-3.5 h-3.5" /> Quay lại danh sách phòng
           </Link>
-          <h1 className="font-display font-extrabold text-[clamp(28px,3.8vw,44px)] text-[#1b1b4d] leading-none">
+          <h1 className="font-display font-bold text-[clamp(28px,3.8vw,44px)] text-[#14201b] leading-[1.08]">
             Bảng so sánh phòng
           </h1>
           {compareData?.targetUniversity && (
-            <p className="text-xs sm:text-sm text-[#1b1b4d]/80 mt-2">
+            <p className="text-xs sm:text-sm text-[#14201b]/80 mt-2">
               Mốc tính khoảng cách đường thẳng: <strong>{compareData.targetUniversity}</strong>
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)]">
-            <span className="text-[#545a6b]">Số người:</span>
+          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.1)]">
+            <span className="text-[#4a5650]">Số người:</span>
             <select
               value={occupants}
               onChange={(e) => setOccupants(parseInt(e.target.value, 10))}
-              className="font-semibold text-[#1b1b4d] bg-transparent outline-none"
+              className="font-semibold text-[#14201b] bg-transparent outline-none"
             >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={n}>{n} người</option>
               ))}
             </select>
           </label>
-          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.1)]">
-            <span className="text-[#545a6b]">Số xe:</span>
+          <label className="inline-flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.1)]">
+            <span className="text-[#4a5650]">Số xe:</span>
             <select
               value={vehicles}
               onChange={(e) => setVehicles(parseInt(e.target.value, 10))}
-              className="font-semibold text-[#1b1b4d] bg-transparent outline-none"
+              className="font-semibold text-[#14201b] bg-transparent outline-none"
             >
               {[0, 1, 2, 3].map((n) => (
                 <option key={n} value={n}>{n} xe</option>
@@ -214,7 +214,7 @@ export default function ComparePage() {
           <button
             type="button"
             onClick={() => setSearchParams({})}
-            className="px-3 py-1.5 rounded-xl border border-[rgba(27,27,77,0.18)] bg-white text-[#1b1b4d] font-semibold hover:border-[#1b1b4d]"
+            className="px-3 py-1.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b] font-semibold hover:border-[#14201b]"
           >
             Chọn lại phòng
           </button>
@@ -228,7 +228,7 @@ export default function ComparePage() {
       )}
 
       {unavailableIds.length > 0 && (
-        <div role="alert" className="p-4 rounded-xl bg-[#ffe58c]/55 border border-[rgba(154,91,0,0.22)] text-[#1b1b4d] text-xs sm:text-sm flex items-start gap-2.5">
+        <div role="alert" className="p-4 rounded-xl bg-[#ffe9a8]/55 border border-[rgba(154,91,0,0.22)] text-[#14201b] text-xs sm:text-sm flex items-start gap-2.5">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <strong>Một số tin trong liên kết so sánh đã ngừng hiển thị:</strong>{' '}
@@ -238,12 +238,12 @@ export default function ComparePage() {
       )}
 
       {rooms.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-[#15162e]">Không còn tin công khai nào trong danh sách so sánh này.</p>
+        <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center space-y-3">
+          <p className="text-sm font-semibold text-[#14201b]">Không còn tin công khai nào trong danh sách so sánh này.</p>
           <button
             type="button"
             onClick={() => setSearchParams({})}
-            className="px-4 py-2 rounded-xl bg-[#1b1b4d] text-white text-sm font-semibold"
+            className="px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-sm font-semibold"
           >
             Chọn phòng khác để so sánh
           </button>
@@ -251,7 +251,7 @@ export default function ComparePage() {
       ) : (
         <>
           {rooms.length === 1 && availableRooms.length > 1 && (
-            <div className="p-4 rounded-xl bg-[#ecfbcf] border border-[rgba(14,58,44,0.2)] text-xs text-[#15162e] flex flex-wrap items-center justify-between gap-2">
+            <div className="p-4 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.2)] text-xs text-[#14201b] flex flex-wrap items-center justify-between gap-2">
               <span>Hiện chỉ có 1 phòng trong bảng. Chọn thêm phòng để đối chiếu:</span>
               <div className="flex flex-wrap gap-1.5">
                 {availableRooms
@@ -271,15 +271,15 @@ export default function ComparePage() {
             </div>
           )}
 
-          <div className="overflow-x-auto bg-white rounded-2xl border border-[rgba(27,27,77,0.1)] shadow-sm">
+          <div className="overflow-x-auto bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] shadow-sm">
             <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
-                <tr className="border-b border-[rgba(27,27,77,0.1)] bg-[#f2f4f1]">
-                  <th className="p-4 w-48 text-xs font-bold text-[#545a6b] uppercase">Tiêu chí</th>
+                <tr className="border-b border-[rgba(20,32,27,0.1)] bg-[#f4f2ec]">
+                  <th className="p-4 w-48 text-xs font-bold text-[#4a5650] uppercase">Tiêu chí</th>
                   {rooms.map((room) => (
                     <th key={room.MaTin} className="p-4 w-64 align-top">
                       <div className="space-y-2.5">
-                        <div className="w-full h-32 rounded-xl overflow-hidden bg-[#e8ece6] border border-[rgba(27,27,77,0.1)] flex items-center justify-center">
+                        <div className="w-full h-32 rounded-xl overflow-hidden bg-[#ebe8df] border border-[rgba(20,32,27,0.1)] flex items-center justify-center">
                           {room.thumbnail ? (
                             <img src={room.thumbnail} alt={room.TieuDe} className="w-full h-full object-cover" />
                           ) : (
@@ -289,7 +289,7 @@ export default function ComparePage() {
                             </div>
                           )}
                         </div>
-                        <Link to={`/rooms/${room.MaTin}`} className="font-bold text-sm text-[#1b1b4d] hover:text-[#0e3a2c] line-clamp-2 block">
+                        <Link to={`/rooms/${room.MaTin}`} className="font-bold text-sm text-[#14201b] hover:text-[#0e3a2c] line-clamp-2 block">
                           #{room.MaTin} · {room.TieuDe}
                         </Link>
                       </div>
@@ -299,7 +299,7 @@ export default function ComparePage() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Giá thuê gốc</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Giá thuê gốc</td>
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5 font-mono font-bold text-[#0e3a2c]">
                       {formatVndPrice(r.GiaThue)}/tháng
@@ -307,11 +307,11 @@ export default function ComparePage() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Ưu đãi tháng đầu</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Ưu đãi tháng đầu</td>
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5">
                       {r.bestVoucher ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#ecfbcf] border border-[rgba(14,58,44,0.18)] px-2 py-1 rounded-lg">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0e3a2c] bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] px-2 py-1 rounded-lg">
                           <Tag className="w-3.5 h-3.5 shrink-0" />
                           {r.bestVoucher.badgeText}
                         </span>
@@ -321,11 +321,11 @@ export default function ComparePage() {
                     </td>
                   ))}
                 </tr>
-                <tr className="bg-[#ecfbcf]/30">
-                  <td className="p-3.5 font-semibold text-[#15162e] bg-[#ecfbcf]/60">Ước tính tháng đầu ({occupants} người, {vehicles} xe)</td>
+                <tr className="bg-[#eef8d9]/30">
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#eef8d9]/60">Ước tính tháng đầu ({occupants} người, {vehicles} xe)</td>
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5">
-                      <strong className="font-mono text-[#1b1b4d]">
+                      <strong className="font-mono text-[#14201b]">
                         ~{formatVndPrice(r.costEstimate.totals.firstMonth.estimatedTotal)}
                       </strong>
                       {r.costEstimate.hasMissingFees && (
@@ -337,37 +337,37 @@ export default function ComparePage() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Ước tính từ tháng 2</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Ước tính từ tháng 2</td>
                   {rooms.map((r) => (
-                    <td key={r.MaTin} className="p-3.5 font-mono font-semibold text-[#15162e]">
+                    <td key={r.MaTin} className="p-3.5 font-mono font-semibold text-[#14201b]">
                       ~{formatVndPrice(r.costEstimate.totals.subsequentMonth.estimatedTotal)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Tiền cọc hoàn lại</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Tiền cọc hoàn lại</td>
                   {rooms.map((r) => (
-                    <td key={r.MaTin} className="p-3.5 font-mono text-[#1b1b4d]">
+                    <td key={r.MaTin} className="p-3.5 font-mono text-[#14201b]">
                       {r.TienCoc !== null ? formatVndPrice(r.TienCoc) : 'Chưa ghi rõ'}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Khoảng cách đường thẳng</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Khoảng cách đường thẳng</td>
                   {rooms.map((r) => (
-                    <td key={r.MaTin} className="p-3.5 text-xs text-[#15162e] font-medium">
+                    <td key={r.MaTin} className="p-3.5 text-xs text-[#14201b] font-medium">
                       {r.distanceLabel}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Diện tích</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Diện tích</td>
                   {rooms.map((r) => (
-                    <td key={r.MaTin} className="p-3.5 text-[#15162e]">{r.DienTich} m²</td>
+                    <td key={r.MaTin} className="p-3.5 text-[#14201b]">{r.DienTich} m²</td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Điểm từng ngập gần khu vực</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Điểm từng ngập gần khu vực</td>
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5 text-xs">
                       {r.floodAssessment?.points?.length > 0 ? (
@@ -375,13 +375,13 @@ export default function ComparePage() {
                           Có {r.floodAssessment.points.length} điểm ghi nhận gần khu vực
                         </span>
                       ) : (
-                        <span className="text-[#6b7182]">Chưa có thông tin điểm ngập gần phòng</span>
+                        <span className="text-[#6b766f]">Chưa có thông tin điểm ngập gần phòng</span>
                       )}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 font-semibold text-[#1b1b4d] bg-[#f2f4f1]/50">Xác minh chủ trọ</td>
+                  <td className="p-3.5 font-semibold text-[#14201b] bg-[#f4f2ec]/50">Xác minh chủ trọ</td>
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5 text-xs">
                       {r.ChuTroXacMinh ? (
@@ -389,18 +389,18 @@ export default function ComparePage() {
                           <ShieldCheck className="w-4 h-4" /> Đã xác minh chủ trọ
                         </span>
                       ) : (
-                        <span className="text-[#6b7182]">Thông tin do chủ trọ cung cấp</span>
+                        <span className="text-[#6b766f]">Thông tin do chủ trọ cung cấp</span>
                       )}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="p-3.5 bg-[#f2f4f1]/50" />
+                  <td className="p-3.5 bg-[#f4f2ec]/50" />
                   {rooms.map((r) => (
                     <td key={r.MaTin} className="p-3.5">
                       <Link
                         to={`/rooms/${r.MaTin}`}
-                        className="block text-center py-2 px-3 rounded-xl bg-[#1b1b4d] hover:bg-[#2a2a66] text-white text-xs font-semibold"
+                        className="block text-center py-2 px-3 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white text-xs font-semibold"
                       >
                         Xem chi tiết
                       </Link>

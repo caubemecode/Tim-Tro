@@ -25,3 +25,7 @@ Khoảng cách đường thẳng giữa tọa độ phòng trọ `(lat1, lon1)` 
 6. **Các tiêu chí sinh hoạt khác (nấu ăn, nuôi thú cưng, tiếp bạn)** (10%)
 
 Hai người dùng chỉ hiển thị số điện thoại và email liên hệ cho nhau sau khi lời mời kết nối được đối phương đồng ý.
+
+---
+
+**Tác giả: NDK**

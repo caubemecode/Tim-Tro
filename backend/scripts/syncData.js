@@ -31,6 +31,72 @@ async function syncDatabaseAndAiData() {
   await runMigration004(pool);
 
   await pool.request().query(`
+    UPDATE NGUOIDUNG
+    SET HoTen = N'Nguyễn Duy Khánh', Email = 'admin@safestay.vn', TenDangNhap = 'admin'
+    WHERE MaNguoiDung = 1;
+
+    UPDATE NGUOIDUNG
+    SET HoTen = N'Nghiêm Trọng Lâm', Email = 'chutro.lam@safestay.vn', TenDangNhap = 'nghiemtronglam'
+    WHERE MaNguoiDung = 2;
+
+    UPDATE NGUOIDUNG
+    SET HoTen = N'Nguyễn Đình Luân Kiệt',
+        Email = 'sinhvien.kiet@safestay.vn',
+        TenDangNhap = 'luankiet',
+        AnhDaiDien = 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150'
+    WHERE MaNguoiDung = 4;
+
+    UPDATE NGUOIDUNG
+    SET HoTen = N'Nguyễn Văn Tuấn',
+        Email = 'sinhvien.tuan@safestay.vn',
+        TenDangNhap = 'nguyenvantuan',
+        AnhDaiDien = 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150'
+    WHERE MaNguoiDung = 5;
+
+    UPDATE SINHVIEN
+    SET TruongHoc = N'Trường Đại học Công nghiệp Hà Nội (HaUI)', NganhHoc = N'Kỹ thuật phần mềm', NamHoc = 3
+    WHERE MaNguoiDung = 4;
+
+    UPDATE SINHVIEN
+    SET TruongHoc = N'Trường Đại học Công nghiệp Hà Nội (HaUI)', NganhHoc = N'Công nghệ thông tin', NamHoc = 3
+    WHERE MaNguoiDung = 5;
+
+    UPDATE TINDANG SET MaChuTro = 2 WHERE MaChuTro = 3;
+    UPDATE CHUONGTRINHUUDAI SET NguoiTao = 2 WHERE NguoiTao = 3;
+    UPDATE YEUCAUUUDAI SET MaChuTro = 2 WHERE MaChuTro = 3;
+    UPDATE LICHSUUUDAI SET NguoiThucHien = 2 WHERE NguoiThucHien = 3;
+    UPDATE LICHSUTRANGTHAI SET NguoiThucHien = 2 WHERE NguoiThucHien = 3;
+
+    DELETE FROM TINNHAN WHERE MaNguoiGui IN (3, 6);
+    DELETE FROM THANHVIENCUOCTROCHUYEN WHERE MaNguoiDung IN (3, 6);
+    DELETE FROM HOSOOGHEP WHERE MaNguoiDung IN (3, 6);
+    DELETE FROM LOIMOIKETNOI WHERE NguoiGui IN (3, 6) OR NguoiNhan IN (3, 6);
+    DELETE FROM PHONGYEUTHICH WHERE MaNguoiDung IN (3, 6);
+    DELETE FROM THONGBAO WHERE MaNguoiDung IN (3, 6);
+    DELETE FROM YEUCAUXACMINH WHERE MaNguoiDung IN (3, 6);
+    DELETE FROM CHUTRO WHERE MaNguoiDung = 3;
+    DELETE FROM SINHVIEN WHERE MaNguoiDung = 6;
+    DELETE FROM NGUOIDUNG WHERE MaNguoiDung IN (3, 6) AND Email IN ('landlord.binh@safestay.vn', 'sinhvien.anh@safestay.vn');
+
+    UPDATE HOSOOGHEP
+    SET GioiThieu = N'Chào mọi người! Mình là Luân Kiệt, sinh viên năm 3 khoa CNTT HaUI. Tính tình hòa đồng, gọn gàng, ít nấu ăn nhiều dầu mỡ. Thường học bài tối nhưng luôn đeo tai nghe giữ trật tự. Muốn tìm 1 bạn nam ở ghép chia sẻ tiền phòng quanh Nhổn.'
+    WHERE MaNguoiDung = 4;
+
+    UPDATE HOSOOGHEP
+    SET KhuVucMongMuon = N'Quanh cổng trường HaUI Cơ sở 1 hoặc Cầu Diễn',
+        NganSachToiDa = 2000000,
+        GioiThieu = N'Mình là Văn Tuấn, sinh viên năm 3 HaUI. Mình thích tự nấu ăn tiết kiệm và giữ phòng ốc ngăn nắp, không hút thuốc lá, có xe máy đi lại. Cần tìm bạn nam cùng trường thuê phòng 2 người sòng phẳng tiền điện nước.'
+    WHERE MaNguoiDung = 5;
+
+    UPDATE PHANANHCONGDONG
+    SET TenNguoiGui = N'Nguyễn Đình Luân Kiệt (HaUI)'
+    WHERE MaPhanAnh = 1;
+
+    UPDATE PHANANHCONGDONG
+    SET TenNguoiGui = N'Nguyễn Văn Tuấn',
+        NoiDung = N'Mình thuê trọ của anh Lâm ở đây hơn 1 năm rồi, anh rất nhiệt tình và tạo điều kiện cho sinh viên, thiết bị hỏng báo là hỗ trợ sửa ngay trong ngày. Chia sẻ cho các bạn tân sinh viên an tâm.'
+    WHERE MaPhanAnh = 2;
+
     UPDATE KHUVUC SET Mien = 'BAC' WHERE TinhThanh = N'Hà Nội' AND (Mien IS NULL OR Mien = '');
   `);
 

@@ -28,3 +28,7 @@ Hệ quản trị cơ sở dữ liệu: **Microsoft SQL Server 2022** (`Vietname
 - `KHUYENVUNGNGAP`, `PHANANHCONGDONG`, `HINHANHPHANANH`, `XACNHANPHANANH`: Điểm ngập mùa mưa và bản tin phản ánh khu vực.
 - `PHIENCHATBOT`, `TINNHANCHATBOT`, `KHOTRITHUC`: Lịch sử tư vấn Chatbot và kho bài viết hướng dẫn thuê trọ an toàn.
 - `BAOCAOVIPHAM`, `THONGBAO`, `CAUHINHHETHONG`, `LICHSUTRANGTHAI`: Báo cáo vi phạm, thông báo ứng dụng, tham số vận hành và nhật ký thao tác quản trị.
+
+---
+
+**Tác giả: NDK**

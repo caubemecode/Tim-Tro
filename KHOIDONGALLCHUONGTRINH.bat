@@ -121,9 +121,9 @@ echo   - Mo tren Laptop          : http://localhost:3000
 if defined LAN_IP (
     echo   - Mo tren Dien thoai      : http://%LAN_IP%:3000  ^(ket noi cung Wi-Fi voi Laptop^)
 )
-echo   - Trang quan tri          : http://localhost:3000/admin  ^(admin / SafeStay@2026^)
-echo   - Tai khoan chu tro       : landlord.an@safestay.vn / SafeStay@2026
-echo   - Tai khoan nguoi thue    : sinhvien.trang@safestay.vn / SafeStay@2026
+echo   - Quan tri vien ^(Admin^)   : admin / SafeStay@2026  ^(Nguyen Duy Khanh^)
+echo   - Chu tro                 : chutro.lam@safestay.vn / SafeStay@2026  ^(Nghiem Trong Lam^)
+echo   - Sinh vien               : sinhvien.kiet@safestay.vn hoac sinhvien.tuan@safestay.vn / SafeStay@2026
 echo.
 
 start "" "http://localhost:3000/"

@@ -105,17 +105,14 @@ GO
 SET IDENTITY_INSERT [dbo].[NGUOIDUNG] ON;
 MERGE INTO [dbo].[NGUOIDUNG] AS Target
 USING (VALUES 
-    -- 1: Quản trị viên
-    (1, N'Hà Quản Trị SafeStay', 'admin@safestay.vn', '0912345678', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'QUANTRIVIEN', 'KHAC', 'HOAT_DONG', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', 1, 1),
-    -- 2, 3: Chủ trọ
-    (2, N'Bác Nguyễn Văn An', 'landlord.an@safestay.vn', '0988776655', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'CHUTRO', 'NGUOI_DI_LAM', 'HOAT_DONG', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 1, 1),
-    (3, N'Cô Trần Thị Bình', 'landlord.binh@safestay.vn', '0977665544', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'CHUTRO', 'NGUOI_DI_LAM', 'HOAT_DONG', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', 1, 1),
-    -- 4, 5, 6: Sinh viên tìm phòng & ở ghép
-    (4, N'Hoàng Đức Minh', 'sinhvien.minh@safestay.vn', '0966554433', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'SINHVIEN', 'SINHVIEN', 'HOAT_DONG', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150', 1, 1),
-    (5, N'Nguyễn Thu Trang', 'sinhvien.trang@safestay.vn', '0955443322', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'SINHVIEN', 'SINHVIEN', 'HOAT_DONG', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', 1, 1),
-    (6, N'Lê Tuấn Anh', 'sinhvien.anh@safestay.vn', '0944332211', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'SINHVIEN', 'SINHVIEN', 'HOAT_DONG', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', 1, 1)
+    (1, N'Nguyễn Duy Khánh', 'admin@safestay.vn', '0912345678', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'QUANTRIVIEN', 'KHAC', 'HOAT_DONG', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', 1, 1),
+    (2, N'Nghiêm Trọng Lâm', 'chutro.lam@safestay.vn', '0988776655', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'CHUTRO', 'NGUOI_DI_LAM', 'HOAT_DONG', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 1, 1),
+    (4, N'Nguyễn Đình Luân Kiệt', 'sinhvien.kiet@safestay.vn', '0966554433', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'SINHVIEN', 'SINHVIEN', 'HOAT_DONG', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150', 1, 1),
+    (5, N'Nguyễn Văn Tuấn', 'sinhvien.tuan@safestay.vn', '0955443322', '$2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq', 'SINHVIEN', 'SINHVIEN', 'HOAT_DONG', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', 1, 1)
 ) AS Source ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhauHash], [VaiTro], [LoaiHoSo], [TrangThai], [AnhDaiDien], [EmailXacMinh], [HoanThienHoSo])
 ON Target.[MaNguoiDung] = Source.[MaNguoiDung]
+WHEN MATCHED THEN
+    UPDATE SET [HoTen] = Source.[HoTen], [Email] = Source.[Email]
 WHEN NOT MATCHED THEN
     INSERT ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhauHash], [VaiTro], [LoaiHoSo], [TrangThai], [AnhDaiDien], [EmailXacMinh], [HoanThienHoSo])
     VALUES (Source.[MaNguoiDung], Source.[HoTen], Source.[Email], Source.[SoDienThoai], Source.[MatKhauHash], Source.[VaiTro], Source.[LoaiHoSo], Source.[TrangThai], Source.[AnhDaiDien], Source.[EmailXacMinh], Source.[HoanThienHoSo]);
@@ -124,15 +121,14 @@ GO
 
 -- CHI TIẾT BẢNG SINH VIÊN, CHỦ TRỌ, ADMIN
 MERGE INTO [dbo].[QUANTRIVIEN] AS Target
-USING (VALUES (1, N'Trưởng ban Kiểm duyệt', N'Vận hành & Hỗ trợ sinh viên HaUI')) AS Source ([MaNguoiDung], [CapBac], [BoPhan])
+USING (VALUES (1, N'Quản trị hệ thống', N'Vận hành & Hỗ trợ sinh viên HaUI')) AS Source ([MaNguoiDung], [CapBac], [BoPhan])
 ON Target.[MaNguoiDung] = Source.[MaNguoiDung]
 WHEN NOT MATCHED THEN
     INSERT ([MaNguoiDung], [CapBac], [BoPhan]) VALUES (Source.[MaNguoiDung], Source.[CapBac], Source.[BoPhan]);
 
 MERGE INTO [dbo].[CHUTRO] AS Target
 USING (VALUES 
-    (2, '001085012345', '2021-05-15', N'Cục Cảnh sát QLHC về TTXH', NULL, NULL, 1, '2024-01-10', 4.9, 18),
-    (3, '001088056789', '2020-08-20', N'Cục Cảnh sát QLHC về TTXH', NULL, NULL, 1, '2024-02-15', 4.7, 12)
+    (2, '001085012345', '2021-05-15', N'Cục Cảnh sát QLHC về TTXH', NULL, NULL, 1, '2024-01-10', 4.9, 18)
 ) AS Source ([MaNguoiDung], [SoCCCD], [NgayCap], [NoiCap], [AnhCCCDTruoc], [AnhCCCDSau], [DaXacMinh], [NgayXacMinh], [DanhGiaTrungBinh], [TongSoDanhGia])
 ON Target.[MaNguoiDung] = Source.[MaNguoiDung]
 WHEN NOT MATCHED THEN
@@ -141,9 +137,8 @@ WHEN NOT MATCHED THEN
 
 MERGE INTO [dbo].[SINHVIEN] AS Target
 USING (VALUES 
-    (4, '2021600123', N'Đại học Công nghiệp Hà Nội (HaUI)', N'Công nghệ thông tin', 3, NULL, 1, '2024-03-01'),
-    (5, '2022600456', N'Đại học Công nghiệp Hà Nội (HaUI)', N'Kế toán - Kiểm toán', 2, NULL, 1, '2024-03-05'),
-    (6, '2021500789', N'Đại học Thương mại (TMU)', N'Quản trị kinh doanh', 3, NULL, 1, '2024-03-10')
+    (4, '2022601123', N'Trường Đại học Công nghiệp Hà Nội (HaUI)', N'Kỹ thuật phần mềm', 3, NULL, 1, '2024-03-01'),
+    (5, '2022601456', N'Trường Đại học Công nghiệp Hà Nội (HaUI)', N'Công nghệ thông tin', 3, NULL, 1, '2024-03-05')
 ) AS Source ([MaNguoiDung], [MaSinhVien], [TruongHoc], [NganhHoc], [NamHoc], [TheSinhVienAnh], [DaXacMinh], [NgayXacMinh])
 ON Target.[MaNguoiDung] = Source.[MaNguoiDung]
 WHEN NOT MATCHED THEN
@@ -186,13 +181,13 @@ USING (VALUES
     -- Tin 3: Phòng giá rẻ Nguyên Xá, cách HaUI 600m
     (3, N'Phòng trọ sinh viên giá rẻ, an ninh ngõ 132 đường Cầu Diễn (Làng Nguyên Xá)', 
      N'Phòng trọ tầng 2 thoáng mát, cửa sổ đón gió tự nhiên. Có sẵn nóng lạnh, quạt trần, kệ bếp. Để xe tầng 1 miễn phí, có khóa vân tay ra vào. Xung quanh nhiều quán cơm sinh viên 25k-30k, siêu thị WinMart, chợ Nguyên Xá. Giá thuê cực kỳ hợp lý cho sinh viên tiết kiệm ngân sách.',
-     3, 1, 1, N'Số 9 ngách 132/45 đường Cầu Diễn (Nguyên Xá), Bắc Từ Liêm, Hà Nội',
+     2, 1, 1, N'Số 9 ngách 132/45 đường Cầu Diễn (Nguyên Xá), Bắc Từ Liêm, Hà Nội',
      21.05180, 105.73850, 18.0, 1900000, 1900000, 3500, 25000, 50000, 0, N'Tiền vệ sinh 30k/tháng, nước tính theo đồng hồ', 2, 1, 0, 0, 1, 'DA_DUYET', NULL, 620, 88, 25, '2024-03-08', '2026-12-31', '2024-03-08', NULL),
 
     -- Tin 4: Studio cao cấp Tây Tựu, cách HaUI Cơ sở 2 chỉ 400m
     (4, N'Studio full nội thất siêu xinh ngõ 89 Tây Tựu - Gần HaUI Cơ sở 2', 
      N'Studio mới xây 100%, phong cách Scandinavian trẻ trung. Đầy đủ điều hòa Inverter, bình nóng lạnh, bếp từ đôi, tủ lạnh 2 cánh, sofa tiếp khách nhỏ, máy giặt sấy chung trên sân thượng. Không gian yên tĩnh, an ninh đảm bảo, chỗ để xe rộng rãi có sạc xe điện.',
-     3, 3, 2, N'Số 42 ngõ 89 đường Tây Tựu, Bắc Từ Liêm, Hà Nội',
+     2, 3, 2, N'Số 42 ngõ 89 đường Tây Tựu, Bắc Từ Liêm, Hà Nội',
      21.05920, 105.71980, 30.0, 3200000, 3200000, 3800, 28000, 120000, 50000, N'Xe điện sạc 50k/tháng', 2, 1, 1, 0, 1, 'DA_DUYET', NULL, 285, 39, 8, '2024-03-10', '2026-12-31', '2024-03-10', NULL),
 
     -- Tin 5: Ký túc xá Sleepbox cao cấp Hồ Tùng Mậu
@@ -257,22 +252,17 @@ GO
 SET IDENTITY_INSERT [dbo].[HOSOOGHEP] ON;
 MERGE INTO [dbo].[HOSOOGHEP] AS Target
 USING (VALUES 
-    -- Minh: Sinh viên CNTT HaUI, sạch sẽ, tìm bạn ở gần Nhổn / Kiều Mai
     (1, 4, N'Phường Minh Khai (Nhổn) hoặc Phúc Diễn', 2000000, '2024-04-01', 
-     N'Chào mọi người! Mình là Minh, sinh viên K17 khoa CNTT HaUI. Tính tình hòa đồng, gọn gàng, ít khi nấu ăn nhiều dầu mỡ. Thường thức khuya code nhưng đeo tai nghe giữ trật tự. Muốn tìm 1 bạn nam ở ghép chia sẻ tiền phòng, tôn trọng không gian riêng tư.',
+     N'Chào mọi người! Mình là Luân Kiệt, sinh viên năm 3 khoa CNTT HaUI. Tính tình hòa đồng, gọn gàng, ít nấu ăn nhiều dầu mỡ. Thường học bài tối nhưng luôn đeo tai nghe giữ trật tự. Muốn tìm 1 bạn nam ở ghép chia sẻ tiền phòng quanh Nhổn.',
      '00:30 - 07:30', 'THINH_THOANG', 5, 0, 0, 0, 1, 1, '2024-03-01', NULL),
 
-    -- Trang: Sinh viên Kế toán HaUI, thích nấu ăn, tìm bạn nữ
-    (2, 5, N'Quanh cổng trường HaUI Cơ sở 1', 1800000, '2024-04-15', 
-     N'Mình là Trang, sinh viên năm 2 HaUI. Mình thích tự nấu ăn cho tiết kiệm và đảm bảo vệ sinh. Thói quen ngủ sớm dậy sớm, phòng ốc luôn quét dọn ngăn nắp. Cần tìm bạn nữ cùng trường thuê phòng 2 người, không dẫn bạn khác giới về phòng.',
-     '23:00 - 06:30', 'THUONG_XUYEN', 5, 0, 0, 0, 1, 1, '2024-03-05', NULL),
-
-    -- Tuấn Anh: Sinh viên TMU, tính vui vẻ, linh hoạt
-    (3, 6, N'Mai Dịch, Cầu Diễn hoặc Hồ Tùng Mậu', 2500000, '2024-04-10', 
-     N'Tuấn Anh sinh viên năm 3 ĐH Thương mại. Thích thể thao, đá bóng cuối tuần. Không hút thuốc lá, có xe máy đi lại. Tìm bạn nam tính tình sòng phẳng tiền nong, ngủ nghỉ đúng giờ.',
-     '23:30 - 07:00', 'THINH_THOANG', 4, 0, 0, 1, 1, 1, '2024-03-08', NULL)
+    (2, 5, N'Quanh cổng trường HaUI Cơ sở 1 hoặc Cầu Diễn', 2000000, '2024-04-15', 
+     N'Mình là Văn Tuấn, sinh viên năm 3 HaUI. Mình thích tự nấu ăn tiết kiệm và giữ phòng ốc ngăn nắp, không hút thuốc lá, có xe máy đi lại. Cần tìm bạn nam cùng trường thuê phòng 2 người sòng phẳng tiền điện nước.',
+     '23:30 - 07:00', 'THUONG_XUYEN', 5, 0, 0, 0, 1, 1, '2024-03-05', NULL)
 ) AS Source ([MaHoSo], [MaNguoiDung], [KhuVucMongMuon], [NganSachToiDa], [NgayChuyenDen], [GioiThieu], [GioNgu], [ThoiQuenNauAn], [MucDoGonGang], [HutThuoc], [NuoiThuCung], [TiepKhach], [ChiaSeThongTin], [TrangThaiHoatDong], [NgayTao], [NgayCapNhat])
 ON Target.[MaHoSo] = Source.[MaHoSo]
+WHEN MATCHED THEN
+    UPDATE SET [GioiThieu] = Source.[GioiThieu], [KhuVucMongMuon] = Source.[KhuVucMongMuon]
 WHEN NOT MATCHED THEN
     INSERT ([MaHoSo], [MaNguoiDung], [KhuVucMongMuon], [NganSachToiDa], [NgayChuyenDen], [GioiThieu], [GioNgu], [ThoiQuenNauAn], [MucDoGonGang], [HutThuoc], [NuoiThuCung], [TiepKhach], [ChiaSeThongTin], [TrangThaiHoatDong], [NgayTao], [NgayCapNhat])
     VALUES (Source.[MaHoSo], Source.[MaNguoiDung], Source.[KhuVucMongMuon], Source.[NganSachToiDa], Source.[NgayChuyenDen], Source.[GioiThieu], Source.[GioNgu], Source.[ThoiQuenNauAn], Source.[MucDoGonGang], Source.[HutThuoc], Source.[NuoiThuCung], Source.[TiepKhach], Source.[ChiaSeThongTin], Source.[TrangThaiHoatDong], Source.[NgayTao], Source.[NgayCapNhat]);
@@ -306,17 +296,19 @@ MERGE INTO [dbo].[PHANANHCONGDONG] AS Target
 USING (VALUES 
     (1, N'Cảnh báo điểm ngập đoạn ngã tư Nhổn sau cơn mưa chiều nay', 
      N'Mưa to lúc 16h chiều nay khiến đoạn ga Metro Nhổn trước cổng HaUI ngập khoảng 20cm, một số xe máy đi sát vỉa hè bị chết máy. Mọi người đi học về nên đi vào giữa làn xe bus nhé.', 
-     'DUONG_NGAP', 4, N'Hoàng Đức Minh (HaUI)', 21.05420, 105.73350, N'Ga Nhổn, Cầu Diễn', 0, NULL, 'DA_DUYET', 'CAO', 15, GETDATE()),
+     'DUONG_NGAP', 4, N'Nguyễn Đình Luân Kiệt (HaUI)', 21.05420, 105.73350, N'Ga Nhổn, Cầu Diễn', 0, NULL, 'DA_DUYET', 'CAO', 15, GETDATE()),
 
     (2, N'Chủ trọ tại ngách 132 Cầu Diễn rất nhiệt tình hỗ trợ sinh viên', 
-     N'Mình thuê trọ của bác An ở đây hơn 1 năm rồi, bác rất hiền và tạo điều kiện cho sinh viên, bóng đèn hỏng báo là bác thay ngay trong ngày. Chia sẻ cho các bạn tân sinh viên an tâm.', 
-     'KINH_NGHIEM', 5, N'Nguyễn Thu Trang', 21.05180, 105.73850, N'Nguyên Xá, Minh Khai', 0, NULL, 'DA_DUYET', 'CAO', 8, GETDATE()),
+     N'Mình thuê trọ của anh Lâm ở đây hơn 1 năm rồi, anh rất nhiệt tình và tạo điều kiện cho sinh viên, thiết bị hỏng báo là hỗ trợ sửa ngay trong ngày. Chia sẻ cho các bạn tân sinh viên an tâm.', 
+     'KINH_NGHIEM', 5, N'Nguyễn Văn Tuấn', 21.05180, 105.73850, N'Nguyên Xá, Minh Khai', 0, NULL, 'DA_DUYET', 'CAO', 8, GETDATE()),
 
     (3, N'Báo cáo ẩn danh: Có đối tượng khả nghi nhận cọc phòng ảo ngõ 32 Phúc Diễn', 
      N'Có người đăng tin cho thuê căn hộ 1 triệu ngõ 32 Phúc Diễn trên nhóm Facebook nhưng bắt chuyển cọc trước 500k qua số tài khoản lạ, mình đến tận nơi thì địa chỉ đó là nhà dân không cho thuê. Cảnh báo các bạn cẩn thận!', 
      'LUA_DAO_COC', NULL, N'Thành viên ẩn danh', 21.04750, 105.74900, N'Ngõ 32 Phúc Diễn', 1, DATEADD(hour, 48, GETDATE()), 'DA_DUYET', 'TRUNG_BINH', 24, GETDATE())
 ) AS Source ([MaPhanAnh], [TieuDe], [NoiDung], [LoaiPhanAnh], [MaNguoiDung], [TenNguoiGui], [ViDo], [KinhDo], [DiaChi], [LaAnDanh], [HetHanLuc], [TrangThai], [DoTinCay], [SoXacNhan], [NgayTao])
 ON Target.[MaPhanAnh] = Source.[MaPhanAnh]
+WHEN MATCHED THEN
+    UPDATE SET [TenNguoiGui] = Source.[TenNguoiGui], [NoiDung] = Source.[NoiDung]
 WHEN NOT MATCHED THEN
     INSERT ([MaPhanAnh], [TieuDe], [NoiDung], [LoaiPhanAnh], [MaNguoiDung], [TenNguoiGui], [ViDo], [KinhDo], [DiaChi], [LaAnDanh], [HetHanLuc], [TrangThai], [DoTinCay], [SoXacNhan], [NgayTao])
     VALUES (Source.[MaPhanAnh], Source.[TieuDe], Source.[NoiDung], Source.[LoaiPhanAnh], Source.[MaNguoiDung], Source.[TenNguoiGui], Source.[ViDo], Source.[KinhDo], Source.[DiaChi], Source.[LaAnDanh], Source.[HetHanLuc], Source.[TrangThai], Source.[DoTinCay], Source.[SoXacNhan], Source.[NgayTao]);

@@ -34,3 +34,8 @@ Hệ thống được tổ chức theo mô hình 3 lớp tách biệt giao diệ
    - Người thuê (`SINHVIEN`): Lưu phòng, giữ mã giảm giá tháng đầu, đặt lịch xem phòng (07:00 – 20:00), tạo hồ sơ tìm bạn ở ghép, nhắn tin với chủ nhà và gửi hồ sơ đăng ký làm chủ trọ.
    - Chủ trọ (`CHUTRO`): Đăng và quản lý phòng trọ, bật/tắt tình trạng còn phòng, xử lý lịch hẹn và đối chiếu mã giảm giá.
    - Quản trị viên (`QUANTRIVIEN`): Duyệt tin đăng, xét duyệt hồ sơ CCCD chủ trọ, xử lý báo cáo vi phạm, quản lý danh mục 162 trường đại học, khu vực, điểm ngập, mã giảm giá, kho tri thức và cấu hình hệ thống.
+
+---
+
+**Tài liệu tham khảo**: Hướng dẫn học phần Kỹ thuật phần mềm — Khoa CNTT, Trường Đại học Công nghiệp Hà Nội (HaUI).  
+**Tác giả: NDK**

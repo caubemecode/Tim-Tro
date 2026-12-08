@@ -40,3 +40,7 @@
 - `PUT /api/admin/landlord-requests/:id`: Duyệt hồ sơ nâng cấp tài khoản Chủ trọ.
 - `POST /api/vouchers/admin/campaigns`, `PUT /api/vouchers/admin/campaigns/:id`, `PATCH .../quota`, `DELETE ...`: Quản trị viên thêm, sửa, cấp số lượng và xóa mã giảm giá.
 - `PUT /api/admin/gemini-config` & `POST /api/admin/gemini-test`: Lưu và kiểm tra kết nối Google Gemini API.
+
+---
+
+**Tác giả: NDK**

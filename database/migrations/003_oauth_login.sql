@@ -55,16 +55,10 @@ BEGIN
 END
 GO
 
-UPDATE [dbo].[NGUOIDUNG]
-SET [HoTen] = N'Nguyễn Minh Hà'
-WHERE [Email] = 'admin@safestay.vn' AND [HoTen] LIKE N'%Quản Trị%';
-
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'admin' WHERE [Email] = 'admin@safestay.vn' AND [TenDangNhap] IS NULL;
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'nguyenvanan' WHERE [Email] = 'landlord.an@safestay.vn' AND [TenDangNhap] IS NULL;
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'tranthibinh' WHERE [Email] = 'landlord.binh@safestay.vn' AND [TenDangNhap] IS NULL;
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'hoangducminh' WHERE [Email] = 'sinhvien.minh@safestay.vn' AND [TenDangNhap] IS NULL;
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'nguyenthutrang' WHERE [Email] = 'sinhvien.trang@safestay.vn' AND [TenDangNhap] IS NULL;
-UPDATE [dbo].[NGUOIDUNG] SET [TenDangNhap] = 'letuananh' WHERE [Email] = 'sinhvien.anh@safestay.vn' AND [TenDangNhap] IS NULL;
+UPDATE [dbo].[NGUOIDUNG] SET [HoTen] = N'Nguyễn Duy Khánh', [TenDangNhap] = 'admin' WHERE [MaNguoiDung] = 1;
+UPDATE [dbo].[NGUOIDUNG] SET [HoTen] = N'Nghiêm Trọng Lâm', [Email] = 'chutro.lam@safestay.vn', [TenDangNhap] = 'nghiemtronglam' WHERE [MaNguoiDung] = 2;
+UPDATE [dbo].[NGUOIDUNG] SET [HoTen] = N'Nguyễn Đình Luân Kiệt', [Email] = 'sinhvien.kiet@safestay.vn', [TenDangNhap] = 'luankiet' WHERE [MaNguoiDung] = 4;
+UPDATE [dbo].[NGUOIDUNG] SET [HoTen] = N'Nguyễn Văn Tuấn', [Email] = 'sinhvien.tuan@safestay.vn', [TenDangNhap] = 'nguyenvantuan' WHERE [MaNguoiDung] = 5;
 GO
 
 UPDATE [dbo].[CHUONGTRINHUUDAI]

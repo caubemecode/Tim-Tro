@@ -25,3 +25,7 @@ Bộ kiểm thử tự động trong thư mục `tests/` (`tests/regression.test
 6. **Chatbot tư vấn và kẻ bảng so sánh phòng**:
    - Hiểu các cách hỏi tự nhiên như *"tầm 2tr5 gần Công nghiệp Nhổn"*, *"trọ tại Pleiku Gia Lai"*, *"so sánh phòng 1 và 2"*.
    - Không tạo mã phòng hoặc giá tiền ngoài dữ liệu có thật trong SQL Server.
+
+---
+
+**Tác giả: NDK**

@@ -8,6 +8,7 @@ import HomePage from './pages/HomePage';
 
 const RoomsListPage = lazy(() => import('./pages/RoomsListPage'));
 const RoomDetailPage = lazy(() => import('./pages/RoomDetailPage'));
+const VouchersPage = lazy(() => import('./pages/VouchersPage'));
 const ComparePage = lazy(() => import('./pages/ComparePage'));
 const MapPage = lazy(() => import('./pages/MapPage'));
 const RoommatesPage = lazy(() => import('./pages/RoommatesPage'));
@@ -75,17 +76,19 @@ function SessionBanner() {
 function AppShell() {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#14201b] overflow-x-clip">
-      <Header />
+      {!isAdminRoute && <Header />}
       <SessionBanner />
-      <main id="top" className={isHome ? 'flex-1' : 'flex-1 main-subpage'}>
+      <main id="top" className={isAdminRoute ? 'flex-1' : isHome ? 'flex-1' : 'flex-1 main-subpage'}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/rooms" element={<RoomsListPage />} />
             <Route path="/rooms/:id" element={<RoomDetailPage />} />
+            <Route path="/vouchers" element={<VouchersPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/roommates" element={<RoommatesPage />} />
@@ -129,7 +132,7 @@ function AppShell() {
           </Routes>
         </Suspense>
       </main>
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </div>
   );
 }

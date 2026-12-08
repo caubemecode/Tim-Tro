@@ -28,12 +28,12 @@ export default function ComparePage() {
 
   useEffect(() => {
     api
-      .get(`/rooms?universityId=${universityId}&limit=12`)
+      .get('/rooms?limit=30')
       .then((res) => {
         if (res.data?.success) setAvailableRooms(res.data.data || []);
       })
       .catch(() => {});
-  }, [universityId]);
+  }, []);
 
   useEffect(() => {
     if (!rawIds) {
@@ -141,7 +141,7 @@ export default function ComparePage() {
                         #{r.MaTin} · {r.TieuDe}
                       </p>
                       <p className="text-xs text-[#6b766f] truncate">
-                        {r.TenKhuVuc} · {r.DienTich} m²
+                        {r.TenKhuVuc}{r.TinhThanh ? ` · ${r.TinhThanh}` : ''} · {r.DienTich} m²
                       </p>
                     </div>
                     <span className="font-mono font-bold text-sm text-[#0e3a2c] shrink-0">
@@ -168,6 +168,15 @@ export default function ComparePage() {
 
   const rooms = compareData?.rooms || [];
   const unavailableIds = compareData?.unavailableIds || [];
+  const completeCostRooms = rooms.filter((r) => !r.costEstimate?.hasMissingFees);
+  const lowestCompleteRoomId =
+    completeCostRooms.length >= 2
+      ? completeCostRooms.reduce((best, cur) =>
+          cur.costEstimate.totals.firstMonth.estimatedTotal < best.costEstimate.totals.firstMonth.estimatedTotal
+            ? cur
+            : best
+        ).MaTin
+      : null;
 
   return (
     <div className="ss-wrap py-6 space-y-6">
@@ -328,9 +337,14 @@ export default function ComparePage() {
                       <strong className="font-mono text-[#14201b]">
                         ~{formatVndPrice(r.costEstimate.totals.firstMonth.estimatedTotal)}
                       </strong>
+                      {lowestCompleteRoomId === r.MaTin && (
+                        <span className="block text-[11px] font-semibold text-[#0e3a2c] mt-0.5">
+                          Thấp nhất (đã đủ biểu phí)
+                        </span>
+                      )}
                       {r.costEstimate.hasMissingFees && (
                         <span className="block text-[11px] text-amber-700 mt-0.5">
-                          Chưa đủ: {r.costEstimate.missingFees.join(', ')}
+                          Chưa đủ: {r.costEstimate.missingFees.join(', ')} (không xếp thấp nhất)
                         </span>
                       )}
                     </td>

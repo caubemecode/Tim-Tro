@@ -126,7 +126,8 @@ export default function RoomCard({ room, onAddToCompare, isInCompare = false, on
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs text-[#6b766f]">
             <span className="truncate font-medium text-[#4a5650]">
-              {room.TenKhuVuc || 'Khu vực HaUI'}
+              {room.TenKhuVuc || 'Khu vực trường'}
+              {room.TinhThanh ? ` · ${room.TinhThanh}` : ''}
             </span>
             {room.DienTich && (
               <span className="inline-flex items-center gap-1 font-semibold text-[#14201b] shrink-0 tabular-nums">

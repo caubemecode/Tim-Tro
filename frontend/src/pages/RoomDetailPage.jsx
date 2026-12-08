@@ -300,9 +300,11 @@ export default function RoomDetailPage() {
     setReportSubmitting(true);
     try {
       const fullReason = reportDetail.trim() ? `${reportReason} — ${reportDetail.trim()}` : reportReason;
+      const isDepositScam = reportReason.includes('chuyển tiền cọc trước');
       const res = await api.post(`/rooms/${room.MaTin}/report`, {
         lyDo: fullReason,
         bangChung: reportDetail.trim() || null,
+        mucDoKhan: isDepositScam,
       });
       if (res.data?.success) {
         setReportMsg({ type: 'success', text: res.data.message });
@@ -494,7 +496,7 @@ export default function RoomDetailPage() {
               <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <span>
                 {room.DiaChiChiTiet}
-                {room.TenKhuVuc ? ` (${room.TenKhuVuc})` : ''}
+                {room.TenKhuVuc ? ` (${room.TenKhuVuc}${room.TinhThanh ? ` · ${room.TinhThanh}` : ''})` : ''}
               </span>
             </p>
 
@@ -512,10 +514,29 @@ export default function RoomDetailPage() {
                 <strong className="text-sm text-[#14201b]">Tối đa {room.SoNguoiToiDa || 2} người</strong>
               </div>
               <div>
-                <span className="text-[#6b766f] block">Chung chủ</span>
-                <strong className="text-sm text-[#14201b]">{room.ChungChu ? 'Có chung chủ' : 'Không chung chủ'}</strong>
+                <span className="text-[#6b766f] block">Chung chủ / Giờ giấc</span>
+                <strong className="text-sm text-[#14201b]">
+                  {room.GioMoCong || (room.ChungChu ? 'Có chung chủ' : 'Không chung chủ')}
+                </strong>
               </div>
             </div>
+
+            {(room.KyThanhToan || room.NoiThatBanGiao) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
+                {room.KyThanhToan && (
+                  <div className="p-2.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.08)]">
+                    <span className="text-[#6b766f] block">Kỳ đóng tiền & đặt cọc</span>
+                    <strong className="text-[#14201b]">{room.KyThanhToan}</strong>
+                  </div>
+                )}
+                {room.NoiThatBanGiao && (
+                  <div className="p-2.5 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.08)]">
+                    <span className="text-[#6b766f] block">Nội thất bàn giao</span>
+                    <strong className="text-[#14201b]">{room.NoiThatBanGiao}</strong>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {(bestVoucher || claimedRecord) && (
@@ -537,8 +558,8 @@ export default function RoomDetailPage() {
                         · Từ tháng thứ 2: <strong className="font-mono">{formatVndPrice(room.GiaThue)}</strong>/tháng.
                       </p>
                       <p className="text-xs text-[#4a5650]">
-                        {bestVoucher.benTaiTroLabel} · Kỳ áp dụng: {bestVoucher.kyApDung} · Còn{' '}
-                        <strong>{bestVoucher.remainingSlots}/{bestVoucher.tongSoSuat} suất</strong> · Giữ suất {bestVoucher.thoiGianGiuGio} giờ.
+                        {bestVoucher.benTaiTroLabel} · Kỳ áp dụng: {bestVoucher.kyApDung} · Còn lại{' '}
+                        <strong>{bestVoucher.remainingSlots}/{bestVoucher.tongSoSuat}</strong> · Giữ mã {bestVoucher.thoiGianGiuGio} giờ.
                       </p>
                       {bestVoucher.moTaDieuKien && (
                         <p className="text-xs text-[#4a5650] bg-white/80 p-2.5 rounded-xl border border-emerald-100">
@@ -556,7 +577,7 @@ export default function RoomDetailPage() {
                     disabled={claimingVoucher}
                     className="h-11 px-5 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] disabled:bg-slate-400 text-white text-sm font-semibold shrink-0 transition-colors"
                   >
-                    {claimingVoucher ? 'Đang giữ suất...' : 'Dùng ưu đãi'}
+                    {claimingVoucher ? 'Đang lưu mã...' : 'Dùng ưu đãi'}
                   </button>
                 )}
               </div>
@@ -884,10 +905,11 @@ export default function RoomDetailPage() {
                 <textarea
                   rows={2}
                   required
-                  minLength={5}
+                  minLength={20}
+                  maxLength={1000}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Phòng có giống ảnh không, điện nước tính đúng như tin không, chủ nhà hỗ trợ thế nào..."
+                  placeholder="Nhận xét từ 20 đến 1000 ký tự: phòng có giống ảnh không, điện nước tính đúng như tin không, chủ nhà hỗ trợ thế nào..."
                   className="w-full p-2.5 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-xs"
                 />
                 {reviewFeedback.text && (
@@ -1069,7 +1091,7 @@ export default function RoomDetailPage() {
               <p className="font-semibold text-[#14201b] flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#0e3a2c]" /> Quy định đặt lịch xem phòng:
               </p>
-              <p>• Khung giờ xem: 07:00 – 21:00 (giờ Việt Nam).</p>
+              <p>• Khung giờ xem: 07:00 – 20:00 (giờ Việt Nam).</p>
               <p>• Đặt trước tối thiểu 2 giờ và trong vòng 14 ngày tới.</p>
               <p>• Xem phòng trực tiếp, không chuyển cọc online trước khi kiểm tra phòng.</p>
             </div>
@@ -1145,7 +1167,7 @@ export default function RoomDetailPage() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(20,32,27,0.1)] space-y-4">
             <h2 className="text-lg font-bold text-[#14201b]">Hẹn xem phòng</h2>
             <p className="text-xs text-[#4a5650] bg-[#f4f2ec] p-3 rounded-xl border border-[rgba(20,32,27,0.1)]">
-              Khung giờ hỗ trợ: <strong>07:00 – 21:00</strong> (giờ Việt Nam), đặt trước tối thiểu <strong>2 giờ</strong> và tối đa <strong>14 ngày</strong>.
+              Khung giờ hỗ trợ: <strong>07:00 – 20:00</strong> (giờ Việt Nam), đặt trước tối thiểu <strong>2 giờ</strong> và tối đa <strong>14 ngày</strong>.
             </p>
 
             {bookingSuccessMsg ? (
@@ -1192,14 +1214,14 @@ export default function RoomDetailPage() {
 
                 <div>
                   <label htmlFor="book-time" className="block font-semibold text-[#14201b] mb-1">
-                    Giờ xem (07:00 – 21:00)
+                    Giờ xem (07:00 – 20:00)
                   </label>
                   <input
                     id="book-time"
                     type="time"
                     required
                     min="07:00"
-                    max="21:00"
+                    max="20:00"
                     value={bookingTime}
                     onChange={(e) => setBookingTime(e.target.value)}
                     className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)] bg-white text-sm"

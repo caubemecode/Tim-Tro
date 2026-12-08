@@ -9,7 +9,7 @@ const {
   buildSystemPrompt,
   verifyGroundedReply,
 } = require('../services/aiService');
-const { generateChatCompletion } = require('../services/llmAdapter');
+const { generateChatCompletion, isGoogleApiKeyConfigured } = require('../services/llmAdapter');
 
 const router = express.Router();
 
@@ -262,7 +262,7 @@ router.post('/chat', optionalAuth, async (req, res) => {
     }
 
     const criteria = parseUserQuery(message);
-    const dbData = await queryDatabaseForAI(criteria);
+    const dbData = await queryDatabaseForAI(criteria, message);
     const systemPrompt = buildSystemPrompt(criteria, dbData);
 
     const llmRes = await generateChatCompletion({
@@ -275,7 +275,7 @@ router.post('/chat', optionalAuth, async (req, res) => {
     let degraded = false;
     let degradedReason = null;
 
-    if (llmRes.ok && verifyGroundedReply(llmRes.text, dbData.rooms)) {
+    if (llmRes.ok && verifyGroundedReply(llmRes.text, dbData.rooms, dbData.missingRoomIds)) {
       finalReply = llmRes.text;
     } else {
       degraded = !llmRes.ok;
@@ -314,6 +314,10 @@ router.post('/chat', optionalAuth, async (req, res) => {
       sessionId,
       reply: finalReply,
       degraded,
+      googleKeyActive: isGoogleApiKeyConfigured(),
+      boardingOnly: Boolean(dbData.boardingOnly),
+      boardingNotice: dbData.boardingNotice || null,
+      comparisonTable: dbData.comparisonTable || null,
       rooms: dbData.rooms,
       missingRoomIds: dbData.missingRoomIds,
       quotaRemaining: quotaAfter.remaining,
@@ -366,6 +370,7 @@ router.get('/quota', optionalAuth, async (req, res) => {
     const quota = await getCurrentQuota(pool, owner);
     return res.json({
       success: true,
+      googleKeyActive: isGoogleApiKeyConfigured(),
       quota,
       guestToken: owner.guestToken,
     });

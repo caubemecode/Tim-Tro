@@ -1409,11 +1409,17 @@ router.post('/request-landlord', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Tài khoản quản trị viên không chuyển sang chủ trọ.' });
     }
 
+    const rawHoTen = req.body.hoTenChuTro !== undefined ? req.body.hoTenChuTro : req.body.hoTen;
+    const hasExplicitName = rawHoTen !== undefined;
+    const hoTenChuTro = hasExplicitName ? String(rawHoTen || '').trim() : String(req.user.HoTen || '').trim();
     const soCCCD = String(req.body.soCCCD || '').trim();
     const soDienThoaiLienHe = normalizePhone(req.body.soDienThoaiLienHe);
     const diaChiNhaTro = String(req.body.diaChiNhaTro || '').trim();
     const ghiChu = String(req.body.ghiChu || '').trim();
 
+    if (!hoTenChuTro || hoTenChuTro.length < 2 || hoTenChuTro.length > 120) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập đầy đủ họ và tên chủ trọ theo CCCD.' });
+    }
     if (!soCCCD || !/^\d{9,12}$/.test(soCCCD)) {
       return res.status(400).json({ success: false, message: 'Vui lòng nhập số CCCD hợp lệ (9 đến 12 chữ số).' });
     }
@@ -1444,14 +1450,15 @@ router.post('/request-landlord', authenticateToken, async (req, res) => {
     const ins = await pool
       .request()
       .input('uid', sql.Int, req.user.userId)
+      .input('fullName', sql.NVarChar, hoTenChuTro)
       .input('cccd', sql.VarChar, soCCCD)
       .input('phone', sql.VarChar, soDienThoaiLienHe)
       .input('address', sql.NVarChar, diaChiNhaTro)
       .input('note', sql.NVarChar, ghiChu || null)
       .query(`
-        INSERT INTO YEUCAUXACMINH (MaNguoiDung, LoaiXacMinh, TrangThai, SoCCCD, SoDienThoaiLienHe, DiaChiNhaTro, GhiChu)
+        INSERT INTO YEUCAUXACMINH (MaNguoiDung, LoaiXacMinh, TrangThai, HoTenChuTro, SoCCCD, SoDienThoaiLienHe, DiaChiNhaTro, GhiChu)
         OUTPUT INSERTED.*, INSERTED.Id AS MaYeuCau
-        VALUES (@uid, 'CHUTRO', 'CHO_DUYET', @cccd, @phone, @address, @note)
+        VALUES (@uid, 'CHUTRO', 'CHO_DUYET', @fullName, @cccd, @phone, @address, @note)
       `);
 
     // Notify admins so they see it immediately in their notification bell
@@ -1461,7 +1468,7 @@ router.post('/request-landlord', authenticateToken, async (req, res) => {
         .request()
         .input('uid', sql.Int, adm.MaNguoiDung)
         .input('title', sql.NVarChar, 'Hồ sơ đăng ký chủ trọ mới')
-        .input('body', sql.NVarChar, `${req.user.HoTen} vừa gửi hồ sơ đăng ký cho thuê nhà tại ${diaChiNhaTro}.`)
+        .input('body', sql.NVarChar, `${hoTenChuTro} vừa gửi hồ sơ đăng ký cho thuê nhà tại ${diaChiNhaTro}.`)
         .input('link', sql.NVarChar, '/admin')
         .query(`
           INSERT INTO THONGBAO (MaNguoiDung, TieuDe, NoiDung, LoaiThongBao, DuongDan)

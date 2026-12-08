@@ -4,31 +4,31 @@ import { Home, MapPin } from 'lucide-react';
 
 const FOOTER_LINKS = [
   {
-    title: 'Tìm phòng',
+    title: 'Tìm theo miền',
     links: [
-      { label: 'Phòng còn trống', to: '/rooms' },
-      { label: 'Phòng có giảm tháng đầu', to: '/rooms?hasVoucher=1' },
-      { label: 'Gần HaUI Cơ sở 1', to: '/rooms?universityId=1' },
-      { label: 'Gần HaUI Cơ sở 2', to: '/rooms?universityId=2' },
+      { label: 'Phòng trọ Miền Bắc', to: '/rooms?region=BAC' },
+      { label: 'Phòng trọ Miền Trung', to: '/rooms?region=TRUNG' },
+      { label: 'Phòng trọ Miền Nam', to: '/rooms?region=NAM' },
+      { label: 'Kho mã giảm giá tháng đầu', to: '/vouchers' },
     ],
   },
   {
-    title: 'Trước khi thuê',
+    title: 'Công cụ người thuê',
     links: [
-      { label: 'So sánh chi phí phòng', to: '/compare' },
-      { label: 'Bản đồ điểm từng ngập', to: '/map' },
-      { label: 'Tìm người ở ghép', to: '/roommates' },
+      { label: 'Bảng so sánh chi phí', to: '/compare' },
+      { label: 'Bản đồ trường & điểm ngập', to: '/map' },
+      { label: 'Tìm bạn ở ghép', to: '/roommates' },
       { label: 'Phản ánh khu vực', to: '/community' },
-      { label: 'Hỏi về phòng', to: '/chatbot' },
+      { label: 'Hỏi đáp & kẻ bảng so sánh', to: '/chatbot' },
     ],
   },
 ];
 
-const AREAS = [
-  'Minh Khai, Phố Nhổn, Nguyên Xá',
-  'Cầu Diễn, Phúc Diễn, Phú Diễn',
-  'Tây Tựu, gần HaUI Cơ sở 2',
-  'Mai Dịch, Hồ Tùng Mậu',
+const HOT_AREAS = [
+  { label: 'Hà Nội: Nhổn, Cầu Diễn, Bách Khoa, Chùa Láng', to: '/rooms?province=Hà%20Nội' },
+  { label: 'Đà Nẵng & Huế: Hòa Khánh, Mỹ An, An Cựu', to: '/rooms?region=TRUNG' },
+  { label: 'Gia Lai: Diên Hồng, Phù Đổng (TP. Pleiku)', to: '/rooms?province=Gia%20Lai' },
+  { label: 'TP.HCM & Cần Thơ: Làng ĐH Thủ Đức, Bình Thạnh, Ninh Kiều', to: '/rooms?region=NAM' },
 ];
 
 export default function Footer() {
@@ -43,13 +43,13 @@ export default function Footer() {
             <span className="font-display font-bold text-2xl tracking-[-0.03em]">SafeStay</span>
           </Link>
           <p className="text-sm text-white/70 leading-relaxed max-w-sm">
-            Tin cho thuê phòng quanh Đại học Công nghiệp Hà Nội. Giá thuê, điện nước và tiền cọc ghi riêng từng khoản, hẹn xem trực tiếp với chủ nhà.
+            Kênh tìm phòng trọ, căn hộ dịch vụ, ký túc xá và ở ghép quanh các trường đại học Bắc · Trung · Nam. Ghi rõ tiền điện, nước, cọc từng khoản; hẹn xem trực tiếp với chủ nhà, không thu cọc giữ chỗ qua mạng.
           </p>
           <Link
             to="/profile?tab=become-landlord"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#c4f26a] ss-link"
           >
-            Đăng phòng cho thuê
+            Đăng tin cho thuê phòng
           </Link>
         </div>
 
@@ -69,13 +69,13 @@ export default function Footer() {
         ))}
 
         <div className="lg:col-span-4 space-y-3">
-          <h3 className="font-sans text-sm font-semibold text-white">Khu vực có tin đăng</h3>
+          <h3 className="font-sans text-sm font-semibold text-white">Khu vực nhiều sinh viên tìm thuê</h3>
           <ul className="space-y-2.5 text-sm">
-            {AREAS.map((a) => (
-              <li key={a} className="flex items-start gap-2">
+            {HOT_AREAS.map((a) => (
+              <li key={a.label} className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#c4f26a] shrink-0 mt-0.5" />
-                <Link to={`/rooms?keyword=${encodeURIComponent(a.split(',')[0])}`} className="hover:text-white transition-colors">
-                  {a}
+                <Link to={a.to} className="hover:text-white transition-colors">
+                  {a.label}
                 </Link>
               </li>
             ))}
@@ -93,11 +93,11 @@ export default function Footer() {
           </p>
 
           <div className="mt-7 pt-5 border-t border-[rgba(14,58,44,0.18)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <p>© {new Date().getFullYear()} SafeStay</p>
+            <p>© {new Date().getFullYear()} SafeStay · Dữ liệu đại học Bắc - Trung - Nam</p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-semibold">
               <Link to="/terms" className="ss-link">Điều khoản sử dụng</Link>
               <Link to="/privacy" className="ss-link">Chính sách bảo mật</Link>
-              <a href="/credits.html" className="ss-link font-normal">Ảnh minh họa từ Wikimedia Commons</a>
+              <a href="/credits.html" className="ss-link font-normal">Nguồn hình ảnh minh họa</a>
             </div>
           </div>
         </div>

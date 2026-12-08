@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "init-db": "node src/utils/initDb.js",
     "migrate": "node src/utils/runMigrations.js",
+    "sync-data": "node scripts/syncDatabaseAndAiData.js",
     "seed-test": "node src/utils/seedTestFixtures.js"
   },
   "dependencies": {

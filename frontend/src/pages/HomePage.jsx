@@ -15,36 +15,37 @@ import {
   MessageSquare,
   Building2,
   ImageOff,
+  ShieldAlert,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import RoomCard, { formatVndPrice } from '../components/rooms/RoomCard';
 
-const QUICK_LINKS = [
-  { title: 'Gần HaUI Cơ sở 1', sub: 'Minh Khai, Phố Nhổn, Cầu Diễn', to: '/rooms?universityId=1', icon: GraduationCap },
-  { title: 'Gần HaUI Cơ sở 2', sub: 'Tây Tựu, Bắc Từ Liêm', to: '/rooms?universityId=2', icon: GraduationCap },
-  { title: 'Phòng dưới 2,5 triệu', sub: 'Lọc theo giá thuê gốc', to: '/rooms?maxPrice=2500000', icon: Wallet },
-  { title: 'Phòng có giảm tháng đầu', sub: 'Trừ vào tiền thuê khi ký', to: '/rooms?hasVoucher=1', icon: Tag },
-  { title: 'Tìm người ở ghép', sub: 'Số điện thoại hiện khi hai bên đồng ý', to: '/roommates', icon: Users },
-  { title: 'Bản đồ điểm từng ngập', sub: 'Xem đường đi trước khi hẹn', to: '/map', icon: MapIcon },
+const RENTAL_CATEGORIES = [
+  { title: 'Phòng trọ khép kín, gác lửng', sub: '1,1 – 2,9 triệu · Công tơ riêng, nấu ăn tại phòng', to: '/rooms?roomTypeId=1', icon: Building2 },
+  { title: 'Chung cư mini & CHDV', sub: '2,2 – 4,5 triệu · Thang máy, khóa vân tay, đủ đồ', to: '/rooms?roomTypeId=2', icon: Building2 },
+  { title: 'Ký túc xá tư nhân / Sleepbox', sub: '1,4 – 1,8 triệu · Tính theo giường, bao điện nước', to: '/rooms?roomTypeId=5', icon: Wallet },
+  { title: 'Phòng đang giảm tháng đầu', sub: 'Xem thể lệ & danh sách nhà trọ áp dụng mã', to: '/vouchers', icon: Tag },
+  { title: 'Tìm bạn ở ghép cùng trường', sub: 'Chỉ hiện số điện thoại khi hai bên đồng ý', to: '/roommates', icon: Users },
+  { title: 'Bản đồ trường & điểm ngập', sub: 'Kiểm tra tuyến đường mưa lớn trước khi thuê', to: '/map', icon: MapIcon },
 ];
 
 const HOME_FAQS = [
   {
-    q: 'Giảm tiền thuê tháng đầu áp dụng thế nào?',
-    a: 'Bấm "Dùng ưu đãi" ở trang chi tiết phòng để giữ suất trong 24 giờ. Khi ký hợp đồng, chủ nhà trừ khoản giảm vào tiền thuê tháng đầu, sau đó hai bên cùng bấm xác nhận trên tài khoản.',
+    q: 'Vì sao chọn một số trường Quân đội hoặc Công an lại báo không có phòng trọ?',
+    a: 'Các học viện, trường sĩ quan Quân đội và các trường Công an Nhân dân quản lý học viên ăn ở nội trú tập trung 100% trong doanh trại hoặc ký túc xá đơn vị nên sinh viên không thuê trọ bên ngoài. Nếu bạn tìm chỗ ở cho hệ dân sự hoặc người thân lên thăm, hãy chọn trường dân sự nằm cùng quận/thành phố để xem phòng trống lân cận.',
   },
   {
-    q: 'Tổng chi phí hằng tháng có cộng tiền cọc không?',
-    a: 'Không. Tiền thuê, điện, nước, dịch vụ và gửi xe tính theo đơn vị chủ nhà ghi. Tiền cọc nằm ở dòng riêng trong khoản cần chuẩn bị lúc nhận phòng.',
+    q: 'Tiền trọ hàng tháng trên web có cộng lẫn tiền đặt cọc vào không?',
+    a: 'Không. Tiền phòng, điện (theo kWh), nước (theo khối hoặc đầu người), phí dịch vụ và gửi xe được tính riêng cho chi phí hàng tháng. Tiền đặt cọc nằm ở dòng riêng để bạn biết tổng số tiền cần chuẩn bị ngày nhận chìa khóa.',
   },
   {
-    q: 'Đặt lịch xem phòng có mất phí hay phải chuyển cọc trước không?',
-    a: 'Không mất phí và không chuyển tiền trên website. Bạn chọn giờ từ 07:00 đến 21:00, đặt trước ít nhất 2 giờ, chủ nhà xác nhận rồi hai bên gặp tại phòng.',
+    q: 'Đặt lịch hẹn xem phòng có phải chuyển khoản giữ chỗ trước không?',
+    a: 'Tuyệt đối không. SafeStay không thu phí xem phòng và không nhận tiền đặt cọc trên web. Bạn hẹn khung giờ 07:00 – 20:00, qua xem phòng tận mắt, kiểm tra giấy tờ chủ nhà và đồng hồ điện nước rồi mới ký hợp đồng.',
   },
   {
-    q: 'Tin đăng sai giá hoặc đã hết phòng thì báo ở đâu?',
-    a: 'Trang chi tiết phòng có nút "Báo tin chưa đúng". Quản trị viên kiểm tra, xử lý và gửi kết quả vào mục thông báo trên tài khoản của bạn.',
+    q: 'Muốn so sánh nhiều phòng một lúc thì xem ở đâu cho nhanh?',
+    a: 'Bạn bấm nút "So sánh" trên từng thẻ phòng để mở bảng đặt tối đa 4 phòng cạnh nhau, hoặc vào mục "Hỏi về phòng" gõ câu như "so sánh phòng 1 và phòng 2" để hệ thống kẻ bảng đối chiếu từng khoản.',
   },
 ];
 
@@ -86,11 +87,20 @@ export default function HomePage() {
   const [roomsError, setRoomsError] = useState('');
   const [universities, setUniversities] = useState([]);
 
-  const [keyword, setKeyword] = useState('');
-  const [universityId, setUniversityId] = useState('1');
+  // Hero search state
+  const [heroRegion, setHeroRegion] = useState('');
+  const [universityId, setUniversityId] = useState('all');
   const [maxPrice, setMaxPrice] = useState('');
+  const [keyword, setKeyword] = useState('');
   const [onlyVoucher, setOnlyVoucher] = useState(false);
 
+  // 3-Region University Explorer state
+  const [explorerRegion, setExplorerRegion] = useState('BAC');
+  const [uniQuery, setUniQuery] = useState('');
+  const [showOnlyBoarding, setShowOnlyBoarding] = useState(false);
+  const [selectedBoardingUni, setSelectedBoardingUni] = useState(null);
+
+  // Rooms Grid tab
   const [roomTab, setRoomTab] = useState('all');
   const [openFaq, setOpenFaq] = useState(0);
   const [heroImgBroken, setHeroImgBroken] = useState(false);
@@ -101,7 +111,7 @@ export default function HomePage() {
     try {
       const [catRes, roomsRes] = await Promise.all([
         api.get('/categories/all'),
-        api.get('/rooms?universityId=1&limit=12'),
+        api.get('/rooms?limit=30'),
       ]);
       if (catRes.data?.success) setUniversities(catRes.data.universities || []);
       if (roomsRes.data?.success) setRooms(roomsRes.data.data || []);
@@ -117,10 +127,33 @@ export default function HomePage() {
     loadHomeData();
   }, []);
 
+  const heroUniversities = useMemo(() => {
+    if (!heroRegion) return universities;
+    return universities.filter((u) => (u.Mien || 'BAC') === heroRegion);
+  }, [universities, heroRegion]);
+
+  const explorerUniversities = useMemo(() => {
+    return universities.filter((u) => {
+      if ((u.Mien || 'BAC') !== explorerRegion) return false;
+      if (showOnlyBoarding && !u.NoiTruBatBuoc) return false;
+      if (uniQuery.trim()) {
+        const q = uniQuery.toLowerCase();
+        return (
+          String(u.TenTruong || '').toLowerCase().includes(q) ||
+          String(u.MaVietTat || '').toLowerCase().includes(q) ||
+          String(u.TinhThanh || '').toLowerCase().includes(q) ||
+          String(u.CoSo || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [universities, explorerRegion, showOnlyBoarding, uniQuery]);
+
   const handleSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
     if (keyword.trim()) params.set('keyword', keyword.trim());
+    if (heroRegion) params.set('region', heroRegion);
     if (universityId && universityId !== 'all') params.set('universityId', universityId);
     if (maxPrice) params.set('maxPrice', maxPrice);
     if (onlyVoucher) params.set('hasVoucher', '1');
@@ -133,10 +166,20 @@ export default function HomePage() {
     return prices.length ? Math.min(...prices) : null;
   }, [rooms]);
 
+  const provinceCount = useMemo(() => {
+    return new Set(rooms.map((r) => r.TinhThanh).filter(Boolean)).size || 1;
+  }, [rooms]);
+
   const voucherRooms = rooms.filter((r) => Boolean(r.bestVoucher));
+  const northRooms = rooms.filter((r) => (r.Mien || 'BAC') === 'BAC');
+  const centralRooms = rooms.filter((r) => r.Mien === 'TRUNG');
+  const southRooms = rooms.filter((r) => r.Mien === 'NAM');
+
   const filteredHomeRooms = rooms.filter((r) => {
+    if (roomTab === 'BAC') return (r.Mien || 'BAC') === 'BAC';
+    if (roomTab === 'TRUNG') return r.Mien === 'TRUNG';
+    if (roomTab === 'NAM') return r.Mien === 'NAM';
     if (roomTab === 'voucher') return Boolean(r.bestVoucher);
-    if (roomTab === 'budget') return Number(r.GiaThue) <= 2500000;
     return true;
   });
 
@@ -146,54 +189,62 @@ export default function HomePage() {
 
   return (
     <div className="bg-white text-[#14201b]">
+      {/* 1. SPLIT HERO WITH 3-REGION UNIVERSITY SEARCH */}
       <section className="ss-wrap pt-5 sm:pt-6" aria-labelledby="home-title">
         <div className="ss-hero-enter rounded-[28px] bg-[#f6f4ee] border border-[rgba(20,32,27,0.08)] p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-between gap-7 px-1 sm:px-3 lg:py-5">
-            <div className="space-y-4">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-6 px-1 sm:px-3 lg:py-4">
+            <div className="space-y-3.5">
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#0e3a2c]">
                 <MapPin className="w-4 h-4" />
-                Bắc Từ Liêm, Hà Nội
+                Phòng trọ sinh viên & người đi làm · Bắc - Trung - Nam
               </p>
               <h1
                 id="home-title"
-                className="font-display font-bold text-[clamp(34px,4.6vw,60px)] leading-[1.02] tracking-[-0.035em] text-[#14201b]"
+                className="font-display font-bold text-[clamp(32px,4.2vw,54px)] leading-[1.04] tracking-[-0.03em] text-[#14201b]"
               >
-                Phòng trọ gần Đại học Công nghiệp Hà Nội
+                Tìm phòng trọ quanh trường đại học trên cả nước
               </h1>
-              <p className="text-[15.5px] sm:text-[17px] text-[#4a5650] leading-relaxed max-w-[46ch]">
-                Giá thuê, tiền điện nước và tiền cọc ghi riêng từng khoản. Xem khoảng cách tới cổng trường rồi hẹn chủ nhà xem phòng trực tiếp.
+              <p className="text-[15px] sm:text-[16.5px] text-[#4a5650] leading-relaxed max-w-[48ch]">
+                Tra cứu theo trường đại học ở cả 3 miền, xem trước tiền điện nước theo công tơ, tiền cọc tách riêng từng khoản và hẹn chủ nhà xem phòng tận nơi.
               </p>
               <p className="text-sm font-semibold text-[#14201b] tabular-nums min-h-[20px]">
                 {roomsLoading
                   ? ''
                   : rooms.length > 0
-                  ? `${rooms.length} phòng còn trống, giá từ ${formatVndPrice(minPrice)}/tháng`
-                  : 'Chưa có phòng trống trong khu vực này'}
+                  ? `${rooms.length} phòng đang trống tại ${provinceCount} tỉnh thành · giá từ ${formatVndPrice(minPrice)}/tháng`
+                  : 'Đang cập nhật danh sách phòng trống'}
               </p>
             </div>
 
             <form
               onSubmit={handleSearch}
-              className="bg-white rounded-[20px] border border-[rgba(20,32,27,0.1)] shadow-[0_18px_40px_-28px_rgba(20,32,27,0.45)] p-4 sm:p-5 space-y-3.5"
-              aria-label="Tìm phòng"
+              className="bg-white rounded-[20px] border border-[rgba(20,32,27,0.1)] shadow-[0_18px_40px_-28px_rgba(20,32,27,0.45)] p-4 sm:p-5 space-y-3"
+              aria-label="Tìm phòng theo miền và trường đại học"
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label htmlFor="home-keyword" className="block text-xs font-semibold text-[#14201b] mb-1">
-                    Đường hoặc khu vực
+                  <label htmlFor="home-region" className="block text-xs font-semibold text-[#14201b] mb-1">
+                    Khu vực miền
                   </label>
-                  <input
-                    id="home-keyword"
-                    type="text"
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Nhổn, Tây Tựu"
+                  <select
+                    id="home-region"
+                    value={heroRegion}
+                    onChange={(e) => {
+                      setHeroRegion(e.target.value);
+                      setUniversityId('all');
+                    }}
                     className="ss-input !min-h-[44px]"
-                  />
+                  >
+                    <option value="">Cả 3 miền</option>
+                    <option value="BAC">Miền Bắc</option>
+                    <option value="TRUNG">Miền Trung</option>
+                    <option value="NAM">Miền Nam</option>
+                  </select>
                 </div>
+
                 <div>
                   <label htmlFor="home-uni" className="block text-xs font-semibold text-[#14201b] mb-1">
-                    Gần trường
+                    Trường đại học ({heroUniversities.length})
                   </label>
                   <select
                     id="home-uni"
@@ -201,17 +252,19 @@ export default function HomePage() {
                     onChange={(e) => setUniversityId(e.target.value)}
                     className="ss-input !min-h-[44px]"
                   >
-                    <option value="all">Tất cả khu vực</option>
-                    {universities.map((u) => (
+                    <option value="all">Tất cả các trường</option>
+                    {heroUniversities.map((u) => (
                       <option key={u.MaTruong} value={String(u.MaTruong)}>
-                        {u.MaVietTat ? u.MaVietTat.replace(/_/g, ' ') : u.TenTruong}
+                        {u.NoiTruBatBuoc ? '[Nội trú] ' : ''}
+                        {u.TenTruong} ({u.TinhThanh})
                       </option>
                     ))}
                   </select>
                 </div>
+
                 <div>
                   <label htmlFor="home-price" className="block text-xs font-semibold text-[#14201b] mb-1">
-                    Giá thuê tối đa
+                    Mức giá thuê
                   </label>
                   <select
                     id="home-price"
@@ -220,28 +273,38 @@ export default function HomePage() {
                     className="ss-input !min-h-[44px]"
                   >
                     <option value="">Mọi mức giá</option>
-                    <option value="2000000">Dưới 2 triệu</option>
+                    <option value="1800000">Dưới 1,8 triệu</option>
                     <option value="2500000">Dưới 2,5 triệu</option>
-                    <option value="3000000">Dưới 3 triệu</option>
-                    <option value="4000000">Dưới 4 triệu</option>
+                    <option value="3500000">Dưới 3,5 triệu</option>
+                    <option value="4500000">Dưới 4,5 triệu</option>
                   </select>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2 text-sm text-[#14201b] cursor-pointer min-h-[44px]">
-                  <input
-                    type="checkbox"
-                    checked={onlyVoucher}
-                    onChange={(e) => setOnlyVoucher(e.target.checked)}
-                    className="w-4 h-4 accent-[#0e3a2c] rounded"
-                  />
-                  <span>Chỉ phòng có giảm tháng đầu</span>
-                </label>
-                <button type="submit" className="ss-btn ss-btn-primary w-full sm:w-auto">
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input
+                  id="home-keyword"
+                  type="text"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder="Gõ tên đường, phường hoặc tỉnh (VD: Nhổn, Hòa Khánh, Pleiku, Thủ Đức...)"
+                  className="ss-input !min-h-[42px] flex-1"
+                />
+                <button type="submit" className="ss-btn ss-btn-primary !min-h-[42px] shrink-0">
                   <Search className="w-4 h-4" />
                   <span>Tìm phòng</span>
                 </button>
               </div>
+
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4a5650] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyVoucher}
+                  onChange={(e) => setOnlyVoucher(e.target.checked)}
+                  className="w-4 h-4 accent-[#0e3a2c] rounded"
+                />
+                <span>Chỉ hiện phòng đang có mã giảm tiền thuê tháng đầu</span>
+              </label>
             </form>
           </div>
 
@@ -255,9 +318,12 @@ export default function HomePage() {
                   onError={() => setHeroImgBroken(true)}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute left-3 right-3 bottom-3 sm:left-4 sm:right-4 sm:bottom-4 lg:right-auto lg:max-w-[390px] bg-white rounded-[16px] p-4 shadow-[0_18px_40px_-20px_rgba(10,30,22,0.5)]">
+                <div className="absolute left-3 right-3 bottom-3 sm:left-4 sm:right-4 sm:bottom-4 lg:right-auto lg:max-w-[395px] bg-white rounded-[16px] p-4 shadow-[0_18px_40px_-20px_rgba(10,30,22,0.5)]">
                   <div className="flex items-center justify-between gap-3 text-xs text-[#4a5650]">
-                    <span className="truncate">{featured.TenKhuVuc || 'Bắc Từ Liêm'}</span>
+                    <span className="truncate">
+                      {featured.TenKhuVuc || 'Khu vực trường'}
+                      {featured.TinhThanh ? ` · ${featured.TinhThanh}` : ''}
+                    </span>
                     {featured.DienTich && <span className="shrink-0 tabular-nums">{featured.DienTich} m²</span>}
                   </div>
                   <p className="mt-1 text-sm font-semibold text-[#14201b] leading-snug line-clamp-2">{featured.TieuDe}</p>
@@ -266,11 +332,9 @@ export default function HomePage() {
                       {formatVndPrice(featured.GiaThue)}
                       <span className="text-xs font-normal text-[#6b766f]">/tháng</span>
                     </p>
-                    {featured.distanceToTargetUniversity?.distanceKm != null && (
-                      <span className="text-[11px] font-semibold text-[#0e3a2c] bg-[#eef8d9] px-2.5 py-1 rounded-full whitespace-nowrap">
-                        {`Cách ${(featured.distanceToTargetUniversity.universityCode || 'trường').replace(/_/g, ' ')} ~${String(featured.distanceToTargetUniversity.distanceKm).replace('.', ',')} km`}
-                      </span>
-                    )}
+                    <span className="text-[11px] font-semibold text-[#0e3a2c] bg-[#eef8d9] px-2.5 py-1 rounded-full whitespace-nowrap">
+                      {featured.KyThanhToan || 'Đóng 1 tháng, cọc 1 tháng'}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -290,24 +354,155 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="ss-wrap pt-14 sm:pt-16 space-y-6" aria-labelledby="home-rooms">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* 2. TRA CỨU THEO TRƯỜNG ĐẠI HỌC 3 MIỀN BẮC - TRUNG - NAM (CÓ QUY ĐỊNH NỘI TRÚ QUÂN SỰ) */}
+      <section className="ss-wrap pt-14 sm:pt-16 space-y-5" aria-labelledby="home-uni-directory">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <h2 id="home-rooms" className="font-display font-bold text-[clamp(26px,3vw,38px)] text-[#14201b]">
-              Phòng còn trống quanh HaUI
+            <h2 id="home-uni-directory" className="font-display font-bold text-[clamp(25px,3vw,36px)] text-[#14201b]">
+              Tìm trọ quanh trường Đại học · Bắc – Trung – Nam
             </h2>
-            <p className="text-sm text-[#4a5650] mt-1.5">
-              {voucherRooms.length > 0
-                ? `${voucherRooms.length} phòng đang giảm tiền thuê tháng đầu. Tin hết phòng tự ẩn khỏi danh sách.`
-                : 'Chỉ hiện tin đã duyệt và còn phòng. Tin hết phòng tự ẩn khỏi danh sách.'}
+            <p className="text-sm text-[#4a5650] mt-1 max-w-[64ch]">
+              Chọn miền và bấm vào trường bạn theo học để lọc phòng quanh cổng trường. Các trường Quân đội & Công an quy định ở nội trú trong doanh trại sẽ được ghi chú riêng, không hiện trọ ngoài.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Lọc nhanh danh sách phòng">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { code: 'BAC', label: `Miền Bắc (${universities.filter((u) => (u.Mien || 'BAC') === 'BAC').length})` },
+              { code: 'TRUNG', label: `Miền Trung (${universities.filter((u) => u.Mien === 'TRUNG').length})` },
+              { code: 'NAM', label: `Miền Nam (${universities.filter((u) => u.Mien === 'NAM').length})` },
+            ].map((reg) => (
+              <button
+                key={reg.code}
+                type="button"
+                onClick={() => {
+                  setExplorerRegion(reg.code);
+                  setSelectedBoardingUni(null);
+                }}
+                className={`ss-chip ${explorerRegion === reg.code ? 'is-active' : ''}`}
+              >
+                {reg.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-[24px] bg-[#f6f4ee] border border-[rgba(20,32,27,0.09)] p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-[#6b766f] absolute left-3.5 top-3" />
+              <input
+                type="text"
+                value={uniQuery}
+                onChange={(e) => setUniQuery(e.target.value)}
+                placeholder="Tìm nhanh tên trường, mã viết tắt hoặc tỉnh (VD: Bách Khoa, Pleiku, Cần Thơ, Quân y...)"
+                className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-[rgba(20,32,27,0.16)] bg-white text-xs sm:text-sm"
+              />
+            </div>
+
+            <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#14201b] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showOnlyBoarding}
+                onChange={(e) => setShowOnlyBoarding(e.target.checked)}
+                className="w-4 h-4 accent-[#0e3a2c] rounded"
+              />
+              <span>Chỉ xem khối trường Quân đội / Công an (ở nội trú)</span>
+            </label>
+          </div>
+
+          {selectedBoardingUni && (
+            <div className="p-4 rounded-2xl bg-[#ffe9a8]/70 border border-[rgba(74,53,0,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-[#14201b]">
+              <div className="flex items-start gap-2.5">
+                <ShieldAlert className="w-5 h-5 text-[#4a3500] shrink-0 mt-0.5" />
+                <div>
+                  <strong className="font-semibold block">
+                    {selectedBoardingUni.TenTruong} ({selectedBoardingUni.CoSo}) — Không có trọ thuê bên ngoài
+                  </strong>
+                  <span className="text-[#4a5650]">
+                    {selectedBoardingUni.GhiChuNoiTru ||
+                      'Trường thuộc khối Quân đội / Công an quy định học viên ăn ở nội trú tập trung 100% trong doanh trại nhà trường.'}
+                  </span>
+                </div>
+              </div>
+              <Link
+                to={`/rooms?province=${encodeURIComponent(selectedBoardingUni.TinhThanh)}`}
+                className="ss-btn ss-btn-outline !min-h-[38px] !px-4 !text-xs shrink-0"
+              >
+                Xem trọ dân sự tại {selectedBoardingUni.TinhThanh}
+              </Link>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+            {explorerUniversities.map((u) => {
+              const isBoarding = Boolean(u.NoiTruBatBuoc);
+              if (isBoarding) {
+                return (
+                  <button
+                    key={u.MaTruong}
+                    type="button"
+                    onClick={() => setSelectedBoardingUni(u)}
+                    className="text-left p-3 rounded-xl bg-white/80 border border-dashed border-[rgba(74,53,0,0.3)] hover:bg-[#ffe9a8]/35 transition-colors space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold text-[#4a3500]">
+                        {String(u.MaVietTat || '').replace(/_/g, ' ')}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#ffe9a8] text-[#4a3500] text-[10px] font-semibold">
+                        Ở nội trú 100%
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-[#14201b] line-clamp-1">{u.TenTruong}</p>
+                    <p className="text-[11px] text-[#6b766f] truncate">
+                      {u.TinhThanh} · Không phát sinh trọ thuê
+                    </p>
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={u.MaTruong}
+                  to={`/rooms?region=${u.Mien || 'BAC'}&universityId=${u.MaTruong}`}
+                  className="group p-3 rounded-xl bg-white border border-[rgba(20,32,27,0.1)] hover:border-[#0e3a2c] transition-colors space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#0e3a2c]">
+                      {String(u.MaVietTat || '').replace(/_/g, ' ')}
+                    </span>
+                    <span className="text-[10.5px] font-medium text-[#6b766f]">{u.TinhThanh}</span>
+                  </div>
+                  <p className="text-xs font-semibold text-[#14201b] line-clamp-1 group-hover:text-[#0e3a2c]">
+                    {u.TenTruong}
+                  </p>
+                  <p className="text-[11px] text-[#6b766f] truncate">{u.CoSo}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. DANH SÁCH PHÒNG ĐANG CÒN TRỐNG 3 MIỀN */}
+      <section className="ss-wrap pt-14 sm:pt-16 space-y-6" aria-labelledby="home-rooms">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h2 id="home-rooms" className="font-display font-bold text-[clamp(26px,3vw,36px)] text-[#14201b]">
+              Phòng trọ mới đăng còn chỗ trống
+            </h2>
+            <p className="text-sm text-[#4a5650] mt-1">
+              Tin đã kiểm duyệt ảnh thật và đơn giá điện nước; phòng đã cho thuê tự động rút khỏi danh sách.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Lọc phòng theo miền">
             {[
               { id: 'all', label: `Tất cả (${rooms.length})` },
-              { id: 'voucher', label: `Có giảm giá (${voucherRooms.length})` },
-              { id: 'budget', label: 'Dưới 2,5 triệu' },
+              { id: 'BAC', label: `Miền Bắc (${northRooms.length})` },
+              { id: 'TRUNG', label: `Miền Trung (${centralRooms.length})` },
+              { id: 'NAM', label: `Miền Nam (${southRooms.length})` },
+              { id: 'voucher', label: `Giảm tháng đầu (${voucherRooms.length})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -325,7 +520,7 @@ export default function HomePage() {
 
         {roomsLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3].map((n) => (
+            {[1, 2, 3, 4, 5, 6].map((n) => (
               <div key={n} className="h-80 rounded-[18px] bg-[#f4f2ec] animate-pulse" />
             ))}
           </div>
@@ -340,33 +535,37 @@ export default function HomePage() {
           </div>
         ) : filteredHomeRooms.length === 0 ? (
           <div className="rounded-[18px] bg-[#f4f2ec] p-8 text-center space-y-3">
-            <p className="text-sm font-semibold text-[#14201b]">Chưa có phòng nào khớp mục lọc này.</p>
+            <p className="text-sm font-semibold text-[#14201b]">Chưa có phòng trống ở mục này.</p>
             <button type="button" onClick={() => setRoomTab('all')} className="ss-btn ss-btn-outline">
-              Xem tất cả phòng
+              Xem lại toàn bộ phòng
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredHomeRooms.slice(0, 6).map((room) => (
+            {filteredHomeRooms.slice(0, 9).map((room) => (
               <RoomCard key={room.MaTin} room={room} />
             ))}
           </div>
         )}
 
         <div className="flex justify-center pt-2">
-          <Link to="/rooms" className="ss-btn ss-btn-outline">
-            <span>Xem tất cả phòng</span>
+          <Link
+            to={roomTab === 'BAC' || roomTab === 'TRUNG' || roomTab === 'NAM' ? `/rooms?region=${roomTab}` : '/rooms'}
+            className="ss-btn ss-btn-outline"
+          >
+            <span>Xem toàn bộ {rooms.length} phòng đang mở</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
 
+      {/* 4. PHÂN LOẠI NHU CẦU THUÊ PHỔ BIẾN */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-quick">
-        <h2 id="home-quick" className="font-display font-bold text-[clamp(26px,3vw,38px)] text-[#14201b]">
-          Tìm theo trường, giá và nhu cầu
+        <h2 id="home-quick" className="font-display font-bold text-[clamp(26px,3vw,36px)] text-[#14201b]">
+          Chọn nhanh theo loại hình chỗ ở
         </h2>
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {QUICK_LINKS.map((item) => {
+          {RENTAL_CATEGORIES.map((item) => {
             const Icon = item.icon;
             return (
               <Link
@@ -388,25 +587,26 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 5. BẢNG BÓC TÁCH CHI PHÍ MẪU */}
       {cost && comp && (
         <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-cost">
           <div className="rounded-[28px] bg-[#e3efe8] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <h2 id="home-cost" className="font-display font-bold text-[clamp(26px,3vw,38px)] text-[#14201b] leading-tight">
-                Chi phí một tháng, tính theo từng khoản
+              <h2 id="home-cost" className="font-display font-bold text-[clamp(26px,3vw,36px)] text-[#14201b] leading-tight">
+                Tính trước tổng tiền ở thực tế mỗi tháng
               </h2>
               <p className="text-[15px] text-[#4a5650] leading-relaxed max-w-[44ch]">
-                Mỗi tin ghi điện theo kWh, nước theo khối hoặc theo người, phí dịch vụ và gửi xe đúng như chủ nhà báo. Tiền cọc để riêng, không cộng vào chi phí tháng.
+                Thay vì chỉ nhìn giá phòng niêm yết rồi bị đội phí lúc dọn vào, mỗi tin đều tách rõ điện, nước, dịch vụ chung, chỗ để xe và tiền cọc hoàn lại.
               </p>
               <p className="text-sm text-[#4a5650]">
-                Bảng bên cạnh lấy từ tin <Link to={`/rooms/${featured.MaTin}`} className="font-semibold text-[#0e3a2c] underline underline-offset-4">#{featured.MaTin}</Link>, ước tính cho {assume?.occupantCount || 1} người, {assume?.vehicleCount ?? 1} xe, {assume?.estimatedKwh ?? 100} kWh điện và {assume?.estimatedM3 ?? 2.5} m³ nước.
+                Ví dụ thực tế từ tin <Link to={`/rooms/${featured.MaTin}`} className="font-semibold text-[#0e3a2c] underline underline-offset-4">#{featured.MaTin}</Link> cho {assume?.occupantCount || 1} người ở, {assume?.vehicleCount ?? 1} xe máy, dùng {assume?.estimatedKwh ?? 100} số điện và {assume?.estimatedM3 ?? 2.5} khối nước:
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link to="/compare" className="ss-btn ss-btn-primary">
-                  So sánh chi phí 4 phòng
+                  Đặt 4 phòng lên bảng so sánh
                 </Link>
-                <Link to={`/rooms/${featured.MaTin}`} className="ss-btn ss-btn-outline">
-                  Xem phòng #{featured.MaTin}
+                <Link to="/chatbot" className="ss-btn ss-btn-outline">
+                  Nhờ kẻ bảng so sánh nhanh
                 </Link>
               </div>
             </div>
@@ -417,21 +617,21 @@ export default function HomePage() {
                   <p className="text-sm font-semibold text-[#14201b] truncate">{featured.TieuDe}</p>
                   <span className="font-mono text-xs text-[#6b766f] shrink-0">#{featured.MaTin}</span>
                 </div>
-                <CostRow label="Tiền thuê" value={formatVndPrice(comp.rent?.amount)} />
+                <CostRow label="Tiền thuê phòng" value={formatVndPrice(comp.rent?.amount)} />
                 <CostRow
-                  label="Điện"
+                  label="Tiền điện"
                   hint={comp.electric?.formula}
                   value={comp.electric?.isMissing ? 'Chưa ghi giá' : formatVndPrice(comp.electric?.amount)}
                   muted={comp.electric?.isMissing}
                 />
                 <CostRow
-                  label="Nước"
+                  label="Tiền nước"
                   hint={comp.water?.formula}
                   value={comp.water?.isMissing ? 'Chưa ghi giá' : formatVndPrice(comp.water?.amount)}
                   muted={comp.water?.isMissing}
                 />
                 <CostRow
-                  label="Dịch vụ"
+                  label="Phí dịch vụ chung"
                   hint={comp.service?.formula}
                   value={comp.service?.isMissing ? 'Chưa ghi giá' : formatVndPrice(comp.service?.amount)}
                   muted={comp.service?.isMissing}
@@ -442,53 +642,48 @@ export default function HomePage() {
                   value={comp.parking?.isMissing ? 'Chưa ghi giá' : formatVndPrice(comp.parking?.amount)}
                   muted={comp.parking?.isMissing}
                 />
-                <CostRow label="Ước tính mỗi tháng" value={formatVndPrice(cost.totals?.monthlyTotal)} strong />
+                <CostRow label="Tổng chi phí sinh hoạt / tháng" value={formatVndPrice(cost.totals?.monthlyTotal)} strong />
                 <div className="mt-2 rounded-[14px] bg-[#f6f4ee] px-4 py-3 flex items-center justify-between gap-4 text-sm">
-                  <span className="text-[#4a5650]">Tiền cọc, trả lại khi hết hợp đồng</span>
+                  <span className="text-[#4a5650]">Tiền đặt cọc (hoàn trả khi thanh lý đúng hạn)</span>
                   <span className="font-semibold tabular-nums text-[#14201b]">
                     {comp.deposit?.isMissing ? 'Chưa ghi' : formatVndPrice(comp.deposit?.amount)}
                   </span>
                 </div>
-                {cost.totals?.firstMonth?.discount > 0 && (
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a3500] bg-[#ffe9a8] px-2.5 py-1 rounded-full">
-                    <Tag className="w-3.5 h-3.5" />
-                    Tháng đầu giảm {formatVndPrice(cost.totals.firstMonth.discount)} tiền thuê
-                  </p>
-                )}
               </div>
             </div>
           </div>
         </section>
       )}
 
+      {/* 6. DUO ƯU ĐÃI & DÀNH CHO CHỦ NHÀ */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-label="Ưu đãi và đăng tin">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="rounded-[28px] bg-[#f6f4ee] border border-[rgba(20,32,27,0.08)] p-6 sm:p-9 flex flex-col justify-between gap-7">
             <div className="space-y-3">
               <h2 className="font-display font-bold text-[clamp(24px,2.6vw,34px)] text-[#14201b] leading-tight">
-                Giảm tiền thuê tháng đầu khi ký trực tiếp
+                Giữ mã giảm tháng đầu, xem phòng ưng mới ký
               </h2>
               <p className="text-sm text-[#4a5650] leading-relaxed max-w-[46ch]">
-                Website không thu tiền giữ chỗ. Suất giảm giữ trong 24 giờ, số tiền giảm khóa lại để hai bên đối chiếu lúc ký hợp đồng.
+                Không thu cọc online. Bạn giữ mã trên web trong 24 giờ, đến xem phòng trực tiếp, chủ nhà trừ khoản giảm thẳng vào tiền nhà tháng đầu rồi hai bên cùng bấm xác nhận.
               </p>
               <ol className="pt-2 space-y-2.5 text-sm text-[#14201b]">
                 <li className="flex gap-3">
                   <span className="w-6 h-6 rounded-full bg-white border border-[rgba(20,32,27,0.12)] text-xs font-semibold grid place-items-center shrink-0">1</span>
-                  <span>Bấm "Dùng ưu đãi" ở trang chi tiết phòng.</span>
+                  <span>Bấm giữ mã ưu đãi tại trang chi tiết phòng.</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="w-6 h-6 rounded-full bg-white border border-[rgba(20,32,27,0.12)] text-xs font-semibold grid place-items-center shrink-0">2</span>
-                  <span>Đến xem phòng, chủ nhà trừ khoản giảm vào tháng đầu.</span>
+                  <span>Qua xem thực tế, ký hợp đồng và trừ tiền tháng đầu.</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="w-6 h-6 rounded-full bg-white border border-[rgba(20,32,27,0.12)] text-xs font-semibold grid place-items-center shrink-0">3</span>
-                  <span>Chủ nhà và người thuê cùng bấm xác nhận.</span>
+                  <span>Chủ nhà và người thuê cùng xác nhận trên tài khoản.</span>
                 </li>
               </ol>
             </div>
             <div>
               <Link to="/rooms?hasVoucher=1" className="ss-btn ss-btn-primary">
-                Xem phòng đang giảm giá
+                Xem các phòng đang giảm tháng đầu
               </Link>
             </div>
           </div>
@@ -499,10 +694,10 @@ export default function HomePage() {
                 <Building2 className="w-5 h-5" />
               </span>
               <h2 className="font-display font-bold text-[clamp(24px,2.6vw,34px)] text-white leading-tight">
-                Cho thuê phòng quanh HaUI
+                Chủ nhà đăng phòng trống trên cả 3 miền
               </h2>
               <p className="text-sm text-white/75 leading-relaxed max-w-[46ch]">
-                Đăng tin với ít nhất 3 ảnh, ghi giá điện nước theo đơn vị. Tin chưa đủ ảnh được lưu nháp. Lịch hẹn, tin nhắn và trạng thái còn phòng quản lý ở Kênh chủ trọ.
+                Chụp từ 3 ảnh phòng thật, ghi rõ đơn giá điện nước, nội thất bàn giao và giờ mở cổng. Quản lý lịch hẹn khách xem và bật/tắt trạng thái còn phòng ngay trong Kênh chủ trọ.
               </p>
             </div>
             <div>
@@ -510,21 +705,22 @@ export default function HomePage() {
                 to={isLandlord ? '/landlord' : isAuthenticated ? '/profile?tab=become-landlord' : '/login?next=%2Fprofile%3Ftab%3Dbecome-landlord'}
                 className="ss-btn ss-btn-lime"
               >
-                {isLandlord ? 'Mở Kênh chủ trọ' : 'Đăng phòng cho thuê'}
+                {isLandlord ? 'Mở Kênh chủ trọ' : 'Đăng tin cho thuê phòng'}
               </Link>
             </div>
           </div>
         </div>
       </section>
 
+      {/* 7. FAQ */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-faq">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
-            <h2 id="home-faq" className="font-display font-bold text-[clamp(26px,3vw,38px)] text-[#14201b]">
-              Câu hỏi trước khi thuê
+            <h2 id="home-faq" className="font-display font-bold text-[clamp(26px,3vw,36px)] text-[#14201b]">
+              Thắc mắc hay gặp khi đi thuê
             </h2>
             <p className="text-sm text-[#4a5650] leading-relaxed max-w-[38ch]">
-              Chưa thấy câu trả lời, bạn xem phản ánh của người đang thuê quanh Nhổn, Cầu Diễn và Tây Tựu.
+              Xem thêm các phản ánh đường ngập, kinh nghiệm kiểm tra hợp đồng và chia sẻ thực tế từ sinh viên các trường.
             </p>
             <Link
               to="/community"
@@ -533,7 +729,7 @@ export default function HomePage() {
               <span className="w-10 h-10 rounded-full bg-[#eef8d9] text-[#0e3a2c] grid place-items-center shrink-0">
                 <MessageSquare className="w-4 h-4" />
               </span>
-              <span className="text-sm font-semibold text-[#14201b]">Đọc phản ánh khu vực</span>
+              <span className="text-sm font-semibold text-[#14201b]">Xem mục Phản ánh khu vực</span>
               <ArrowRight className="w-4 h-4 text-[#6b766f]" />
             </Link>
           </div>

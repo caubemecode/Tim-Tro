@@ -36,6 +36,19 @@ router.get('/map-data', async (req, res) => {
     `);
     const floodPoints = floodRes.recordset;
 
+    if (university.NoiTruBatBuoc) {
+      return res.json({
+        success: true,
+        university,
+        boardingOnly: true,
+        boardingNotice:
+          university.GhiChuNoiTru ||
+          `${university.TenTruong} thuộc khối Quân đội / Công an quy định học viên ở nội trú tập trung trong doanh trại, nên không có phòng trọ thuê ngoài.`,
+        floodPoints,
+        rooms: [],
+      });
+    }
+
     const roomsRes = await pool.request().query(`
       SELECT t.MaTin, t.TieuDe, t.GiaThue, t.DienTich, t.ViDo, t.KinhDo, t.DiaChiChiTiet,
              lp.TenLoaiPhong, kv.TenKhuVuc,

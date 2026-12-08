@@ -1,4 +1,8 @@
-
+const {
+  resolveGoogleApiKey,
+  resolveGoogleConfig,
+  maskApiKey,
+} = require('../config/googleAiKey');
 
 function getAdapterConfig(override = {}) {
   const provider = String(override.provider || process.env.LLM_PROVIDER || 'gemini')
@@ -9,24 +13,46 @@ function getAdapterConfig(override = {}) {
     parseInt(override.timeoutMs ?? process.env.LLM_TIMEOUT_MS ?? '30000', 10) || 30000
   );
 
+  const dynGoogle = resolveGoogleConfig();
+  const resolvedGeminiKey =
+    override.geminiApiKey !== undefined ? override.geminiApiKey : dynGoogle.apiKey;
+
   return {
     provider: provider === 'openai' ? 'openai' : 'gemini',
     timeoutMs,
     gemini: {
-      apiKey: override.geminiApiKey !== undefined ? override.geminiApiKey : process.env.GEMINI_API_KEY || '',
-      model: override.geminiModel || process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+      apiKey: resolvedGeminiKey,
+      model: override.geminiModel || dynGoogle.model || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      temperature: override.temperature ?? dynGoogle.temperature ?? 0.65,
+      maxOutputTokens: override.maxOutputTokens ?? dynGoogle.maxOutputTokens ?? 1000,
       baseUrl: (override.geminiBaseUrl || process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/+$/, ''),
     },
     openai: {
       apiKey: override.openaiApiKey !== undefined ? override.openaiApiKey : process.env.OPENAI_API_KEY || '',
       model: override.openaiModel || process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      temperature: override.temperature ?? 0.55,
+      maxOutputTokens: override.maxOutputTokens ?? 1000,
       baseUrl: (override.openaiBaseUrl || process.env.OPENAI_BASE_URL || 'https://api.openai.com').replace(/\/+$/, ''),
     },
   };
 }
 
+function isGoogleApiKeyConfigured() {
+  return Boolean(resolveGoogleApiKey());
+}
+
+function getGoogleConfigSummary() {
+  const cfg = resolveGoogleConfig();
+  return {
+    configured: Boolean(cfg.apiKey),
+    maskedKey: maskApiKey(cfg.apiKey),
+    model: cfg.model,
+    temperature: cfg.temperature,
+  };
+}
+
 function classifyHttpError(status) {
-  if (status === 401 || status === 403) return 'AUTH_ERROR';
+  if (status === 401 || status === 403 || status === 400) return 'AUTH_ERROR';
   if (status === 429) return 'RATE_LIMIT';
   if (status >= 500) return 'UPSTREAM_ERROR';
   return 'BAD_REQUEST';
@@ -43,14 +69,28 @@ async function fetchWithTimeout(url, options, timeoutMs) {
   }
 }
 
+async function sendSingleGeminiRequest({ baseUrl, model, apiKey, body, timeoutMs }) {
+  const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  return fetchWithTimeout(
+    endpoint,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(body),
+    },
+    timeoutMs
+  );
+}
+
 async function callGemini({ systemPrompt, history, userMessage, config }) {
-  const { apiKey, model, baseUrl } = config.gemini;
+  const { apiKey, model, baseUrl, temperature, maxOutputTokens } = config.gemini;
   if (!apiKey) {
     return { ok: false, provider: 'gemini', errorCode: 'MISSING_KEY', httpStatus: null, text: null };
   }
 
-  // Pass API key strictly via header x-goog-api-key (never in query string)
-  const endpoint = `${baseUrl}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const contents = [];
   for (const turn of history || []) {
     contents.push({
@@ -66,29 +106,42 @@ async function callGemini({ systemPrompt, history, userMessage, config }) {
     },
     contents,
     generationConfig: {
-      temperature: 0.2,
-      maxOutputTokens: 650,
+      temperature,
+      maxOutputTokens,
     },
   };
 
   try {
-    const res = await fetchWithTimeout(
-      endpoint,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify(body),
-      },
-      config.timeoutMs
-    );
+    let usedModel = model;
+    let res = await sendSingleGeminiRequest({
+      baseUrl,
+      model: usedModel,
+      apiKey,
+      body,
+      timeoutMs: config.timeoutMs,
+    });
+
+    // If real Google endpoint returns 404 on newer/older model alias, auto-fallback once to gemini-2.0-flash
+    if (
+      res.status === 404 &&
+      baseUrl.includes('generativelanguage.googleapis.com') &&
+      usedModel !== 'gemini-2.0-flash'
+    ) {
+      usedModel = 'gemini-2.0-flash';
+      res = await sendSingleGeminiRequest({
+        baseUrl,
+        model: usedModel,
+        apiKey,
+        body,
+        timeoutMs: config.timeoutMs,
+      });
+    }
 
     if (!res.ok) {
       return {
         ok: false,
         provider: 'gemini',
+        model: usedModel,
         errorCode: classifyHttpError(res.status),
         httpStatus: res.status,
         text: null,
@@ -98,9 +151,16 @@ async function callGemini({ systemPrompt, history, userMessage, config }) {
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
     if (!text) {
-      return { ok: false, provider: 'gemini', errorCode: 'EMPTY_RESPONSE', httpStatus: res.status, text: null };
+      return {
+        ok: false,
+        provider: 'gemini',
+        model: usedModel,
+        errorCode: 'EMPTY_RESPONSE',
+        httpStatus: res.status,
+        text: null,
+      };
     }
-    return { ok: true, provider: 'gemini', errorCode: null, httpStatus: res.status, text };
+    return { ok: true, provider: 'gemini', model: usedModel, errorCode: null, httpStatus: res.status, text };
   } catch (err) {
     if (err.name === 'AbortError') {
       return { ok: false, provider: 'gemini', errorCode: 'TIMEOUT', httpStatus: null, text: null };
@@ -110,7 +170,7 @@ async function callGemini({ systemPrompt, history, userMessage, config }) {
 }
 
 async function callOpenAI({ systemPrompt, history, userMessage, config }) {
-  const { apiKey, model, baseUrl } = config.openai;
+  const { apiKey, model, baseUrl, temperature, maxOutputTokens } = config.openai;
   if (!apiKey) {
     return { ok: false, provider: 'openai', errorCode: 'MISSING_KEY', httpStatus: null, text: null };
   }
@@ -137,8 +197,8 @@ async function callOpenAI({ systemPrompt, history, userMessage, config }) {
         body: JSON.stringify({
           model,
           messages,
-          temperature: 0.2,
-          max_tokens: 650,
+          temperature,
+          max_tokens: maxOutputTokens,
         }),
       },
       config.timeoutMs
@@ -168,9 +228,6 @@ async function callOpenAI({ systemPrompt, history, userMessage, config }) {
   }
 }
 
-/**
- * Invokes ONLY the single currently configured provider.
- */
 async function generateChatCompletion({ systemPrompt, history = [], userMessage, configOverride = {} }) {
   const config = getAdapterConfig(configOverride);
   if (config.provider === 'openai') {
@@ -181,5 +238,7 @@ async function generateChatCompletion({ systemPrompt, history = [], userMessage,
 
 module.exports = {
   getAdapterConfig,
+  isGoogleApiKeyConfigured,
+  getGoogleConfigSummary,
   generateChatCompletion,
 };

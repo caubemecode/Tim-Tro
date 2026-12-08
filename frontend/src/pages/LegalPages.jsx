@@ -64,7 +64,7 @@ export function TermsPage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Khách thuê xem phòng trực tiếp và làm việc với chủ nhà, không chuyển tiền giữ chỗ online khi chưa kiểm tra phòng thực tế.</li>
             <li>Ưu đãi tháng đầu là khoản giảm trực tiếp vào tiền thuê tháng đầu tiên khi hai bên ký hợp đồng thuê ngoài thực tế.</li>
-            <li>Nếu phát sinh sai lệch so với mức giảm đã giữ suất, khách hàng hoặc chủ trọ gửi báo chênh lệch để quản trị viên kiểm tra xử lý.</li>
+            <li>Nếu phát sinh sai lệch so với mức giảm đã cam kết, khách hàng hoặc chủ trọ gửi báo chênh lệch để quản trị viên kiểm tra xử lý.</li>
           </ul>
         </section>
 

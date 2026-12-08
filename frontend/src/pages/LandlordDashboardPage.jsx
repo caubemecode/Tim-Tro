@@ -672,7 +672,7 @@ export default function LandlordDashboardPage() {
                     {apptActionTarget.type === 'DE_XUAT_GIO_KHAC' ? (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input type="date" value={proposeDate} onChange={(e) => setProposeDate(e.target.value)} className="h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white" />
-                        <input type="time" min="07:00" max="21:00" value={proposeTime} onChange={(e) => setProposeTime(e.target.value)} className="h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white" />
+                        <input type="time" min="07:00" max="20:00" value={proposeTime} onChange={(e) => setProposeTime(e.target.value)} className="h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white" />
                         <input type="text" value={apptReason} onChange={(e) => setApptReason(e.target.value)} placeholder="Ghi chú (tuỳ chọn)" className="h-9 px-2.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white" />
                       </div>
                     ) : (
@@ -865,7 +865,7 @@ export default function LandlordDashboardPage() {
                 <input type="number" min="1" value={newCamp.giamToiDa} onChange={(e) => setNewCamp({ ...newCamp, giamToiDa: e.target.value })} disabled={newCamp.loaiGiam === 'SO_TIEN'} className="w-full h-9 px-3 rounded-lg border border-[rgba(20,32,27,0.18)] disabled:bg-[#ebe8df]" />
               </div>
               <div>
-                <label className="block font-semibold text-[#14201b] mb-1">Tổng số suất</label>
+                <label className="block font-semibold text-[#14201b] mb-1">Số lượng phát hành</label>
                 <input type="number" min="1" required value={newCamp.tongSoSuat} onChange={(e) => setNewCamp({ ...newCamp, tongSoSuat: e.target.value })} className="w-full h-9 px-3 rounded-lg border border-[rgba(20,32,27,0.18)]" />
               </div>
               <div>

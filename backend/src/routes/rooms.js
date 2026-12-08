@@ -22,6 +22,8 @@ router.get('/', optionalAuth, async (req, res) => {
     const pool = await getPool();
     const {
       keyword,
+      region,
+      province,
       areaId,
       roomTypeId,
       minPrice,
@@ -40,12 +42,52 @@ router.get('/', optionalAuth, async (req, res) => {
       limit = 20,
     } = req.query;
 
+    if (minPrice && maxPrice && parseFloat(minPrice) > parseFloat(maxPrice)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Khoảng giá chưa hợp lệ: mức giá tối thiểu đang lớn hơn mức giá tối đa.',
+      });
+    }
+
+    let targetUniversity = null;
+    if (universityId && universityId !== 'all') {
+      const uniRes = await pool
+        .request()
+        .input('uniId', sql.Int, parseInt(universityId, 10))
+        .query('SELECT * FROM TRUONGDAIHOC WHERE MaTruong = @uniId');
+      targetUniversity = uniRes.recordset[0] || null;
+
+      if (targetUniversity && targetUniversity.NoiTruBatBuoc) {
+        const boardingNotice =
+          targetUniversity.GhiChuNoiTru ||
+          `${targetUniversity.TenTruong} thuộc khối Quân đội / Công an quy định học viên ở nội trú tập trung 100% trong doanh trại, nên không có phòng trọ thuê bên ngoài.`;
+        return res.json({
+          success: true,
+          total: 0,
+          page: 1,
+          limit: parseInt(limit, 10) || 20,
+          data: [],
+          targetUniversity,
+          boardingOnly: true,
+          boardingNotice,
+        });
+      }
+    }
+
     const request = pool.request();
     let whereClause = `WHERE ${publicListingSqlCondition('t')}`;
 
-    if (keyword) {
-      whereClause += ` AND (t.TieuDe LIKE @keyword OR t.DiaChiChiTiet LIKE @keyword OR kv.TenKhuVuc LIKE @keyword OR kv.QuanHuyen LIKE @keyword)`;
+    if (keyword && String(keyword).trim()) {
+      whereClause += ` AND (t.TieuDe LIKE @keyword OR t.DiaChiChiTiet LIKE @keyword OR kv.TenKhuVuc LIKE @keyword OR kv.QuanHuyen LIKE @keyword OR kv.TinhThanh LIKE @keyword)`;
       request.input('keyword', sql.NVarChar, `%${String(keyword).trim()}%`);
+    }
+    if (region && ['BAC', 'TRUNG', 'NAM'].includes(String(region).toUpperCase())) {
+      whereClause += ` AND COALESCE(kv.Mien, 'BAC') = @region`;
+      request.input('region', sql.VarChar, String(region).toUpperCase());
+    }
+    if (province && String(province).trim()) {
+      whereClause += ` AND kv.TinhThanh = @province`;
+      request.input('province', sql.NVarChar, String(province).trim());
     }
     if (areaId) {
       whereClause += ` AND t.MaKhuVuc = @areaId`;
@@ -92,7 +134,7 @@ router.get('/', optionalAuth, async (req, res) => {
     const queryStr = `
       SELECT t.*,
              lp.TenLoaiPhong,
-             kv.TenKhuVuc, kv.QuanHuyen,
+             kv.TenKhuVuc, kv.QuanHuyen, kv.TinhThanh, COALESCE(kv.Mien, 'BAC') AS Mien,
              u.HoTen AS TenChuTro, u.SoDienThoai AS SdtChuTro,
              ct.DaXacMinh AS ChuTroXacMinh, ct.DanhGiaTrungBinh, ct.TongSoDanhGia,
              (SELECT TOP 1 DuongDan FROM HINHANHTIN WHERE MaTin = t.MaTin ORDER BY LaAnhChinh DESC, ThuTu ASC) AS AnhChinh
@@ -116,15 +158,6 @@ router.get('/', optionalAuth, async (req, res) => {
     for (const row of allAmenitiesRes.recordset) {
       if (!amenityMap[row.MaTin]) amenityMap[row.MaTin] = [];
       amenityMap[row.MaTin].push(row);
-    }
-
-    let targetUniversity = null;
-    if (universityId && universityId !== 'all') {
-      const uniRes = await pool
-        .request()
-        .input('uniId', sql.Int, parseInt(universityId, 10))
-        .query('SELECT * FROM TRUONGDAIHOC WHERE MaTruong = @uniId');
-      targetUniversity = uniRes.recordset[0] || null;
     }
 
     const floodRes = await pool.request().query('SELECT * FROM KHUYENVUNGNGAP WHERE KichHoat = 1');
@@ -208,15 +241,14 @@ router.get('/', optionalAuth, async (req, res) => {
       rooms = rooms.filter((r) => Boolean(r.bestVoucher));
     }
 
-    if (targetUniversity && maxDistanceKm) {
-      const maxD = parseFloat(maxDistanceKm);
+    if (targetUniversity) {
+      const maxD = maxDistanceKm ? parseFloat(maxDistanceKm) : 25;
       if (Number.isFinite(maxD) && maxD > 0) {
-        rooms = rooms.filter(
-          (r) =>
-            r.distanceToTargetUniversity &&
-            r.distanceToTargetUniversity.distanceKm !== null &&
-            r.distanceToTargetUniversity.distanceKm <= maxD
-        );
+        rooms = rooms.filter((r) => {
+          const d = r.distanceToTargetUniversity?.distanceKm;
+          if (d !== null && d !== undefined) return d <= maxD;
+          return !maxDistanceKm && r.TinhThanh === targetUniversity.TinhThanh;
+        });
       }
     }
 
@@ -249,6 +281,8 @@ router.get('/', optionalAuth, async (req, res) => {
       page: pageNum,
       limit: limitNum,
       data: paginatedRooms,
+      targetUniversity,
+      boardingOnly: false,
     });
   } catch (err) {
     console.error('[Rooms List Error]', err.message);
@@ -720,9 +754,6 @@ router.post('/:id/reviews', authenticateToken, async (req, res) => {
     if (!Number.isInteger(soSao) || soSao < 1 || soSao > 5) {
       return res.status(400).json({ success: false, message: 'Số sao đánh giá phải từ 1 đến 5.' });
     }
-    if (binhLuan.length < 5) {
-      return res.status(400).json({ success: false, message: 'Vui lòng viết nhận xét tối thiểu 5 ký tự.' });
-    }
 
     const pool = await getPool();
     const uid = req.user.userId;
@@ -756,6 +787,18 @@ router.post('/:id/reviews', authenticateToken, async (req, res) => {
       });
     }
 
+    if (binhLuan.length < 20 || binhLuan.length > 1000) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nhận xét thực tế cần dài từ 20 đến 1.000 ký tự.',
+      });
+    }
+
+    const parseSubScore = (val) => {
+      const n = parseInt(val, 10);
+      return Number.isInteger(n) && n >= 1 && n <= 5 ? n : soSao;
+    };
+
     const ins = await pool
       .request()
       .input('maTin', sql.Int, roomId)
@@ -766,10 +809,21 @@ router.post('/:id/reviews', authenticateToken, async (req, res) => {
       .input('loai', sql.VarChar, loaiBangChung)
       .input('maLich', sql.Int, maLich)
       .input('maYC', sql.Int, maYeuCau)
+      .input('dViTri', sql.Int, parseSubScore(req.body.diemViTri))
+      .input('dGiaCa', sql.Int, parseSubScore(req.body.diemGiaCa))
+      .input('dVeSinh', sql.Int, parseSubScore(req.body.diemVeSinh))
+      .input('dAnNinh', sql.Int, parseSubScore(req.body.diemAnNinh))
+      .input('dChuTro', sql.Int, parseSubScore(req.body.diemChuTro))
       .query(`
-        INSERT INTO DANHGIA (MaTin, MaNguoiDung, DiemDanhGia, NhanXet, DaXacThucThue, LoaiBangChung, MaLich, MaYeuCauUuDai)
+        INSERT INTO DANHGIA (
+          MaTin, MaNguoiDung, DiemDanhGia, NhanXet, DaXacThucThue, LoaiBangChung, MaLich, MaYeuCauUuDai,
+          DiemViTri, DiemGiaCa, DiemVeSinh, DiemAnNinh, DiemChuTro
+        )
         OUTPUT INSERTED.*
-        VALUES (@maTin, @uid, @soSao, @binhLuan, @daXacThuc, @loai, @maLich, @maYC)
+        VALUES (
+          @maTin, @uid, @soSao, @binhLuan, @daXacThuc, @loai, @maLich, @maYC,
+          @dViTri, @dGiaCa, @dVeSinh, @dAnNinh, @dChuTro
+        )
       `);
 
     return res.status(201).json({

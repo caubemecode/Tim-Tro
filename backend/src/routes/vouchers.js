@@ -13,6 +13,134 @@ const {
 const router = express.Router();
 
 /**
+ * 0. GET /api/vouchers/public
+ * Public catalog of active first-month discount vouchers with exact %, amount, quota, areas, and rooms.
+ */
+router.get('/public', async (req, res) => {
+  try {
+    await expireOverdueVoucherHolds();
+    const pool = await getPool();
+
+    const campsRes = await pool.request().query(`
+      SELECT c.*
+      FROM CHUONGTRINHUUDAI c
+      WHERE c.TrangThai = 'DANG_HOAT_DONG'
+        AND c.BatDauLuc <= SYSUTCDATETIME()
+        AND c.KetThucLuc >= SYSUTCDATETIME()
+      ORDER BY c.NgayTao DESC
+    `);
+
+    if (campsRes.recordset.length === 0) {
+      return res.json({ success: true, vouchers: [] });
+    }
+
+    const linksRes = await pool.request().query(`
+      SELECT
+        ut.MaUuDai,
+        t.MaTin,
+        t.TieuDe,
+        t.DiaChiChiTiet,
+        t.DienTich,
+        t.GiaThue,
+        t.TrangThai,
+        t.PhongTrong,
+        t.NgayHetHan,
+        kv.MaKhuVuc,
+        kv.TenKhuVuc,
+        kv.QuanHuyen,
+        kv.TinhThanh,
+        COALESCE(kv.Mien, 'BAC') AS Mien,
+        (SELECT TOP 1 DuongDan FROM HINHANHTIN h WHERE h.MaTin = t.MaTin ORDER BY h.LaAnhChinh DESC, h.ThuTu ASC) AS thumbnail
+      FROM UUDAITINDANG ut
+      JOIN TINDANG t ON ut.MaTin = t.MaTin
+      LEFT JOIN KHUVUC kv ON t.MaKhuVuc = kv.MaKhuVuc
+      WHERE ut.TrangThai = 'AP_DUNG' AND ut.ChuTroDongY = 1
+      ORDER BY t.MaTin ASC
+    `);
+
+    const roomsByCamp = {};
+    for (const row of linksRes.recordset) {
+      if (!isListingPubliclyAvailable(row)) continue;
+      if (!roomsByCamp[row.MaUuDai]) roomsByCamp[row.MaUuDai] = [];
+      roomsByCamp[row.MaUuDai].push(row);
+    }
+
+    const vouchers = campsRes.recordset.map((c) => {
+      const rawRooms = roomsByCamp[c.MaUuDai] || [];
+      const areaMap = new Map();
+      const rooms = rawRooms.map((r) => {
+        if (r.MaKhuVuc && !areaMap.has(r.MaKhuVuc)) {
+          areaMap.set(r.MaKhuVuc, {
+            maKhuVuc: r.MaKhuVuc,
+            tenKhuVuc: r.TenKhuVuc,
+            quanHuyen: r.QuanHuyen,
+            tinhThanh: r.TinhThanh,
+            mien: r.Mien,
+          });
+        }
+        let discountAmount = 0;
+        let firstMonthRentAfterDiscount = Number(r.GiaThue);
+        try {
+          const calc = calculateVoucherDiscount(Number(r.GiaThue), c);
+          discountAmount = calc.discountAmount;
+          firstMonthRentAfterDiscount = calc.firstMonthRentAfterDiscount;
+        } catch {
+          discountAmount = 0;
+        }
+        return {
+          maTin: r.MaTin,
+          tieuDe: r.TieuDe,
+          diaChiChiTiet: r.DiaChiChiTiet,
+          dienTich: r.DienTich,
+          giaThue: Number(r.GiaThue),
+          tenKhuVuc: r.TenKhuVuc,
+          quanHuyen: r.QuanHuyen,
+          tinhThanh: r.TinhThanh,
+          mien: r.Mien,
+          thumbnail: r.thumbnail || null,
+          discountAmount,
+          firstMonthRentAfterDiscount,
+        };
+      });
+
+      const remainingSlots = Math.max(0, Number(c.TongSoSuat || 0) - Number(c.SoSuatDaGiu || 0));
+      const discountLabel =
+        c.LoaiGiam === 'PHAN_TRAM'
+          ? `Giảm ${c.GiaTriGiam}%${c.GiamToiDa ? ` (tối đa ${Number(c.GiamToiDa).toLocaleString('vi-VN')} đ)` : ''}`
+          : `Giảm trực tiếp ${Number(c.GiaTriGiam).toLocaleString('vi-VN')} đ`;
+
+      return {
+        maUuDai: c.MaUuDai,
+        maCode: c.MaCode,
+        tenUuDai: c.TenUuDai,
+        moTaDieuKien: c.MoTaDieuKien,
+        benTaiTro: c.BenTaiTro,
+        benTaiTroLabel: c.BenTaiTro === 'NEN_TANG' ? 'SafeStay hỗ trợ tháng đầu' : 'Chủ trọ giảm trực tiếp',
+        loaiGiam: c.LoaiGiam,
+        giaTriGiam: Number(c.GiaTriGiam),
+        giamToiDa: c.GiamToiDa ? Number(c.GiamToiDa) : null,
+        discountLabel,
+        kyApDung: c.KyApDung || 'Tháng thuê đầy đủ đầu tiên',
+        thoiGianGiuGio: c.ThoiGianGiuGio || 24,
+        tongSoSuat: Number(c.TongSoSuat || 0),
+        soSuatDaGiu: Number(c.SoSuatDaGiu || 0),
+        soSuatDaDung: Number(c.SoSuatDaDung || 0),
+        remainingSlots,
+        batDauLuc: c.BatDauLuc,
+        ketThucLuc: c.KetThucLuc,
+        areas: Array.from(areaMap.values()),
+        rooms,
+      };
+    });
+
+    return res.json({ success: true, vouchers });
+  } catch (err) {
+    console.error('[Public Vouchers Catalog Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Chưa tải được danh sách mã giảm giá.' });
+  }
+});
+
+/**
  * 1. GET /api/vouchers/room/:roomId
  * Public endpoint returning active approved first-month voucher(s) for a room.
  */
@@ -76,7 +204,7 @@ router.post('/claim', authenticateToken, async (req, res) => {
       claim: result.claim,
       message: result.idempotentReplay
         ? `Yêu cầu giữ ưu đãi đã tồn tại (Mã tham chiếu: ${result.claim.MaThamChieu}).`
-        : `Đã giữ suất ưu đãi tháng đầu! Mã tham chiếu: ${result.claim.MaThamChieu}. Trạng thái: Chờ xác nhận thuê.`,
+        : `Đã lưu mã giảm giá tháng đầu! Mã tham chiếu: ${result.claim.MaThamChieu}. Trạng thái: Chờ xác nhận thuê.`,
     });
   } catch (err) {
     return res.status(err.status || 500).json({
@@ -252,7 +380,7 @@ router.post('/claims/:id/cancel', authenticateToken, async (req, res) => {
     }
 
     await tx.commit();
-    return res.json({ success: true, message: 'Đã hủy giữ suất ưu đãi và hoàn lại 1 suất cho chương trình.' });
+    return res.json({ success: true, message: 'Đã hủy giữ mã ưu đãi và hoàn lại số lượng cho chương trình.' });
   } catch (err) {
     try {
       await tx.rollback();
@@ -820,6 +948,30 @@ router.get('/admin/overview', authenticateToken, requireRoles('QUANTRIVIEN'), as
       ORDER BY c.NgayTao DESC
     `);
 
+    const roomLinksRes = await pool.request().query(`
+      SELECT ut.MaUuDai, ut.MaTin, ut.ChuTroDongY, ut.TrangThai AS TrangThaiTinThamGia,
+             t.TieuDe, t.GiaThue, kv.TenKhuVuc, kv.TinhThanh, COALESCE(kv.Mien, 'BAC') AS Mien
+      FROM UUDAITINDANG ut
+      JOIN TINDANG t ON ut.MaTin = t.MaTin
+      LEFT JOIN KHUVUC kv ON t.MaKhuVuc = kv.MaKhuVuc
+      ORDER BY ut.MaTin ASC
+    `);
+
+    const roomLinksMap = {};
+    for (const rl of roomLinksRes.recordset) {
+      if (!roomLinksMap[rl.MaUuDai]) roomLinksMap[rl.MaUuDai] = [];
+      roomLinksMap[rl.MaUuDai].push(rl);
+    }
+
+    const enrichedCampaigns = campaignsRes.recordset.map((c) => {
+      const appliedRooms = roomLinksMap[c.MaUuDai] || [];
+      return {
+        ...c,
+        roomIds: appliedRooms.filter((x) => x.TrangThaiTinThamGia !== 'TU_CHOI').map((x) => x.MaTin),
+        appliedRooms,
+      };
+    });
+
     const claimReq = pool.request();
     let where = 'WHERE 1=1';
     if (status) {
@@ -872,7 +1024,7 @@ router.get('/admin/overview', authenticateToken, requireRoles('QUANTRIVIEN'), as
         usedClaims: usedClaims.length,
         totalConfirmedDiscountVnd: usedClaims.reduce((s, c) => s + (c.SoTienGiam || 0), 0),
       },
-      campaigns: campaignsRes.recordset,
+      campaigns: enrichedCampaigns,
       claims,
       auditLogs: auditRes.recordset,
     });
@@ -1101,6 +1253,359 @@ router.post('/expire-holds', authenticateToken, requireRoles('QUANTRIVIEN'), asy
     return res.json({ success: true, ...result });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Chưa chạy được tác vụ hết hạn ưu đãi.' });
+  }
+});
+
+/**
+ * 16. POST /api/vouchers/admin/campaigns
+ * Admin creates a voucher campaign directly from CMS, assigning rooms/areas & initial quota.
+ */
+router.post('/admin/campaigns', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
+  try {
+    const uid = req.user.userId;
+    const maCode = String(req.body.maCode || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, '');
+    const tenUuDai = String(req.body.tenUuDai || '').trim();
+    const moTaDieuKien = String(req.body.moTaDieuKien || '').trim();
+    const benTaiTro = req.body.benTaiTro === 'CHUTRO' ? 'CHUTRO' : 'NEN_TANG';
+    const loaiGiam = req.body.loaiGiam;
+    const giaTriGiam = Math.round(Number(req.body.giaTriGiam));
+    const giamToiDa =
+      req.body.giamToiDa !== undefined && req.body.giamToiDa !== null && req.body.giamToiDa !== ''
+        ? Math.round(Number(req.body.giamToiDa))
+        : null;
+    const tongSoSuat = parseInt(req.body.tongSoSuat, 10);
+    const thoiGianGiuGio = parseInt(req.body.thoiGianGiuGio, 10) || 24;
+    const batDauLuc = req.body.batDauLuc ? new Date(req.body.batDauLuc) : new Date(Date.now() - 60000);
+    const ketThucLuc = req.body.ketThucLuc ? new Date(req.body.ketThucLuc) : new Date(Date.now() + 60 * 24 * 3600 * 1000);
+    const apDungNgay = req.body.apDungNgay !== false;
+    const roomIds = Array.isArray(req.body.roomIds)
+      ? [...new Set(req.body.roomIds.map((id) => parseInt(id, 10)).filter((n) => Number.isInteger(n) && n > 0))]
+      : [];
+
+    if (!maCode || maCode.length < 3 || !tenUuDai) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập mã giảm giá (tối thiểu 3 ký tự) và tên chương trình.' });
+    }
+    if (!['SO_TIEN', 'PHAN_TRAM'].includes(loaiGiam)) {
+      return res.status(400).json({ success: false, message: 'Loại giảm giá phải là Tiền mặt (SO_TIEN) hoặc Phần trăm (PHAN_TRAM).' });
+    }
+    if (!Number.isFinite(giaTriGiam) || giaTriGiam <= 0) {
+      return res.status(400).json({ success: false, message: 'Giá trị giảm phải lớn hơn 0.' });
+    }
+    if (loaiGiam === 'PHAN_TRAM' && (giaTriGiam <= 0 || giaTriGiam > 100)) {
+      return res.status(400).json({ success: false, message: 'Tỷ lệ giảm phần trăm phải từ 1% đến 100%.' });
+    }
+    if (!Number.isInteger(tongSoSuat) || tongSoSuat <= 0) {
+      return res.status(400).json({ success: false, message: 'Số lượng phát hành phải là số nguyên dương.' });
+    }
+    if (Number.isNaN(batDauLuc.getTime()) || Number.isNaN(ketThucLuc.getTime()) || ketThucLuc <= batDauLuc) {
+      return res.status(400).json({ success: false, message: 'Hạn kết thúc phải sau thời điểm bắt đầu.' });
+    }
+    if (roomIds.length === 0) {
+      return res.status(400).json({ success: false, message: 'Vui lòng chọn ít nhất một phòng trọ áp dụng mã giảm giá này.' });
+    }
+
+    const pool = await getPool();
+    const ins = await pool
+      .request()
+      .input('code', sql.VarChar, maCode)
+      .input('ten', sql.NVarChar, tenUuDai)
+      .input(
+        'dieuKien',
+        sql.NVarChar,
+        moTaDieuKien || 'Áp dụng trừ trực tiếp vào tiền thuê tháng đầu tiên khi ký hợp đồng. Không trừ vào tiền điện, nước hay tiền cọc.'
+      )
+      .input('benTaiTro', sql.VarChar, benTaiTro)
+      .input('nguoiTao', sql.Int, uid)
+      .input('loaiGiam', sql.VarChar, loaiGiam)
+      .input('giaTri', sql.Int, giaTriGiam)
+      .input('toiDa', sql.Int, loaiGiam === 'PHAN_TRAM' ? giamToiDa : null)
+      .input('kyApDung', sql.NVarChar, 'Tháng thuê đầy đủ đầu tiên')
+      .input('giuGio', sql.Int, Math.min(168, Math.max(1, thoiGianGiuGio)))
+      .input('tongSuat', sql.Int, tongSoSuat)
+      .input('batDau', sql.DateTime2, batDauLuc)
+      .input('ketThuc', sql.DateTime2, ketThucLuc)
+      .query(`
+        INSERT INTO CHUONGTRINHUUDAI (
+          MaCode, TenUuDai, MoTaDieuKien, BenTaiTro, NguoiTao,
+          LoaiGiam, GiaTriGiam, GiamToiDa, KyApDung, ThoiGianGiuGio,
+          TongSoSuat, BatDauLuc, KetThucLuc, TrangThai
+        )
+        OUTPUT INSERTED.*
+        VALUES (
+          @code, @ten, @dieuKien, @benTaiTro, @nguoiTao,
+          @loaiGiam, @giaTri, @toiDa, @kyApDung, @giuGio,
+          @tongSuat, @batDau, @ketThuc, 'DANG_HOAT_DONG'
+        )
+      `);
+
+    const campaign = ins.recordset[0];
+    for (const rid of roomIds) {
+      await pool
+        .request()
+        .input('cid', sql.Int, campaign.MaUuDai)
+        .input('rid', sql.Int, rid)
+        .input('agreed', sql.Bit, apDungNgay ? 1 : 0)
+        .input('agreedAt', sql.DateTime2, apDungNgay ? new Date() : null)
+        .input('st', sql.VarChar, apDungNgay ? 'AP_DUNG' : 'CHO_CHU_DONG_Y')
+        .query(`
+          INSERT INTO UUDAITINDANG (MaUuDai, MaTin, ChuTroDongY, NgayChuTroDongY, TrangThai)
+          VALUES (@cid, @rid, @agreed, @agreedAt, @st)
+        `);
+    }
+
+    await appendVoucherAudit(pool, {
+      loaiDoiTuong: 'CHIEN_DICH',
+      maDoiTuong: campaign.MaUuDai,
+      trangThaiCu: null,
+      trangThaiMoi: 'DANG_HOAT_DONG',
+      nguoiThucHien: uid,
+      lyDo: `Quản trị viên tạo mã ${maCode} (số lượng ${tongSoSuat}, ${roomIds.length} nhà trọ).`,
+    });
+
+    return res.status(201).json({
+      success: true,
+      campaign,
+      message: `Đã tạo mã giảm giá ${maCode} (số lượng ${tongSoSuat}) áp dụng cho ${roomIds.length} nhà trọ.`,
+    });
+  } catch (err) {
+    if (err.number === 2627 || err.number === 2601) {
+      return res.status(409).json({ success: false, message: 'Mã giảm giá này đã tồn tại trên hệ thống. Hãy chọn mã khác.' });
+    }
+    console.error('[Admin Create Campaign Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Chưa tạo được mã giảm giá mới.' });
+  }
+});
+
+/**
+ * 17. PUT /api/vouchers/admin/campaigns/:id
+ * Admin updates voucher details, discount %, amount, total quota, validity, and applied rooms.
+ */
+router.put('/admin/campaigns/:id', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
+  try {
+    const cid = parseInt(req.params.id, 10);
+    if (!Number.isInteger(cid) || cid <= 0) {
+      return res.status(400).json({ success: false, message: 'Mã chương trình không hợp lệ.' });
+    }
+
+    const pool = await getPool();
+    const curRes = await pool
+      .request()
+      .input('cid', sql.Int, cid)
+      .query('SELECT * FROM CHUONGTRINHUUDAI WHERE MaUuDai = @cid');
+
+    if (curRes.recordset.length === 0) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy mã giảm giá này.' });
+    }
+    const cur = curRes.recordset[0];
+
+    const maCode = req.body.maCode
+      ? String(req.body.maCode)
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '')
+      : cur.MaCode;
+    const tenUuDai = req.body.tenUuDai !== undefined ? String(req.body.tenUuDai).trim() : cur.TenUuDai;
+    const moTaDieuKien = req.body.moTaDieuKien !== undefined ? String(req.body.moTaDieuKien).trim() : cur.MoTaDieuKien;
+    const benTaiTro = req.body.benTaiTro === 'CHUTRO' ? 'CHUTRO' : req.body.benTaiTro === 'NEN_TANG' ? 'NEN_TANG' : cur.BenTaiTro;
+    const loaiGiam = req.body.loaiGiam || cur.LoaiGiam;
+    const giaTriGiam = req.body.giaTriGiam !== undefined ? Math.round(Number(req.body.giaTriGiam)) : Number(cur.GiaTriGiam);
+    const giamToiDa =
+      loaiGiam === 'SO_TIEN'
+        ? null
+        : req.body.giamToiDa !== undefined
+        ? req.body.giamToiDa === '' || req.body.giamToiDa === null
+          ? null
+          : Math.round(Number(req.body.giamToiDa))
+        : cur.GiamToiDa;
+    const tongSoSuat = req.body.tongSoSuat !== undefined ? parseInt(req.body.tongSoSuat, 10) : Number(cur.TongSoSuat);
+    const thoiGianGiuGio =
+      req.body.thoiGianGiuGio !== undefined ? Math.min(168, Math.max(1, parseInt(req.body.thoiGianGiuGio, 10) || 24)) : cur.ThoiGianGiuGio;
+    const ketThucLuc = req.body.ketThucLuc ? new Date(req.body.ketThucLuc) : new Date(cur.KetThucLuc);
+
+    if (!maCode || maCode.length < 3 || !tenUuDai) {
+      return res.status(400).json({ success: false, message: 'Mã code và tên chương trình không được để trống.' });
+    }
+    if (!['SO_TIEN', 'PHAN_TRAM'].includes(loaiGiam) || !Number.isFinite(giaTriGiam) || giaTriGiam <= 0) {
+      return res.status(400).json({ success: false, message: 'Mức giảm không hợp lệ.' });
+    }
+    if (loaiGiam === 'PHAN_TRAM' && giaTriGiam > 100) {
+      return res.status(400).json({ success: false, message: 'Mức giảm phần trăm không vượt quá 100%.' });
+    }
+    const minRequiredQuota = Math.max(1, Number(cur.SoSuatDaGiu || 0), Number(cur.SoSuatDaDung || 0));
+    if (!Number.isInteger(tongSoSuat) || tongSoSuat < minRequiredQuota) {
+      return res.status(400).json({
+        success: false,
+        message: `Tổng số lượng không được nhỏ hơn số lượng đang giữ / đã dùng (${minRequiredQuota}).`,
+      });
+    }
+
+    await pool
+      .request()
+      .input('cid', sql.Int, cid)
+      .input('code', sql.VarChar, maCode)
+      .input('ten', sql.NVarChar, tenUuDai)
+      .input('dieuKien', sql.NVarChar, moTaDieuKien)
+      .input('benTaiTro', sql.VarChar, benTaiTro)
+      .input('loaiGiam', sql.VarChar, loaiGiam)
+      .input('giaTri', sql.Int, giaTriGiam)
+      .input('toiDa', sql.Int, giamToiDa)
+      .input('tongSuat', sql.Int, tongSoSuat)
+      .input('giuGio', sql.Int, thoiGianGiuGio)
+      .input('ketThuc', sql.DateTime2, ketThucLuc)
+      .query(`
+        UPDATE CHUONGTRINHUUDAI
+        SET MaCode = @code,
+            TenUuDai = @ten,
+            MoTaDieuKien = @dieuKien,
+            BenTaiTro = @benTaiTro,
+            LoaiGiam = @loaiGiam,
+            GiaTriGiam = @giaTri,
+            GiamToiDa = @toiDa,
+            TongSoSuat = @tongSuat,
+            ThoiGianGiuGio = @giuGio,
+            KetThucLuc = @ketThuc,
+            NgayCapNhat = SYSUTCDATETIME()
+        WHERE MaUuDai = @cid
+      `);
+
+    if (Array.isArray(req.body.roomIds)) {
+      const nextRoomIds = [...new Set(req.body.roomIds.map((id) => parseInt(id, 10)).filter((n) => Number.isInteger(n) && n > 0))];
+      if (nextRoomIds.length === 0) {
+        return res.status(400).json({ success: false, message: 'Vui lòng giữ lại ít nhất một phòng trọ áp dụng mã giảm giá.' });
+      }
+      await pool.request().input('cid', sql.Int, cid).query('DELETE FROM UUDAITINDANG WHERE MaUuDai = @cid');
+      for (const rid of nextRoomIds) {
+        await pool
+          .request()
+          .input('cid', sql.Int, cid)
+          .input('rid', sql.Int, rid)
+          .query(`
+            INSERT INTO UUDAITINDANG (MaUuDai, MaTin, ChuTroDongY, NgayChuTroDongY, TrangThai)
+            VALUES (@cid, @rid, 1, SYSUTCDATETIME(), 'AP_DUNG')
+          `);
+      }
+    }
+
+    await appendVoucherAudit(pool, {
+      loaiDoiTuong: 'CHIEN_DICH',
+      maDoiTuong: cid,
+      trangThaiCu: cur.TrangThai,
+      trangThaiMoi: cur.TrangThai,
+      nguoiThucHien: req.user.userId,
+      lyDo: `Cập nhật thông tin & số lượng mã ${maCode} (tổng ${tongSoSuat}).`,
+    });
+
+    return res.json({ success: true, message: `Đã cập nhật mã giảm giá ${maCode} (tổng số lượng: ${tongSoSuat}).` });
+  } catch (err) {
+    if (err.number === 2627 || err.number === 2601) {
+      return res.status(409).json({ success: false, message: 'Mã code bị trùng với một chương trình khác.' });
+    }
+    console.error('[Admin Update Campaign Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Chưa cập nhật được mã giảm giá.' });
+  }
+});
+
+/**
+ * 18. PATCH /api/vouchers/admin/campaigns/:id/quota
+ * Quick grant/adjust slot quantity (+5, +10, or exact tongSoSuat).
+ */
+router.patch('/admin/campaigns/:id/quota', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
+  try {
+    const cid = parseInt(req.params.id, 10);
+    const delta = req.body.delta !== undefined ? parseInt(req.body.delta, 10) : null;
+    const exactQuota = req.body.tongSoSuat !== undefined ? parseInt(req.body.tongSoSuat, 10) : null;
+
+    const pool = await getPool();
+    const curRes = await pool.request().input('cid', sql.Int, cid).query('SELECT * FROM CHUONGTRINHUUDAI WHERE MaUuDai = @cid');
+    if (curRes.recordset.length === 0) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy mã giảm giá.' });
+    }
+    const cur = curRes.recordset[0];
+    const nextTotal = exactQuota !== null ? exactQuota : Number(cur.TongSoSuat || 0) + (delta || 0);
+    const minRequired = Math.max(1, Number(cur.SoSuatDaGiu || 0), Number(cur.SoSuatDaDung || 0));
+
+    if (!Number.isInteger(nextTotal) || nextTotal < minRequired) {
+      return res.status(400).json({
+        success: false,
+        message: `Số lượng cấp phải lớn hơn hoặc bằng số lượng đang giữ/đã dùng (${minRequired}).`,
+      });
+    }
+
+    await pool
+      .request()
+      .input('cid', sql.Int, cid)
+      .input('tong', sql.Int, nextTotal)
+      .query('UPDATE CHUONGTRINHUUDAI SET TongSoSuat = @tong, NgayCapNhat = SYSUTCDATETIME() WHERE MaUuDai = @cid');
+
+    await appendVoucherAudit(pool, {
+      loaiDoiTuong: 'CHIEN_DICH',
+      maDoiTuong: cid,
+      trangThaiCu: cur.TrangThai,
+      trangThaiMoi: cur.TrangThai,
+      nguoiThucHien: req.user.userId,
+      lyDo: `Cấp điều chỉnh tổng số lượng từ ${cur.TongSoSuat} lên ${nextTotal}.`,
+    });
+
+    return res.json({
+      success: true,
+      tongSoSuat: nextTotal,
+      message: `Đã cập nhật tổng số lượng của mã ${cur.MaCode} thành ${nextTotal}.`,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Chưa cấp thêm được số lượng.' });
+  }
+});
+
+/**
+ * 19. DELETE /api/vouchers/admin/campaigns/:id
+ * Deletes a voucher campaign if no active/confirmed claims exist; blocks if in active reconciliation.
+ */
+router.delete('/admin/campaigns/:id', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
+  try {
+    const cid = parseInt(req.params.id, 10);
+    const pool = await getPool();
+    const curRes = await pool.request().input('cid', sql.Int, cid).query('SELECT * FROM CHUONGTRINHUUDAI WHERE MaUuDai = @cid');
+    if (curRes.recordset.length === 0) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy mã giảm giá cần xóa.' });
+    }
+    const cur = curRes.recordset[0];
+
+    const activeClaims = await pool
+      .request()
+      .input('cid', sql.Int, cid)
+      .query(`
+        SELECT COUNT(*) AS cnt
+        FROM YEUCAUUUDAI
+        WHERE MaUuDai = @cid AND TrangThai IN ('DANG_GIU', 'CHO_DOI_SOAT', 'DA_DUNG', 'TRANH_CHAP')
+      `);
+
+    if ((activeClaims.recordset[0]?.cnt || 0) > 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'Mã này đang có người giữ hoặc đã đối soát sử dụng nên không xóa vĩnh viễn để lưu biên nhận. Bạn hãy bấm Tạm dừng chương trình.',
+      });
+    }
+
+    await pool.request().input('cid', sql.Int, cid).query('DELETE FROM YEUCAUUUDAI WHERE MaUuDai = @cid');
+    await pool.request().input('cid', sql.Int, cid).query('DELETE FROM UUDAITINDANG WHERE MaUuDai = @cid');
+    await pool.request().input('cid', sql.Int, cid).query('DELETE FROM CHUONGTRINHUUDAI WHERE MaUuDai = @cid');
+
+    await appendVoucherAudit(pool, {
+      loaiDoiTuong: 'CHIEN_DICH',
+      maDoiTuong: cid,
+      trangThaiCu: cur.TrangThai,
+      trangThaiMoi: 'DA_XOA',
+      nguoiThucHien: req.user.userId,
+      lyDo: `Quản trị viên xóa mã giảm giá ${cur.MaCode}.`,
+    });
+
+    return res.json({ success: true, message: `Đã xóa mã giảm giá ${cur.MaCode} khỏi hệ thống.` });
+  } catch (err) {
+    console.error('[Admin Delete Campaign Error]', err.message);
+    return res.status(500).json({ success: false, message: 'Chưa xóa được mã giảm giá.' });
   }
 });
 

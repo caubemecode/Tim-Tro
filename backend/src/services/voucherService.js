@@ -373,7 +373,7 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
 
     if (campaign.SoSuatDaGiu >= campaign.TongSoSuat) {
       await tx.rollback();
-      const err = new Error('Ưu đãi tháng đầu cho chương trình này đã hết suất. Bạn vẫn có thể liên hệ chủ trọ theo giá thông thường.');
+      const err = new Error('Mã giảm giá này đã hết số lượng phát hành. Bạn vẫn có thể liên hệ chủ trọ theo giá thông thường.');
       err.status = 409;
       err.code = 'VOUCHER_OUT_OF_SLOTS';
       throw err;
@@ -402,7 +402,7 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
 
     if (updSlot.rowsAffected[0] !== 1) {
       await tx.rollback();
-      const err = new Error('Suất ưu đãi cuối cùng vừa có người giữ. Bạn vẫn có thể liên hệ chủ trọ theo giá thông thường.');
+      const err = new Error('Lượt mã giảm giá cuối cùng vừa có người nhận. Bạn vẫn có thể liên hệ chủ trọ theo giá thông thường.');
       err.status = 409;
       err.code = 'VOUCHER_OUT_OF_SLOTS';
       throw err;

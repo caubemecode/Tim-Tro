@@ -22,6 +22,7 @@ import { useAuth, getRoleDisplayLabel } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { label: 'Tìm phòng', to: '/rooms' },
+  { label: 'Mã giảm giá', to: '/vouchers' },
   { label: 'Bản đồ', to: '/map' },
   { label: 'So sánh', to: '/compare' },
   { label: 'Ở ghép', to: '/roommates' },
@@ -177,7 +178,7 @@ export default function Header() {
                 type="search"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
-                placeholder="Tìm theo đường, khu vực hoặc trường..."
+                placeholder="Tìm trường ĐH, tên đường, quận hoặc tỉnh..."
                 className="flex-1 min-w-0 bg-transparent border-0 text-sm text-[#14201b] placeholder:text-[#6b766f] focus:outline-none focus:shadow-none"
               />
               <kbd className="hidden xl:inline-block font-mono text-[11px] text-[#6b766f] bg-white border border-[rgba(20,32,27,0.14)] rounded-md px-1.5 py-0.5">
@@ -344,7 +345,7 @@ export default function Header() {
 
       <div className="hidden lg:block bg-white border-b border-[rgba(20,32,27,0.09)]">
         <div className="ss-wrap h-[52px] flex items-center justify-between gap-4">
-          <nav className="flex items-center gap-1" aria-label="Điều hướng chính">
+          <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1" aria-label="Điều hướng chính">
             {NAV_ITEMS.map((item) => {
               const active = isActive(item.to, item.aliases);
               return (
@@ -352,10 +353,10 @@ export default function Header() {
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center h-9 px-3.5 rounded-full text-[14px] font-semibold transition-colors ${
+                  className={`inline-flex items-center justify-center h-9 px-4 rounded-full text-[14px] font-semibold tracking-[-0.01em] leading-none whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#c4f26a] text-[#14201b]'
-                      : 'text-[#4a5650] hover:text-[#14201b] hover:bg-[#f4f2ec]'
+                      : 'text-[#3b4741] hover:text-[#14201b] hover:bg-[#f4f2ec]'
                   }`}
                 >
                   {item.label}
@@ -364,18 +365,11 @@ export default function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-5 text-[13px] text-[#4a5650]">
-            <span className="inline-flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-[#0e3a2c]" />
-              <span>Hẹn xem phòng 07:00 – 21:00 hằng ngày</span>
+          <div className="hidden xl:flex items-center gap-4 text-[13px] text-[#4a5650] whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <Clock className="w-3.5 h-3.5 text-[#0e3a2c] shrink-0" />
+              <span>Hẹn xem phòng: 07:00 – 20:00</span>
             </span>
-            <Link
-              to="/rooms?hasVoucher=1"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#14201b] hover:underline underline-offset-4"
-            >
-              <Tag className="w-3.5 h-3.5 text-[#0e3a2c]" />
-              <span>Ưu đãi tháng đầu</span>
-            </Link>
           </div>
         </div>
       </div>

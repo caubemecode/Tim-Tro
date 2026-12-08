@@ -7,7 +7,7 @@ const router = express.Router();
 
 const BOOKING_RULES = {
   minHourVN: 7,
-  maxHourVN: 21,
+  maxHourVN: 20,
   minLeadHours: 2,
   maxAdvanceDays: 14,
   timezone: 'Asia/Ho_Chi_Minh',
@@ -35,7 +35,7 @@ function parseVietnamDateTime(dateStr, timeStr, nowDate = new Date()) {
   }
 
   if (hour < BOOKING_RULES.minHourVN || hour > BOOKING_RULES.maxHourVN || (hour === BOOKING_RULES.maxHourVN && minute > 0)) {
-    return { valid: false, message: 'Giờ hẹn xem phòng chỉ hỗ trợ từ 07:00 đến 21:00 (giờ Việt Nam).' };
+    return { valid: false, message: 'Giờ hẹn xem phòng chỉ hỗ trợ từ 07:00 đến 20:00 (giờ Việt Nam).' };
   }
 
   const utcDate = new Date(`${cleanDate}T${cleanTime}:00+07:00`);

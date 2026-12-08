@@ -19,13 +19,14 @@ import api from '../services/api';
 import { useAuth, getRoleDisplayLabel } from '../context/AuthContext';
 import { formatVndPrice } from '../components/rooms/RoomCard';
 import { GoogleLogoIcon, FacebookLogoIcon } from './LoginPage';
+import { VoucherCatalogSection } from './VouchersPage';
 
 const STATUS_LABELS = {
   DANG_GIU: { label: 'Chờ xác nhận thuê', cls: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.2)]' },
   CHO_DOI_SOAT: { label: 'Chờ bên còn lại xác nhận', cls: 'bg-[#ffe9a8]/55 text-[#9a5b00] border-[rgba(154,91,0,0.22)]' },
   DA_DUNG: { label: 'Đã áp dụng ưu đãi', cls: 'bg-[#eef8d9] text-[#0e3a2c] border-[rgba(14,58,44,0.18)]' },
   DA_HUY: { label: 'Đã hủy', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
-  HET_HAN: { label: 'Hết hạn giữ suất', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
+  HET_HAN: { label: 'Hết hạn giữ mã', cls: 'bg-[#ebe8df] text-[#4a5650] border-[rgba(20,32,27,0.1)]' },
   TRANH_CHAP: { label: 'Đang chờ quản trị kiểm tra', cls: 'bg-rose-50 text-rose-800 border-rose-200' },
 };
 
@@ -85,6 +86,7 @@ export default function ProfilePage() {
   const [disputeClaimId, setDisputeClaimId] = useState(null);
   const [disputeReason, setDisputeReason] = useState('');
 
+  const [landlordFullName, setLandlordFullName] = useState('');
   const [cccd, setCccd] = useState('');
   const [landlordPhone, setLandlordPhone] = useState('');
   const [houseAddress, setHouseAddress] = useState('');
@@ -108,6 +110,7 @@ export default function ProfilePage() {
       setTruongHoc(user.TruongHoc || '');
       setNganhHoc(user.NganhHoc || '');
       setSoCCCDProfile(user.SoCCCD || '');
+      setLandlordFullName(user.HoTen || '');
       setLandlordPhone(user.SoDienThoai || '');
     }
   }, [user]);
@@ -270,7 +273,7 @@ export default function ProfilePage() {
         loadWorkspaceData();
       }
     } catch (err) {
-      setTabFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa hủy được giữ suất.' });
+      setTabFeedback({ type: 'error', text: err.response?.data?.message || 'Chưa hủy được mã đã lưu.' });
     }
   };
 
@@ -327,6 +330,7 @@ export default function ProfilePage() {
     setUpgradeLoading(true);
     try {
       const res = await requestLandlord({
+        hoTenChuTro: landlordFullName.trim(),
         soCCCD: cccd.trim(),
         soDienThoaiLienHe: landlordPhone.trim(),
         diaChiNhaTro: houseAddress.trim(),
@@ -346,7 +350,7 @@ export default function ProfilePage() {
   };
 
   const tabs = [
-    ...(!isAdmin ? [{ id: 'vouchers', label: `Mã ưu đãi (${claims.length})`, icon: Tag }] : []),
+    ...(!isAdmin ? [{ id: 'vouchers', label: `Mã giảm giá (${claims.length})`, icon: Tag }] : []),
     ...(!isAdmin ? [{ id: 'appointments', label: `Lịch xem (${appointments.length})`, icon: Calendar }] : []),
     { id: 'saved', label: `Đã lưu (${savedRooms.length})`, icon: Heart },
     { id: 'messages', label: `Tin nhắn (${conversations.length})`, icon: MessageSquare },
@@ -414,147 +418,152 @@ export default function ProfilePage() {
       )}
 
       {activeTab === 'vouchers' && (
-        <div className="space-y-4">
-          {claims.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-8 text-center space-y-3">
-              <p className="text-sm font-semibold text-[#14201b]">Bạn chưa giữ mã ưu đãi tháng đầu nào.</p>
-              <Link to="/rooms?hasVoucher=1" className="inline-block px-4 py-2 rounded-xl bg-[#0e3a2c] text-white text-xs font-semibold">
-                Tìm phòng có ưu đãi tháng đầu
-              </Link>
-            </div>
-          ) : (
-            claims.map((c) => {
-              const st = STATUS_LABELS[c.TrangThai] || { label: c.TrangThai, cls: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' };
-              const canConfirm = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai) && !c.NguoiThueXacNhanLuc;
-              const canDispute = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai);
-              const canCancel = c.TrangThai === 'DANG_GIU' && !c.ChuTroXacNhanLuc && !c.NguoiThueXacNhanLuc;
+        <div className="space-y-6">
+          {claims.length > 0 && (
+            <div className="space-y-3">
+              <h2 className="font-display font-bold text-base text-[#14201b]">
+                Mã giảm giá bạn đã lưu ({claims.length})
+              </h2>
+              {claims.map((c) => {
+                const st = STATUS_LABELS[c.TrangThai] || { label: c.TrangThai, cls: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' };
+                const canConfirm = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai) && !c.NguoiThueXacNhanLuc;
+                const canDispute = ['DANG_GIU', 'CHO_DOI_SOAT'].includes(c.TrangThai);
+                const canCancel = c.TrangThai === 'DANG_GIU' && !c.ChuTroXacNhanLuc && !c.NguoiThueXacNhanLuc;
 
-              return (
-                <div key={c.MaYeuCau} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3.5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-[#0e3a2c]">{c.MaThamChieu}</span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.cls}`}>
-                          {st.label}
+                return (
+                  <div key={c.MaYeuCau} className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-5 space-y-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-bold text-sm text-[#0e3a2c]">{c.MaThamChieu}</span>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.cls}`}>
+                            {st.label}
+                          </span>
+                        </div>
+                        <Link to={`/rooms/${c.MaTin}`} className="font-bold text-base text-[#14201b] hover:text-[#0e3a2c] mt-1 block">
+                          #{c.MaTin} · {c.TenPhong}
+                        </Link>
+                        <p className="text-xs text-[#6b766f]">Chủ trọ: {c.TenChuTro} · Kỳ áp dụng: {c.KyApDung}</p>
+                      </div>
+                      <div className="text-left sm:text-right text-xs">
+                        <span className="text-[#6b766f] block">Hạn giữ mã</span>
+                        <strong className="text-[#14201b]">
+                          {c.HetHanGiuLuc ? new Date(c.HetHanGiuLuc).toLocaleString('vi-VN') : '—'}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-[#f4f2ec] p-3.5 rounded-xl border border-[rgba(20,32,27,0.1)] text-xs">
+                      <div>
+                        <span className="text-[#6b766f] block">Giá thuê gốc (đã chốt)</span>
+                        <strong className="font-mono text-[#14201b]">{formatVndPrice(c.GiaThueGoc)}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#6b766f] block">Giảm tháng đầu</span>
+                        <strong className="font-mono text-[#0e3a2c]">-{formatVndPrice(c.SoTienGiam)}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#6b766f] block">Tiền thuê tháng đầu</span>
+                        <strong className="font-mono text-[#0e3a2c]">{formatVndPrice(c.GiaThueThangDau)}</strong>
+                      </div>
+                      <div>
+                        <span className="text-[#6b766f] block">Xác nhận hai bên</span>
+                        <span className="text-[#14201b]">
+                          Chủ: {c.ChuTroXacNhanLuc ? 'Đã xác nhận' : 'Chưa'} · Bạn: {c.NguoiThueXacNhanLuc ? 'Đã xác nhận' : 'Chưa'}
                         </span>
                       </div>
-                      <Link to={`/rooms/${c.MaTin}`} className="font-bold text-base text-[#14201b] hover:text-[#0e3a2c] mt-1 block">
-                        #{c.MaTin} · {c.TenPhong}
-                      </Link>
-                      <p className="text-xs text-[#6b766f]">Chủ trọ: {c.TenChuTro} · Kỳ áp dụng: {c.KyApDung}</p>
                     </div>
-                    <div className="text-left sm:text-right text-xs">
-                      <span className="text-[#6b766f] block">Hạn giữ suất</span>
-                      <strong className="text-[#14201b]">
-                        {c.HetHanGiuLuc ? new Date(c.HetHanGiuLuc).toLocaleString('vi-VN') : '—'}
-                      </strong>
-                    </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-[#f4f2ec] p-3.5 rounded-xl border border-[rgba(20,32,27,0.1)] text-xs">
-                    <div>
-                      <span className="text-[#6b766f] block">Giá thuê gốc (đã chốt)</span>
-                      <strong className="font-mono text-[#14201b]">{formatVndPrice(c.GiaThueGoc)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[#6b766f] block">Giảm tháng đầu</span>
-                      <strong className="font-mono text-[#0e3a2c]">-{formatVndPrice(c.SoTienGiam)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[#6b766f] block">Tiền thuê tháng đầu</span>
-                      <strong className="font-mono text-[#0e3a2c]">{formatVndPrice(c.GiaThueThangDau)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[#6b766f] block">Xác nhận hai bên</span>
-                      <span className="text-[#14201b]">
-                        Chủ: {c.ChuTroXacNhanLuc ? 'Đã xác nhận' : 'Chưa'} · Bạn: {c.NguoiThueXacNhanLuc ? 'Đã xác nhận' : 'Chưa'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {c.TrangThai === 'DA_DUNG' && (
-                    <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-xs text-[#0e3a2c] flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#0e3a2c]" />
-                      <span>
-                        <strong>Biên nhận đối chiếu:</strong> Hai bên đã xác nhận mức giảm {formatVndPrice(c.SoTienGiam)} cho {c.KyApDung}. Đây là biên nhận đối chiếu ưu đãi, không phải chứng từ chuyển tiền trực tuyến.
-                      </span>
-                    </div>
-                  )}
-
-                  {c.TrangThai === 'TRANH_CHAP' && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
-                      <strong>Lý do tranh chấp:</strong> {c.LyDoTranhChap}
-                    </div>
-                  )}
-
-                  {c.KetQuaXuLyQuanTri && (
-                    <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs text-[#14201b]">
-                      <strong>Kết quả xử lý quản trị:</strong> {c.KetQuaXuLyQuanTri}
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {canConfirm && (
-                      <button
-                        type="button"
-                        onClick={() => handleConfirmVoucher(c)}
-                        className="px-4 py-2 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white text-xs font-semibold"
-                      >
-                        Xác nhận đã giảm {formatVndPrice(c.SoTienGiam)}
-                      </button>
-                    )}
-                    {canDispute && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDisputeClaimId(c.MaYeuCau);
-                          setDisputeReason('');
-                        }}
-                        className="px-3.5 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold"
-                      >
-                        Số tiền chưa đúng
-                      </button>
-                    )}
-                    {canCancel && (
-                      <button
-                        type="button"
-                        onClick={() => handleCancelVoucher(c.MaYeuCau)}
-                        className="px-3.5 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] hover:bg-[#f4f2ec] text-xs font-semibold"
-                      >
-                        Hủy giữ suất
-                      </button>
-                    )}
-                  </div>
-
-                  {disputeClaimId === c.MaYeuCau && (
-                    <form onSubmit={handleSubmitDispute} className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2.5 text-xs">
-                      <label className="block font-semibold text-rose-900">
-                        Mô tả chênh lệch số tiền thực tế để quản trị viên kiểm tra:
-                      </label>
-                      <textarea
-                        rows={2}
-                        required
-                        minLength={5}
-                        value={disputeReason}
-                        onChange={(e) => setDisputeReason(e.target.value)}
-                        placeholder="Ví dụ: Chủ trọ chỉ giảm 150.000 đ thay vì 300.000 đ như phiếu cam kết..."
-                        className="w-full p-2.5 rounded-xl border border-rose-300 bg-white"
-                      />
-                      <div className="flex gap-2">
-                        <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-rose-700 text-white font-semibold">
-                          Gửi tranh chấp
-                        </button>
-                        <button type="button" onClick={() => setDisputeClaimId(null)} className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b]">
-                          Đóng
-                        </button>
+                    {c.TrangThai === 'DA_DUNG' && (
+                      <div className="p-3 rounded-xl bg-[#eef8d9] border border-[rgba(14,58,44,0.18)] text-xs text-[#0e3a2c] flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#0e3a2c]" />
+                        <span>
+                          <strong>Biên nhận đối chiếu:</strong> Hai bên đã xác nhận mức giảm {formatVndPrice(c.SoTienGiam)} cho {c.KyApDung}. Đây là biên nhận đối chiếu ưu đãi, không phải chứng từ chuyển tiền trực tuyến.
+                        </span>
                       </div>
-                    </form>
-                  )}
-                </div>
-              );
-            })
+                    )}
+
+                    {c.TrangThai === 'TRANH_CHAP' && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+                        <strong>Lý do tranh chấp:</strong> {c.LyDoTranhChap}
+                      </div>
+                    )}
+
+                    {c.KetQuaXuLyQuanTri && (
+                      <div className="p-3 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] text-xs text-[#14201b]">
+                        <strong>Kết quả xử lý quản trị:</strong> {c.KetQuaXuLyQuanTri}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {canConfirm && (
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmVoucher(c)}
+                          className="px-4 py-2 rounded-xl bg-[#0e3a2c] hover:bg-[#17503e] text-white text-xs font-semibold"
+                        >
+                          Xác nhận đã giảm {formatVndPrice(c.SoTienGiam)}
+                        </button>
+                      )}
+                      {canDispute && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDisputeClaimId(c.MaYeuCau);
+                            setDisputeReason('');
+                          }}
+                          className="px-3.5 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold"
+                        >
+                          Số tiền chưa đúng
+                        </button>
+                      )}
+                      {canCancel && (
+                        <button
+                          type="button"
+                          onClick={() => handleCancelVoucher(c.MaYeuCau)}
+                          className="px-3.5 py-2 rounded-xl border border-[rgba(20,32,27,0.18)] text-[#14201b] hover:bg-[#f4f2ec] text-xs font-semibold"
+                        >
+                          Hủy giữ mã
+                        </button>
+                      )}
+                    </div>
+
+                    {disputeClaimId === c.MaYeuCau && (
+                      <form onSubmit={handleSubmitDispute} className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2.5 text-xs">
+                        <label className="block font-semibold text-rose-900">
+                          Mô tả chênh lệch số tiền thực tế để quản trị viên kiểm tra:
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          minLength={5}
+                          value={disputeReason}
+                          onChange={(e) => setDisputeReason(e.target.value)}
+                          placeholder="Ví dụ: Chủ trọ chỉ giảm 150.000 đ thay vì 300.000 đ như phiếu cam kết..."
+                          className="w-full p-2.5 rounded-xl border border-rose-300 bg-white"
+                        />
+                        <div className="flex gap-2">
+                          <button type="submit" className="px-3.5 py-1.5 rounded-lg bg-rose-700 text-white font-semibold">
+                            Gửi tranh chấp
+                          </button>
+                          <button type="button" onClick={() => setDisputeClaimId(null)} className="px-3 py-1.5 rounded-lg border border-[rgba(20,32,27,0.18)] bg-white text-[#14201b]">
+                            Đóng
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           )}
+
+          <div className="space-y-3">
+            <h2 className="font-display font-bold text-base sm:text-lg text-[#14201b]">
+              Danh sách mã giảm giá đang mở
+            </h2>
+            <VoucherCatalogSection embedded />
+          </div>
         </div>
       )}
 
@@ -686,6 +695,12 @@ export default function ProfilePage() {
           </div>
 
           <div className="md:col-span-8 flex flex-col">
+            <div className="px-4 py-2 bg-[#ffe9a8]/55 border-b border-[rgba(154,91,0,0.18)] text-[11px] text-[#14201b] flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span>
+                SafeStay không thu tiền cọc hay phí giữ phòng qua tin nhắn. Chỉ đặt cọc sau khi đã đến xem phòng và kiểm tra giấy tờ trực tiếp.
+              </span>
+            </div>
             {activeConvId ? (
               <>
                 <div className="flex-1 p-4 space-y-2.5 overflow-y-auto max-h-[340px]">
@@ -916,6 +931,11 @@ export default function ProfilePage() {
                     : 'Bị từ chối'}
                 </strong>
               </p>
+              {landlordRequest.HoTenChuTro && (
+                <p className="text-[#4a5650]">
+                  Họ và tên đăng ký: <strong className="text-[#14201b]">{landlordRequest.HoTenChuTro}</strong>
+                </p>
+              )}
               {landlordRequest.LyDoTuChoi && <p className="text-rose-700">Lý do: {landlordRequest.LyDoTuChoi}</p>}
               <button type="button" onClick={refreshUser} className="text-xs font-semibold text-[#0e3a2c] hover:underline pt-1">
                 Kiểm tra lại trạng thái
@@ -931,6 +951,22 @@ export default function ProfilePage() {
 
           {landlordRequest?.TrangThai !== 'CHO_DUYET' && (
             <form onSubmit={handleSubmitLandlordUpgrade} className="space-y-3.5 text-xs sm:text-sm">
+              <div>
+                <label htmlFor="up-fullname" className="block font-medium text-[#14201b] mb-1">
+                  Họ và tên chủ trọ (theo CCCD)
+                </label>
+                <input
+                  id="up-fullname"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  value={landlordFullName}
+                  onChange={(e) => setLandlordFullName(e.target.value)}
+                  placeholder="Nhập đầy đủ họ và tên trên thẻ CCCD..."
+                  className="w-full h-10 px-3 rounded-xl border border-[rgba(20,32,27,0.18)]"
+                />
+              </div>
               <div>
                 <label htmlFor="up-cccd" className="block font-medium text-[#14201b] mb-1">
                   Số CCCD chính chủ (9–12 chữ số)

@@ -183,7 +183,7 @@ scripts\chay-test.bat
 ## Tài liệu dự án & Tài liệu tham khảo (Trường Đại học Công nghiệp Hà Nội — HaUI)
 
 ### 1. Tài liệu học tập và hướng dẫn đồ án Trường ĐH Công nghiệp Hà Nội (HaUI)
-- Đề cương và hướng dẫn thực hiện Bài tập lớn / Đồ án chuyên ngành Kỹ thuật phần mềm — Khoa Công nghệ thông tin, Trường Đại học Công nghiệp Hà Nội ([haui.edu.vn](https://www.haui.edu.vn) · [fit-haui.edu.vn](https://fit-haui.edu.vn)).
+- Đề cương và hướng dẫn thực hiện Bài tập lớn / Đồ án chuyên ngành Kỹ thuật phần mềm — Khoa Công nghệ thông tin,Đại học Công nghiệp Hà Nội ([haui.edu.vn](https://www.haui.edu.vn) · [fit-haui.edu.vn](https://fit-haui.edu.vn)).
 - Tài liệu học phần *Phân tích thiết kế hệ thống*, *Công nghệ phần mềm* và *Hệ quản trị cơ sở dữ liệu SQL Server* — Khoa CNTT, Trường Đại học Công nghiệp Hà Nội (HaUI).
 - Báo cáo thuyết minh hệ thống đính kèm trong kho mã nguồn: [BaoCao_SafeStay.docx](BaoCao_SafeStay.docx) (trình bày kiến trúc RAG áp dụng trong hệ thống, thiết kế hệ thống phần mềm và cài đặt thử nghiệm).
 
@@ -202,4 +202,4 @@ scripts\chay-test.bat
 
 ---
 
-**Tác giả: NDK** (Nguyễn Duy Khánh — Khoa Công nghệ thông tin, Trường Đại học Công nghiệp Hà Nội - HaUI)
+** NDK**

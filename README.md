@@ -19,7 +19,7 @@ Hệ thống tập trung vào tính minh bạch chi phí và an toàn thực t�
 - **Giao diện (Frontend)**: React 18, Vite, Tailwind CSS, React Router, Leaflet / OpenStreetMap, Recharts, Socket.IO Client.
 - **Máy chủ (Backend)**: Node.js, Express, `mssql`, JSON Web Token (JWT), `bcryptjs`, Socket.IO, Multer, Nodemailer.
 - **Cơ sở dữ liệu**: Microsoft SQL Server 2022 (`Collation: Vietnamese_CI_AS`).
-- **Tích hợp mô hình ngôn ngữ**: Google Gemini API (`gemini-2.5-flash`, dự phòng `gemini-2.0-flash`).
+- **Tích hợp mô hình ngôn ngữ**: Google Gemini API (`gemini-2.5-flash`, dự phòng `gemini-2.0-flash`),.
 
 ## Cấu trúc thư mục
 

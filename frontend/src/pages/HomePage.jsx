@@ -78,6 +78,7 @@ function CostRow({ label, hint, value, strong = false, muted = false }) {
   );
 }
 
+// Trang chủ tìm kiếm theo 3 miền và dự toán chi phí
 export default function HomePage() {
   const navigate = useNavigate();
   const { isLandlord, isAuthenticated } = useAuth();
@@ -87,20 +88,17 @@ export default function HomePage() {
   const [roomsError, setRoomsError] = useState('');
   const [universities, setUniversities] = useState([]);
 
-  // Hero search state
   const [heroRegion, setHeroRegion] = useState('');
   const [universityId, setUniversityId] = useState('all');
   const [maxPrice, setMaxPrice] = useState('');
   const [keyword, setKeyword] = useState('');
   const [onlyVoucher, setOnlyVoucher] = useState(false);
 
-  // 3-Region University Explorer state
   const [explorerRegion, setExplorerRegion] = useState('BAC');
   const [uniQuery, setUniQuery] = useState('');
   const [showOnlyBoarding, setShowOnlyBoarding] = useState(false);
   const [selectedBoardingUni, setSelectedBoardingUni] = useState(null);
 
-  // Rooms Grid tab
   const [roomTab, setRoomTab] = useState('all');
   const [openFaq, setOpenFaq] = useState(0);
   const [heroImgBroken, setHeroImgBroken] = useState(false);
@@ -189,7 +187,6 @@ export default function HomePage() {
 
   return (
     <div className="bg-white text-[#14201b]">
-      {/* 1. SPLIT HERO WITH 3-REGION UNIVERSITY SEARCH */}
       <section className="ss-wrap pt-5 sm:pt-6" aria-labelledby="home-title">
         <div className="ss-hero-enter rounded-[28px] bg-[#f6f4ee] border border-[rgba(20,32,27,0.08)] p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between gap-6 px-1 sm:px-3 lg:py-4">
@@ -354,7 +351,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. TRA CỨU THEO TRƯỜNG ĐẠI HỌC 3 MIỀN BẮC - TRUNG - NAM (CÓ QUY ĐỊNH NỘI TRÚ QUÂN SỰ) */}
       <section className="ss-wrap pt-14 sm:pt-16 space-y-5" aria-labelledby="home-uni-directory">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
@@ -484,7 +480,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. DANH SÁCH PHÒNG ĐANG CÒN TRỐNG 3 MIỀN */}
       <section className="ss-wrap pt-14 sm:pt-16 space-y-6" aria-labelledby="home-rooms">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -559,7 +554,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. PHÂN LOẠI NHU CẦU THUÊ PHỔ BIẾN */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-quick">
         <h2 id="home-quick" className="font-display font-bold text-[clamp(26px,3vw,36px)] text-[#14201b]">
           Chọn nhanh theo loại hình chỗ ở
@@ -587,7 +581,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. BẢNG BÓC TÁCH CHI PHÍ MẪU */}
       {cost && comp && (
         <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-cost">
           <div className="rounded-[28px] bg-[#e3efe8] p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -655,7 +648,6 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 6. DUO ƯU ĐÃI & DÀNH CHO CHỦ NHÀ */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-label="Ưu đãi và đăng tin">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="rounded-[28px] bg-[#f6f4ee] border border-[rgba(20,32,27,0.08)] p-6 sm:p-9 flex flex-col justify-between gap-7">
@@ -712,7 +704,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. FAQ */}
       <section className="ss-wrap pt-16 sm:pt-20" aria-labelledby="home-faq">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">

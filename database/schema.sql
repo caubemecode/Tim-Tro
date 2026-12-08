@@ -1,13 +1,7 @@
--- =====================================================================
--- SAFESTAY SYSTEM - COMPLETE SCHEMA DEFINITION
--- Description: DDL script creating all core and extended relational tables
--- RDBMS: Microsoft SQL Server 2022
--- =====================================================================
-
 USE [SafeStay];
 GO
 
--- 1. BẢNG NGƯỜI DÙNG (Tài khoản gốc của hệ thống)
+-- BẢNG NGƯỜI DÙNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'NGUOIDUNG')
 BEGIN
     CREATE TABLE [dbo].[NGUOIDUNG] (
@@ -15,7 +9,7 @@ BEGIN
         [HoTen] NVARCHAR(100) NOT NULL,
         [Email] VARCHAR(100) NOT NULL CONSTRAINT UQ_NGUOIDUNG_Email UNIQUE,
         [SoDienThoai] VARCHAR(20) NULL,
-        [MatKhauHash] VARCHAR(255) NULL, -- Có thể null nếu đăng nhập hoàn toàn bằng OAuth/Passkey
+        [MatKhauHash] VARCHAR(255) NULL,
         [VaiTro] VARCHAR(20) NOT NULL DEFAULT 'SINHVIEN' 
             CONSTRAINT CK_NGUOIDUNG_VaiTro CHECK ([VaiTro] IN ('KHACH', 'SINHVIEN', 'CHUTRO', 'QUANTRIVIEN')),
         [LoaiHoSo] VARCHAR(20) DEFAULT 'SINHVIEN'
@@ -32,7 +26,7 @@ BEGIN
 END
 GO
 
--- 2. BẢNG SINH VIÊN (Mở rộng cho người tìm thuê là sinh viên)
+-- BẢNG SINH VIÊN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'SINHVIEN')
 BEGIN
     CREATE TABLE [dbo].[SINHVIEN] (
@@ -49,7 +43,7 @@ BEGIN
 END
 GO
 
--- 3. BẢNG CHỦ TRỌ (Mở rộng cho chủ nhà trọ)
+-- BẢNG CHỦ TRỌ
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CHUTRO')
 BEGIN
     CREATE TABLE [dbo].[CHUTRO] (
@@ -68,7 +62,7 @@ BEGIN
 END
 GO
 
--- 4. BẢNG QUẢN TRỊ VIÊN
+-- BẢNG QUẢN TRỊ VIÊN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'QUANTRIVIEN')
 BEGIN
     CREATE TABLE [dbo].[QUANTRIVIEN] (
@@ -80,7 +74,7 @@ BEGIN
 END
 GO
 
--- 5. BẢNG MÃ OTP (Xác thực đăng ký, quên mật khẩu)
+-- BẢNG MÃ OTP
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'MAOTP')
 BEGIN
     CREATE TABLE [dbo].[MAOTP] (
@@ -98,7 +92,7 @@ BEGIN
 END
 GO
 
--- 6. BẢNG YÊU CẦU XÁC MINH (Chủ trọ, Sinh viên gửi tài liệu xác minh cho Admin)
+-- BẢNG YÊU CẦU XÁC MINH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'YEUCAUXACMINH')
 BEGIN
     CREATE TABLE [dbo].[YEUCAUXACMINH] (
@@ -118,7 +112,7 @@ BEGIN
 END
 GO
 
--- 7. BẢNG KHU VỰC
+-- BẢNG KHU VỰC
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHUVUC')
 BEGIN
     CREATE TABLE [dbo].[KHUVUC] (
@@ -131,7 +125,7 @@ BEGIN
 END
 GO
 
--- 8. BẢNG TRƯỜNG ĐẠI HỌC (Trung tâm tính năng tìm trọ theo trường)
+-- BẢNG TRƯỜNG ĐẠI HỌC
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TRUONGDAIHOC')
 BEGIN
     CREATE TABLE [dbo].[TRUONGDAIHOC] (
@@ -149,7 +143,7 @@ BEGIN
 END
 GO
 
--- 9. BẢNG LOẠI PHÒNG
+-- BẢNG LOẠI PHÒNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LOAIPHONG')
 BEGIN
     CREATE TABLE [dbo].[LOAIPHONG] (
@@ -161,7 +155,7 @@ BEGIN
 END
 GO
 
--- 10. BẢNG TIỆN ÍCH
+-- BẢNG TIỆN ÍCH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TIENICH')
 BEGIN
     CREATE TABLE [dbo].[TIENICH] (
@@ -173,7 +167,7 @@ BEGIN
 END
 GO
 
--- 11. BẢNG TIN ĐĂNG PHÒNG TRỌ
+-- BẢNG TIN ĐĂNG PHÒNG TRỌ
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINDANG')
 BEGIN
     CREATE TABLE [dbo].[TINDANG] (
@@ -214,7 +208,7 @@ BEGIN
 END
 GO
 
--- 12. BẢNG QUAN HỆ TIN ĐĂNG - TIỆN ÍCH
+-- BẢNG QUAN HỆ TIN ĐĂNG - TIỆN ÍCH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINDANG_TIENICH')
 BEGIN
     CREATE TABLE [dbo].[TINDANG_TIENICH] (
@@ -226,7 +220,7 @@ BEGIN
 END
 GO
 
--- 13. BẢNG HÌNH ẢNH TIN ĐĂNG (3 - 10 ảnh / phòng)
+-- BẢNG HÌNH ẢNH TIN ĐĂNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HINHANHTIN')
 BEGIN
     CREATE TABLE [dbo].[HINHANHTIN] (
@@ -240,7 +234,7 @@ BEGIN
 END
 GO
 
--- 14. BẢNG PHÒNG YÊU THÍCH
+-- BẢNG PHÒNG YÊU THÍCH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHONGYEUTHICH')
 BEGIN
     CREATE TABLE [dbo].[PHONGYEUTHICH] (
@@ -253,7 +247,7 @@ BEGIN
 END
 GO
 
--- 15. BẢNG BỘ LỌC ĐÃ LƯU
+-- BẢNG BỘ LỌC ĐÃ LƯU
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'BOLOCDALUU')
 BEGIN
     CREATE TABLE [dbo].[BOLOCDALUU] (
@@ -267,7 +261,7 @@ BEGIN
 END
 GO
 
--- 16. BẢNG LỊCH XEM PHÒNG
+-- BẢNG LỊCH XEM PHÒNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LICHXEMPHONG')
 BEGIN
     CREATE TABLE [dbo].[LICHXEMPHONG] (
@@ -290,7 +284,7 @@ BEGIN
 END
 GO
 
--- 17. BẢNG ĐÁNH GIÁ PHÒNG TRỌ
+-- BẢNG ĐÁNH GIÁ PHÒNG TRỌ
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'DANHGIA')
 BEGIN
     CREATE TABLE [dbo].[DANHGIA] (
@@ -307,7 +301,7 @@ BEGIN
 END
 GO
 
--- 18. BẢNG HỒ SƠ Ở GHÉP
+-- BẢNG HỒ SƠ Ở GHÉP
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HOSOOGHEP')
 BEGIN
     CREATE TABLE [dbo].[HOSOOGHEP] (
@@ -334,7 +328,7 @@ BEGIN
 END
 GO
 
--- 19. BẢNG LỜI MỜI KẾT NỐI Ở GHÉP
+-- BẢNG LỜI MỜI KẾT NỐI Ở GHÉP
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LOIMOIKETNOI')
 BEGIN
     CREATE TABLE [dbo].[LOIMOIKETNOI] (
@@ -353,7 +347,7 @@ BEGIN
 END
 GO
 
--- 20. BẢNG CUỘC TRÒ CHUYỆN (Nhắn tin thời gian thực)
+-- BẢNG CUỘC TRÒ CHUYỆN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CUOCTROCHUYEN')
 BEGIN
     CREATE TABLE [dbo].[CUOCTROCHUYEN] (
@@ -369,7 +363,7 @@ BEGIN
 END
 GO
 
--- 21. BẢNG THÀNH VIÊN CUỘC TRÒ CHUYỆN
+-- BẢNG THÀNH VIÊN CUỘC TRÒ CHUYỆN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'THANHVIENCUOCTROCHUYEN')
 BEGIN
     CREATE TABLE [dbo].[THANHVIENCUOCTROCHUYEN] (
@@ -382,7 +376,7 @@ BEGIN
 END
 GO
 
--- 22. BẢNG TIN NHẮN TRONG CUỘC TRÒ CHUYỆN
+-- BẢNG TIN NHẮN TRONG CUỘC TRÒ CHUYỆN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINNHAN')
 BEGIN
     CREATE TABLE [dbo].[TINNHAN] (
@@ -398,7 +392,7 @@ BEGIN
 END
 GO
 
--- 23. BẢNG PHIÊN CHATBOT AI
+-- BẢNG PHIÊN CHATBOT AI
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHIENCHATBOT')
 BEGIN
     CREATE TABLE [dbo].[PHIENCHATBOT] (
@@ -412,7 +406,7 @@ BEGIN
 END
 GO
 
--- 24. BẢNG TIN NHẮN CHATBOT AI
+-- BẢNG TIN NHẮN CHATBOT AI
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TINNHANCHATBOT')
 BEGIN
     CREATE TABLE [dbo].[TINNHANCHATBOT] (
@@ -421,14 +415,14 @@ BEGIN
         [VaiTro] VARCHAR(20) NOT NULL
             CONSTRAINT CK_TNCB_VaiTro CHECK ([VaiTro] IN ('user', 'assistant', 'system')),
         [NoiDung] NVARCHAR(MAX) NOT NULL,
-        [DuLieuDinhKem] NVARCHAR(MAX) NULL, -- JSON lưu danh sách mã phòng trích xuất hoặc tiêu chí lọc
+        [DuLieuDinhKem] NVARCHAR(MAX) NULL,
         [NgayTao] DATETIME NOT NULL DEFAULT GETDATE()
     );
     PRINT N'>> Created table TINNHANCHATBOT';
 END
 GO
 
--- 25. BẢNG KHO TRI THỨC AI (RAG / Cung cấp kiến thức thuê trọ an toàn cho Gemini)
+-- BẢNG KHO TRI THỨC AI
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHOTRITHUC')
 BEGIN
     CREATE TABLE [dbo].[KHOTRITHUC] (
@@ -444,7 +438,7 @@ BEGIN
 END
 GO
 
--- 26. BẢNG CẤU HÌNH HỆ THỐNG
+-- BẢNG CẤU HÌNH HỆ THỐNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CAUHINHHETHONG')
 BEGIN
     CREATE TABLE [dbo].[CAUHINHHETHONG] (
@@ -456,7 +450,7 @@ BEGIN
 END
 GO
 
--- 27. BẢNG BÁO CÁO VI PHẠM
+-- BẢNG BÁO CÁO VI PHẠM
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'BAOCAOVIPHAM')
 BEGIN
     CREATE TABLE [dbo].[BAOCAOVIPHAM] (
@@ -478,7 +472,7 @@ BEGIN
 END
 GO
 
--- 28. BẢNG THÔNG BÁO
+-- BẢNG THÔNG BÁO
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'THONGBAO')
 BEGIN
     CREATE TABLE [dbo].[THONGBAO] (
@@ -495,7 +489,6 @@ BEGIN
 END
 GO
 
--- 29. BẢNG NHẬT KÝ HỆ THỐNG (Audit Log)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'NHATKYHETHONG')
 BEGIN
     CREATE TABLE [dbo].[NHATKYHETHONG] (
@@ -511,7 +504,7 @@ BEGIN
 END
 GO
 
--- 30. BẢNG AUTH PROVIDERS (Google / Facebook OAuth)
+-- BẢNG AUTH PROVIDERS
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'AUTH_PROVIDERS')
 BEGIN
     CREATE TABLE [dbo].[AUTH_PROVIDERS] (
@@ -527,7 +520,7 @@ BEGIN
 END
 GO
 
--- 31. BẢNG WEBAUTHN CREDENTIALS (Passkeys: Vân tay / FaceID)
+-- BẢNG WEBAUTHN CREDENTIALS
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'WEBAUTHN_CREDENTIALS')
 BEGIN
     CREATE TABLE [dbo].[WEBAUTHN_CREDENTIALS] (
@@ -543,7 +536,7 @@ BEGIN
 END
 GO
 
--- 32. BẢNG ĐIỂM / KHU VỰC CẢNH BÁO NGẬP LỤT
+-- BẢNG ĐIỂM / KHU VỰC CẢNH BÁO NGẬP LỤT
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'KHUYENVUNGNGAP')
 BEGIN
     CREATE TABLE [dbo].[KHUYENVUNGNGAP] (
@@ -564,7 +557,7 @@ BEGIN
 END
 GO
 
--- 33. BẢNG PHẢN ÁNH CỘNG ĐỒNG (Hỗ trợ ẩn danh 48h & phản ánh dài hạn)
+-- BẢNG PHẢN ÁNH CỘNG ĐỒNG
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'PHANANHCONGDONG')
 BEGIN
     CREATE TABLE [dbo].[PHANANHCONGDONG] (
@@ -579,7 +572,7 @@ BEGIN
         [KinhDo] FLOAT NULL,
         [DiaChi] NVARCHAR(300) NULL,
         [LaAnDanh] BIT NOT NULL DEFAULT 0,
-        [HetHanLuc] DATETIME NULL, -- Dùng cho phản ánh ẩn danh hết hạn sau 48h
+        [HetHanLuc] DATETIME NULL,
         [TrangThai] VARCHAR(20) NOT NULL DEFAULT 'DA_DUYET'
             CONSTRAINT CK_PHANANH_TrangThai CHECK ([TrangThai] IN ('CHO_DUYET', 'DA_DUYET', 'BI_TU_CHOI', 'HET_HAN')),
         [DoTinCay] VARCHAR(20) NOT NULL DEFAULT 'CHUA_XAC_MINH'
@@ -591,7 +584,7 @@ BEGIN
 END
 GO
 
--- 34. BẢNG HÌNH ẢNH MINH CHỨNG PHẢN ÁNH
+-- BẢNG HÌNH ẢNH MINH CHỨNG PHẢN ÁNH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HINHANHPHANANH')
 BEGIN
     CREATE TABLE [dbo].[HINHANHPHANANH] (
@@ -604,7 +597,7 @@ BEGIN
 END
 GO
 
--- 35. BẢNG XÁC NHẬN PHẢN ÁNH (Upvote / Downvote từ cộng đồng)
+-- BẢNG XÁC NHẬN PHẢN ÁNH
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'XACNHANPHANANH')
 BEGIN
     CREATE TABLE [dbo].[XACNHANPHANANH] (
@@ -619,7 +612,7 @@ BEGIN
 END
 GO
 
--- 36. BẢNG ĐẶT CỌC (Phân hệ mở rộng)
+-- BẢNG ĐẶT CỌC
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'DATCOC')
 BEGIN
     CREATE TABLE [dbo].[DATCOC] (
@@ -639,7 +632,7 @@ BEGIN
 END
 GO
 
--- 37. BẢNG GIAO DỊCH THANH TOÁN (QR / Sandbox)
+-- BẢNG GIAO DỊCH THANH TOÁN
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'GIAODICH')
 BEGIN
     CREATE TABLE [dbo].[GIAODICH] (
@@ -658,7 +651,7 @@ BEGIN
 END
 GO
 
--- 38. BẢNG HỢP ĐỒNG THUÊ TRỌ
+-- BẢNG HỢP ĐỒNG THUÊ TRỌ
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'HOPDONG')
 BEGIN
     CREATE TABLE [dbo].[HOPDONG] (
@@ -681,7 +674,7 @@ BEGIN
 END
 GO
 
--- 39. BẢNG LỊCH SỬ THAY ĐỔI TRẠNG THÁI
+-- BẢNG LỊCH SỬ THAY ĐỔI TRẠNG THÁI
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'LICHSUTRANGTHAI')
 BEGIN
     CREATE TABLE [dbo].[LICHSUTRANGTHAI] (

@@ -1,13 +1,3 @@
-/**
- * SAFESTAY COMPREHENSIVE REGRESSION, CONTRACT, CONCURRENCY & SECURITY SUITE (A1 - D3)
- *
- * Runs against an ephemeral in-process Express + Socket.IO server backed by SQL Server
- * plus local mock Gemini/OpenAI HTTP servers. Cleans up synthetic test records on exit.
- *
- * Usage:
- *   cd "D:\7.Du An\Tim Tro"
- *   node tests/regression.test.js
- */
 process.env.NODE_ENV = 'test';
 process.env.ALLOW_TEST_FIXTURES = 'true';
 process.env.ENABLE_TEST_OTP_CAPTURE = 'true';
@@ -20,11 +10,11 @@ const { io: ClientIO } = require(path.join(__dirname, '../frontend/node_modules/
 
 const { app, server } = require('../backend/src/server');
 const { getPool, sql } = require('../backend/src/config/db');
-const { seedTestFixtures } = require('../backend/src/utils/seedTestFixtures');
+const { seedTestFixtures } = require('../backend/src/utils/seedTest');
 const { calculateMonthlyCost, calculateVoucherDiscount } = require('../backend/src/utils/costCalculator');
 const { parseVietnamDateTime } = require('../backend/src/routes/appointments');
-const { parseUserQuery, parseVietnameseBudget } = require('../backend/src/services/aiService');
-const { generateChatCompletion } = require('../backend/src/services/llmAdapter');
+const { parseUserQuery, parseVietnameseBudget } = require('../backend/src/services/chatService');
+const { generateChatCompletion } = require('../backend/src/services/geminiClient');
 const { expireOverdueVoucherHolds } = require('../backend/src/services/voucherService');
 
 const createdIds = {
@@ -128,7 +118,6 @@ async function run() {
     }
   }
 
-  // Start ephemeral HTTP server
   await new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       serverPort = server.address().port;
@@ -137,6 +126,7 @@ async function run() {
     });
   });
 
+  // Khởi tạo dữ liệu kiểm thử tạm thời
   const seeded = await seedTestFixtures();
   const pw = seeded.password;
   const adminAuth = await loginAs('test.admin@safestay.test', pw);
@@ -147,12 +137,7 @@ async function run() {
 
   console.log(`\nRunning SafeStay A1-D3 Regression Suite on ${baseUrl}\n`);
 
-  // =========================================================================
-  // C1: MANDATORY COST + VOUCHER MATH & UNIT BOUNDARIES
-  // =========================================================================
   await test('C1: Mandatory Section 5.6 cost & voucher example + 0 kWh + 90k/person water + independent vehicles + missing fees', async () => {
-    // Mandatory Section 5.6 case:
-    // Rent 3,000,000, 15% max 300,000, fixed fee 150,000/month, deposit 3,000,000
     const roomC1 = {
       GiaThue: 3000000,
       TienCoc: 3000000,
@@ -167,7 +152,6 @@ async function run() {
     };
     const voucherC1 = { LoaiGiam: 'PHAN_TRAM', GiaTriGiam: 15, GiamToiDa: 300000 };
 
-    // Test with 0 kWh & 1 occupant & water 0 (separate)
     const exact56 = calculateMonthlyCost(
       { ...roomC1, DonViNuoc: 'THEO_M3', GiaNuoc: 28000 },
       { occupantCount: 1, vehicleCount: 1, estimatedKwh: 0, estimatedM3: 0, voucher: voucherC1 }
@@ -179,42 +163,35 @@ async function run() {
     assert.strictEqual(exact56.totals.firstMonth.moveInCashWithDepositExclMetered, 5850000);
     assert.strictEqual(exact56.totals.subsequentMonth.withFixedFees, 3150000);
 
-    // Water 90,000 đ/person * 2 people = 180,000 đ regardless of m3 slider; per-room service NOT multiplied by 2!
     const twoPeopleM1 = calculateMonthlyCost(roomC1, { occupantCount: 2, vehicleCount: 1, estimatedKwh: 0, estimatedM3: 1 });
     const twoPeopleM5 = calculateMonthlyCost(roomC1, { occupantCount: 2, vehicleCount: 1, estimatedKwh: 0, estimatedM3: 5 });
     assert.strictEqual(twoPeopleM1.components.water.amount, 180000);
     assert.strictEqual(twoPeopleM5.components.water.amount, 180000);
     assert.strictEqual(twoPeopleM1.components.service.amount, 150000, 'Per-room fee must not multiply by occupants');
 
-    // Vehicle count strictly independent of occupants
     const parkingRoom = { ...roomC1, PhiGuiXe: 100000, DonViGuiXe: 'THEO_XE' };
     const twoPeopleZeroCar = calculateMonthlyCost(parkingRoom, { occupantCount: 2, vehicleCount: 0, estimatedKwh: 0 });
     const onePersonTwoCars = calculateMonthlyCost(parkingRoom, { occupantCount: 1, vehicleCount: 2, estimatedKwh: 0 });
     assert.strictEqual(twoPeopleZeroCar.components.parking.amount, 0);
     assert.strictEqual(onePersonTwoCars.components.parking.amount, 200000);
 
-    // Missing fees must be flagged and NOT silently 0
     const legacyRoom = { GiaThue: 2500000, GiaDien: null, DonViDien: 'CHUA_RO', GiaNuoc: null, DonViNuoc: 'CHUA_RO', PhiDichVu: null, DonViPhiDichVu: 'CHUA_RO', PhiGuiXe: null, DonViGuiXe: 'CHUA_RO' };
     const legacyCalc = calculateMonthlyCost(legacyRoom, { occupantCount: 1 });
     assert.strictEqual(legacyCalc.hasMissingFees, true);
     assert.strictEqual(legacyCalc.components.water.amount, null);
     assert.ok(legacyCalc.missingFees.length === 4);
 
-    // Reject invalid voucher params
     assert.throws(() => calculateVoucherDiscount(3000000, { LoaiGiam: 'PHAN_TRAM', GiaTriGiam: 120 }));
     assert.throws(() => calculateVoucherDiscount(3000000, { LoaiGiam: 'SO_TIEN', GiaTriGiam: -50000 }));
   });
 
-  // =========================================================================
-  // ITEM 4 TIMEZONE: UTC SERVER VS ASIA/HO_CHI_MINH CLIENT
-  // =========================================================================
   await test('Item 4: Appointment date/time parsing safe when server runs UTC vs Hanoi client', async () => {
-    const fixedNowUtc = new Date('2026-12-02T01:00:00Z'); // 08:00 VN
+    const fixedNowUtc = new Date('2026-12-02T01:00:00Z');
     const okSlot = parseVietnamDateTime('2026-12-02', '10:30', fixedNowUtc);
     assert.strictEqual(okSlot.valid, true);
     assert.strictEqual(okSlot.utcDate.toISOString(), '2026-12-02T03:30:00.000Z');
 
-    const tooSoon = parseVietnamDateTime('2026-12-02', '09:00', fixedNowUtc); // only 1h lead
+    const tooSoon = parseVietnamDateTime('2026-12-02', '09:00', fixedNowUtc);
     assert.strictEqual(tooSoon.valid, false);
 
     const tooEarly = parseVietnamDateTime('2026-12-03', '06:30', fixedNowUtc);
@@ -223,13 +200,10 @@ async function run() {
     const tooLate = parseVietnamDateTime('2026-12-03', '21:30', fixedNowUtc);
     assert.strictEqual(tooLate.valid, false);
 
-    const tooFar = parseVietnamDateTime('2026-12-25', '10:00', fixedNowUtc); // >14d
+    const tooFar = parseVietnamDateTime('2026-12-25', '10:00', fixedNowUtc);
     assert.strictEqual(tooFar.valid, false);
   });
 
-  // =========================================================================
-  // ITEM 7 NLP: "2tr5", "3 triệu cả phí" vs "3 triệu tiền nhà", HaUI CS2
-  // =========================================================================
   await test('Item 7: Vietnamese NLP parsing ("2tr5", "3 triệu cả phí" vs "tiền nhà", HaUI CS2)', async () => {
     assert.strictEqual(parseVietnameseBudget('phòng khoảng 2tr5 gần trường').amount, 2500000);
     assert.strictEqual(parseVietnameseBudget('2 triệu rưỡi').amount, 2500000);
@@ -249,14 +223,10 @@ async function run() {
     assert.deepStrictEqual(qCompare.roomIds, [1, 2]);
   });
 
-  // =========================================================================
-  // SECTION 6: MOCK LLM CONTRACT TESTS (Gemini & OpenAI: 200, 401, 429, Timeout)
-  // =========================================================================
   await test('D1 Contract: LlmAdapter Gemini & OpenAI mock HTTP server (200, 401, 429, timeout)', async () => {
     let mockMode = 'ok';
     const mockServer = http.createServer((req, res) => {
       if (mockMode === 'timeout') {
-        // Hold open past client timeout
         setTimeout(() => {
           if (!res.writableEnded) {
             res.writeHead(200);
@@ -295,7 +265,6 @@ async function run() {
     const mockUrl = `http://127.0.0.1:${mockServer.address().port}`;
 
     try {
-      // 1. Gemini 200
       mockMode = 'ok';
       const gOk = await generateChatCompletion({
         systemPrompt: 'sys',
@@ -305,7 +274,6 @@ async function run() {
       assert.strictEqual(gOk.ok, true);
       assert.strictEqual(gOk.text, 'Gemini mock reply OK');
 
-      // 2. OpenAI 200
       const oOk = await generateChatCompletion({
         systemPrompt: 'sys',
         userMessage: 'hi',
@@ -314,7 +282,6 @@ async function run() {
       assert.strictEqual(oOk.ok, true);
       assert.strictEqual(oOk.text, 'OpenAI mock reply OK');
 
-      // 3. 401 Auth Error
       mockMode = '401';
       const g401 = await generateChatCompletion({
         systemPrompt: 'sys',
@@ -324,7 +291,6 @@ async function run() {
       assert.strictEqual(g401.ok, false);
       assert.strictEqual(g401.errorCode, 'AUTH_ERROR');
 
-      // 4. 429 Rate Limit
       mockMode = '429';
       const o429 = await generateChatCompletion({
         systemPrompt: 'sys',
@@ -334,7 +300,6 @@ async function run() {
       assert.strictEqual(o429.ok, false);
       assert.strictEqual(o429.errorCode, 'RATE_LIMIT');
 
-      // 5. Real HTTP Timeout via AbortController
       mockMode = 'timeout';
       const oTimeout = await generateChatCompletion({
         systemPrompt: 'sys',
@@ -348,9 +313,6 @@ async function run() {
     }
   });
 
-  // =========================================================================
-  // A1: SINGLE LOGIN DOOR & STRICT 3-ROLE RBAC
-  // =========================================================================
   await test('A1: Strict RBAC boundaries (Admin blocked from /landlord, Landlord/Tenant blocked from /admin)', async () => {
     const adminOnLandlord = await apiReq('/api/landlord/listings', { token: adminAuth.token });
     assert.strictEqual(adminOnLandlord.status, 403, 'Admin MUST NOT access /api/landlord/*');
@@ -368,9 +330,6 @@ async function run() {
     assert.strictEqual(unauth.status, 401);
   });
 
-  // =========================================================================
-  // A2: PUBLIC REGISTRATION, HASHED OTP, LANDLORD UPGRADE, LOCKED SESSION & PASSWORD RESET
-  // =========================================================================
   await test('A2: Public signup forces SINHVIEN, OTP hashed in DB, landlord upgrade preserves history, locked account blocked', async () => {
     const uniqEmail = `reg.${Date.now()}@safestay.test`;
     const uniqPhone = `09${String(Date.now()).slice(-8)}`;
@@ -381,12 +340,11 @@ async function run() {
         email: uniqEmail,
         soDienThoai: uniqPhone,
         matKhau: 'Pass1234!',
-        vaiTro: 'QUANTRIVIEN', // Attempt self-escalation -> must be ignored!
+        vaiTro: 'QUANTRIVIEN',
       },
     });
     assert.strictEqual(reg.status, 201);
 
-    // Fetch OTP via test-only capture & verify MAOTP table stores HASH (not plaintext!)
     const otpCap = await apiReq(`/api/auth/_test/last-otp?email=${encodeURIComponent(uniqEmail)}`);
     assert.strictEqual(otpCap.status, 200);
     const plainOtp = otpCap.data.otpCode;
@@ -396,7 +354,6 @@ async function run() {
     assert.notStrictEqual(dbOtpRow.recordset[0].MaOTP, plainOtp, 'OTP MUST be stored hashed, never plaintext!');
     assert.strictEqual(dbOtpRow.recordset[0].MaOTP.length, 64);
 
-    // Verify OTP
     const ver = await apiReq('/api/auth/verify-otp', {
       method: 'POST',
       body: { email: uniqEmail, otpCode: plainOtp },
@@ -407,10 +364,8 @@ async function run() {
     createdIds.users.push(newUserId);
     const oldSessionToken = ver.data.token;
 
-    // Save a favorite room BEFORE becoming landlord (history preservation check)
     await apiReq('/api/rooms/1/favorite', { method: 'POST', token: oldSessionToken });
 
-    // Submit "Đăng phòng cho thuê" landlord request
     const upReq = await apiReq('/api/auth/request-landlord', {
       method: 'POST',
       token: oldSessionToken,
@@ -418,7 +373,6 @@ async function run() {
     });
     assert.strictEqual(upReq.status, 201);
 
-    // Admin approves upgrade
     const appr = await apiReq(`/api/admin/landlord-requests/${upReq.data.request.MaYeuCau}`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -426,13 +380,11 @@ async function run() {
     });
     assert.strictEqual(appr.status, 200);
 
-    // Existing session immediately reflects upgraded live DB role AND preserves saved history!
     const meAfter = await apiReq('/api/auth/me', { token: oldSessionToken });
     assert.strictEqual(meAfter.data.user.VaiTro, 'CHUTRO');
     const favsAfter = await apiReq('/api/rooms/favorites/my', { token: oldSessionToken });
     assert.ok(favsAfter.data.rooms.some((r) => r.MaTin === 1), 'Saved room history must be preserved after role upgrade');
 
-    // Lock account -> existing valid JWT immediately blocked with 403!
     await apiReq(`/api/admin/users/${newUserId}/status`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -441,7 +393,6 @@ async function run() {
     const blockedAfterLock = await apiReq('/api/auth/me', { token: oldSessionToken });
     assert.strictEqual(blockedAfterLock.status, 403, 'Locked user session MUST be rejected immediately');
 
-    // Unlock and verify Forgot + Reset password flow
     await apiReq(`/api/admin/users/${newUserId}/status`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -459,12 +410,8 @@ async function run() {
     assert.strictEqual(relogin.user.VaiTro, 'CHUTRO');
   });
 
-  // =========================================================================
-  // B1 & B2: LISTING LIFECYCLE, VISIBILITY CONSISTENCY, BOOKING & REVIEW PROOF
-  // =========================================================================
   let testRoomId = null;
   await test('B1: Draft missing photos -> reject <3 photos -> submit -> hidden -> reject w/ reason -> approve -> out-of-stock consistency', async () => {
-    // 1. Draft missing photos succeeds
     const draft = await apiReq('/api/landlord/listings', {
       method: 'POST',
       token: landlordAAuth.token,
@@ -492,14 +439,12 @@ async function run() {
     testRoomId = draft.data.maTin;
     createdIds.rooms.push(testRoomId);
 
-    // Draft MUST be hidden (404) from guests and NOT increment LuotXem!
     const guestDraft = await apiReq(`/api/rooms/${testRoomId}`);
     assert.strictEqual(guestDraft.status, 404);
     const pool = await getPool();
     const viewsCheck = await pool.request().input('id', sql.Int, testRoomId).query('SELECT LuotXem FROM TINDANG WHERE MaTin = @id');
     assert.strictEqual(viewsCheck.recordset[0].LuotXem, 0, 'Hidden listing must NEVER increment LuotXem');
 
-    // Trying to submit with <3 photos MUST fail
     const badSubmit = await apiReq(`/api/landlord/listings/${testRoomId}/status`, {
       method: 'PUT',
       token: landlordAAuth.token,
@@ -507,7 +452,6 @@ async function run() {
     });
     assert.strictEqual(badSubmit.status, 400);
 
-    // Landlord MUST NOT self-approve DA_DUYET
     const selfApprove = await apiReq(`/api/landlord/listings/${testRoomId}/status`, {
       method: 'PUT',
       token: landlordAAuth.token,
@@ -515,7 +459,6 @@ async function run() {
     });
     assert.strictEqual(selfApprove.status, 403);
 
-    // Edit with 3 images & submit CHO_DUYET
     const submitOk = await apiReq(`/api/landlord/listings/${testRoomId}`, {
       method: 'PUT',
       token: landlordAAuth.token,
@@ -539,7 +482,6 @@ async function run() {
     });
     assert.strictEqual(submitOk.status, 200);
 
-    // Admin rejects with reason -> still hidden
     const rej = await apiReq(`/api/admin/listings/${testRoomId}/moderate`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -548,7 +490,6 @@ async function run() {
     assert.strictEqual(rej.status, 200);
     assert.strictEqual((await apiReq(`/api/rooms/${testRoomId}`)).status, 404);
 
-    // Admin approves -> now visible everywhere
     const appRes = await apiReq(`/api/admin/listings/${testRoomId}/moderate`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -557,7 +498,6 @@ async function run() {
     assert.strictEqual(appRes.status, 200);
     assert.strictEqual((await apiReq(`/api/rooms/${testRoomId}`)).status, 200);
 
-    // Mark out of stock -> hidden from search, compare, map, and blocked from new appointments!
     const oos = await apiReq(`/api/landlord/listings/${testRoomId}/availability`, {
       method: 'PATCH',
       token: landlordAAuth.token,
@@ -580,7 +520,6 @@ async function run() {
     });
     assert.strictEqual(bookOos.status, 409, 'Must block appointment on out-of-stock listing');
 
-    // Re-open availability for subsequent tests
     await apiReq(`/api/landlord/listings/${testRoomId}/availability`, {
       method: 'PATCH',
       token: landlordAAuth.token,
@@ -599,7 +538,6 @@ async function run() {
     const appt1Id = b1.data.appointment.MaLich;
     createdIds.appointments.push(appt1Id);
 
-    // Duplicate booking blocked
     const dup = await apiReq('/api/appointments', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -607,7 +545,6 @@ async function run() {
     });
     assert.strictEqual(dup.status, 409);
 
-    // Landlord proposes new time
     const slot2 = getNextVietnamSlot(3, '15:00');
     const prop = await apiReq(`/api/appointments/${appt1Id}/status`, {
       method: 'PUT',
@@ -616,7 +553,6 @@ async function run() {
     });
     assert.strictEqual(prop.status, 200);
 
-    // Tenant accepts new time -> DA_XAC_NHAN
     const acc = await apiReq(`/api/appointments/${appt1Id}/status`, {
       method: 'PUT',
       token: tenantAAuth.token,
@@ -625,7 +561,6 @@ async function run() {
     assert.strictEqual(acc.status, 200);
     assert.strictEqual(acc.data.status, 'DA_XAC_NHAN');
 
-    // Landlord marks completed -> grants "Đã xem phòng" review proof
     const comp = await apiReq(`/api/appointments/${appt1Id}/status`, {
       method: 'PUT',
       token: landlordAAuth.token,
@@ -641,7 +576,6 @@ async function run() {
     assert.strictEqual(revOk.status, 201);
     assert.strictEqual(revOk.data.proofLabel, 'Đã xem phòng');
 
-    // Tenant B books and CANCELS -> MUST NOT be able to submit review!
     const slotB = getNextVietnamSlot(4, '11:00');
     const b2 = await apiReq('/api/appointments', {
       method: 'POST',
@@ -663,9 +597,6 @@ async function run() {
     assert.strictEqual(revCanceled.status, 403, 'Canceled booking must NEVER grant review rights');
   });
 
-  // =========================================================================
-  // C2, C3, C4: FULL VOUCHER LIFECYCLE, RACE CONDITION, IDEMPOTENCY, DUAL CONFIRM & DISPUTE
-  // =========================================================================
   let campRaceId = null;
   let campDualId = null;
   let claimedForIdor = null;
@@ -693,7 +624,6 @@ async function run() {
     campRaceId = createRes.data.campaign.MaUuDai;
     createdIds.campaigns.push(campRaceId);
 
-    // Unapproved campaign cannot be claimed
     const beforeApprove = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -701,14 +631,12 @@ async function run() {
     });
     assert.strictEqual(beforeApprove.status, 409);
 
-    // Admin approves
     await apiReq(`/api/vouchers/admin/campaigns/${campRaceId}/status`, {
       method: 'PUT',
       token: adminAuth.token,
       body: { status: 'DANG_HOAT_DONG', reason: 'Duyệt test C3' },
     });
 
-    // Wrong room rejected
     const wrongRoom = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -716,7 +644,6 @@ async function run() {
     });
     assert.strictEqual(wrongRoom.status, 400);
 
-    // CONCURRENT RACE: Tenant A & Tenant B fight for the ONLY slot!
     const [rA, rB] = await Promise.all([
       apiReq('/api/vouchers/claim', {
         method: 'POST',
@@ -740,7 +667,6 @@ async function run() {
     const winnerClaim = winners[0].data.claim;
     createdIds.claims.push(winnerClaim.MaYeuCau);
 
-    // Winner double-clicks with same idempotencyKey -> returns SAME claim, slot count stays 1!
     const replay = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: winnerToken,
@@ -749,7 +675,6 @@ async function run() {
     assert.strictEqual(replay.status, 200);
     assert.strictEqual(replay.data.claim.MaThamChieu, winnerClaim.MaThamChieu);
 
-    // Winner tries claiming a second time with new key -> blocked!
     const secondTry = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: winnerToken,
@@ -757,7 +682,6 @@ async function run() {
     });
     assert.strictEqual(secondTry.status, 409);
 
-    // Simulate hold past HetHanGiuLuc and run expiry job TWICE -> exactly 1 refund, slot = 0 (never negative!)
     const pool = await getPool();
     await pool
       .request()
@@ -772,7 +696,6 @@ async function run() {
     const slotCheck = await pool.request().input('cid', sql.Int, campRaceId).query('SELECT SoSuatDaGiu FROM CHUONGTRINHUUDAI WHERE MaUuDai = @cid');
     assert.strictEqual(slotCheck.recordset[0].SoSuatDaGiu, 0, 'SoSuatDaGiu must return cleanly to 0');
 
-    // Pause campaign -> blocks new claims
     await apiReq(`/api/vouchers/admin/campaigns/${campRaceId}/status`, {
       method: 'PUT',
       token: adminAuth.token,
@@ -814,7 +737,6 @@ async function run() {
       body: { status: 'DANG_HOAT_DONG', reason: 'Duyệt test C4' },
     });
 
-    // Tenant A claims -> frozen discount 300,000 on 3,000,000 rent
     const clA = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -828,7 +750,6 @@ async function run() {
     assert.strictEqual(claimA.SoTienGiam, 300000);
     assert.strictEqual(claimA.GiaThueThangDau, 2700000);
 
-    // Admin CANNOT impersonate tenant/landlord to confirm!
     const adminConfirm = await apiReq(`/api/vouchers/claims/${claimA.MaYeuCau}/confirm`, {
       method: 'POST',
       token: adminAuth.token,
@@ -836,7 +757,6 @@ async function run() {
     });
     assert.strictEqual(adminConfirm.status, 403);
 
-    // Landlord A confirms first -> CHO_DOI_SOAT (NOT DA_DUNG yet!)
     const lc = await apiReq(`/api/vouchers/claims/${claimA.MaYeuCau}/confirm`, {
       method: 'POST',
       token: landlordAAuth.token,
@@ -845,11 +765,9 @@ async function run() {
     assert.strictEqual(lc.status, 200);
     assert.strictEqual(lc.data.claim.TrangThai, 'CHO_DOI_SOAT');
 
-    // Listing price changes to 3,500,000 -> existing frozen snapshot MUST remain 3,000,000 / 300,000!
     const pool = await getPool();
     await pool.request().input('id', sql.Int, testRoomId).query('UPDATE TINDANG SET GiaThue = 3500000 WHERE MaTin = @id');
 
-    // Tenant A confirms matching amount & version -> DA_DUNG!
     const tc = await apiReq(`/api/vouchers/claims/${claimA.MaYeuCau}/confirm`, {
       method: 'POST',
       token: tenantAAuth.token,
@@ -859,7 +777,6 @@ async function run() {
     assert.strictEqual(tc.data.claim.TrangThai, 'DA_DUNG');
     assert.strictEqual(tc.data.claim.GiaThueGoc, 3000000, 'Frozen snapshot must NOT mutate when listing price changes');
 
-    // Tenant B claims & opens dispute ("Số tiền chưa đúng") -> Admin resolves with note
     const clB = await apiReq('/api/vouchers/claim', {
       method: 'POST',
       token: tenantBAuth.token,
@@ -884,11 +801,7 @@ async function run() {
     assert.strictEqual(resolved.status, 200);
   });
 
-  // =========================================================================
-  // C5: CROSS-LANDLORD, CROSS-TENANT IDOR & SOCKET.IO AUTH / MEMBERSHIP
-  // =========================================================================
   await test('C5: Cross-owner IDOR blocked on REST & Socket.IO (unauthorized join/send/spoofed senderId rejected)', async () => {
-    // Landlord B tries to toggle Landlord A's room -> 403
     const bToggleA = await apiReq(`/api/landlord/listings/${testRoomId}/availability`, {
       method: 'PATCH',
       token: landlordBAuth.token,
@@ -896,13 +809,11 @@ async function run() {
     });
     assert.strictEqual(bToggleA.status, 403);
 
-    // Tenant B tries to read Tenant A's voucher receipt -> 403
     const bReadA = await apiReq(`/api/vouchers/claims/${claimedForIdor.MaYeuCau}`, {
       token: tenantBAuth.token,
     });
     assert.strictEqual(bReadA.status, 403);
 
-    // Tenant A starts direct conversation with Landlord A
     const startConv = await apiReq('/api/messages/start', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -912,11 +823,9 @@ async function run() {
     const convId = startConv.data.conversationId;
     createdIds.conversations.push(convId);
 
-    // Tenant B tries REST read on Tenant A's conversation -> 403
     const bRestConv = await apiReq(`/api/messages/conversations/${convId}`, { token: tenantBAuth.token });
     assert.strictEqual(bRestConv.status, 403);
 
-    // Unauthenticated Socket.IO connection rejected!
     await new Promise((resolve, reject) => {
       const unauthSock = ClientIO(baseUrl, { transports: ['websocket'], reconnection: false });
       unauthSock.on('connect', () => {
@@ -929,7 +838,6 @@ async function run() {
       });
     });
 
-    // Authenticated Tenant B tries to join & send (with spoofed senderId = Tenant A) into Tenant A's conversation -> 403!
     await new Promise((resolve, reject) => {
       const sockB = ClientIO(baseUrl, {
         auth: { token: tenantBAuth.token },
@@ -959,9 +867,6 @@ async function run() {
     });
   });
 
-  // =========================================================================
-  // D1 & D3: CHATBOT GROUNDING, GUEST QUOTA & IDEMPOTENCY, CHAT PRIVACY, ROOMMATE PRIVACY
-  // =========================================================================
   await test('D1: Chatbot unknown room, guest quota tracking & retry idempotency (no double-count)', async () => {
     const reqId = `retry-${Date.now()}`;
     const c1 = await apiReq('/api/chatbot/chat', {
@@ -974,7 +879,6 @@ async function run() {
     assert.strictEqual(c1.data.quota.used, 1, 'Guest daily quota MUST actually increment');
     assert.ok(/999999|không tìm thấy/i.test(c1.data.reply), 'Must NOT fabricate room #999999');
 
-    // Retry with same guestToken + requestId -> quota MUST stay 1!
     const c1Retry = await apiReq('/api/chatbot/chat', {
       method: 'POST',
       headers: { 'X-SafeStay-Guest-Token': c1.data.guestToken },
@@ -987,7 +891,6 @@ async function run() {
   });
 
   await test('D3: Roommate phone hidden before accept -> visible after accept; Chat history isolation & delete', async () => {
-    // Create roommate profiles for Tenant A & Tenant B
     await apiReq('/api/roommates/profile', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -999,7 +902,6 @@ async function run() {
       body: { khuVucMongMuon: 'Phố Nhổn Minh Khai', nganSachToiDa: 2100000, chiaSeThongTin: 1 },
     });
 
-    // Clean any old invitations between A and B
     const pool = await getPool();
     await pool
       .request()
@@ -1007,14 +909,12 @@ async function run() {
       .input('b', sql.Int, tenantBAuth.user.MaNguoiDung)
       .query('DELETE FROM LOIMOIKETNOI WHERE (NguoiGui = @a AND NguoiNhan = @b) OR (NguoiGui = @b AND NguoiNhan = @a)');
 
-    // Before acceptance -> phone/email MUST be null!
     const mBefore = await apiReq('/api/roommates/matches', { token: tenantAAuth.token });
     const candBBefore = mBefore.data.matches.find((m) => m.MaNguoiDung === tenantBAuth.user.MaNguoiDung);
     assert.ok(candBBefore, 'Tenant B profile should appear in matches');
     assert.strictEqual(candBBefore.SoDienThoai, null, 'Phone MUST be hidden before roommate acceptance');
     assert.strictEqual(candBBefore.Email, null, 'Email MUST be hidden before roommate acceptance');
 
-    // Send & Accept invitation
     const inv = await apiReq('/api/roommates/invitations', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -1032,13 +932,11 @@ async function run() {
     assert.strictEqual(acc.status, 200);
     if (acc.data.conversationId) createdIds.conversations.push(acc.data.conversationId);
 
-    // After acceptance -> contact shared cleanly!
     const mAfter = await apiReq('/api/roommates/matches', { token: tenantAAuth.token });
     const candBAfter = mAfter.data.matches.find((m) => m.MaNguoiDung === tenantBAuth.user.MaNguoiDung);
     assert.strictEqual(candBAfter.contactShared, true);
     assert.strictEqual(candBAfter.SoDienThoai, '0900000005');
 
-    // Chat history isolation & deletion
     const chatA = await apiReq('/api/chatbot/chat', {
       method: 'POST',
       token: tenantAAuth.token,
@@ -1047,24 +945,18 @@ async function run() {
     assert.strictEqual(chatA.status, 200);
     const sidA = chatA.data.sessionId;
 
-    // Tenant B MUST NOT read or delete Tenant A's chat session!
     const bReadChatA = await apiReq(`/api/chatbot/history?sessionId=${encodeURIComponent(sidA)}`, { token: tenantBAuth.token });
     assert.strictEqual(bReadChatA.status, 403);
     const bDelChatA = await apiReq(`/api/chatbot/history?sessionId=${encodeURIComponent(sidA)}`, { method: 'DELETE', token: tenantBAuth.token });
     assert.strictEqual(bDelChatA.status, 403);
 
-    // Tenant A deletes own history -> subsequent read returns 404
     const aDel = await apiReq(`/api/chatbot/history?sessionId=${encodeURIComponent(sidA)}`, { method: 'DELETE', token: tenantAAuth.token });
     assert.strictEqual(aDel.status, 200);
     const aReadDeleted = await apiReq(`/api/chatbot/history?sessionId=${encodeURIComponent(sidA)}`, { token: tenantAAuth.token });
     assert.strictEqual(aReadDeleted.status, 404);
   });
 
-  // =========================================================================
-  // A4: MULTI-METHOD LOGIN (PHONE, USERNAME, GOOGLE & FACEBOOK OAUTH) + 3-ROLE REPORT & NOTIFICATION LOOP
-  // =========================================================================
   await test('A4: Phone/Username login, Google & Facebook OAuth linking/creation, and 3-role report/notification workflow', async () => {
-    // 1. Login by Phone Number (0900000002 -> Landlord A)
     const phoneLogin = await apiReq('/api/auth/login', {
       method: 'POST',
       body: { taiKhoan: '0900000002', matKhau: process.env.TEST_FIXTURE_PASSWORD || 'TestPass@2026!' },
@@ -1072,7 +964,6 @@ async function run() {
     assert.strictEqual(phoneLogin.status, 200);
     assert.strictEqual(phoneLogin.data.user.VaiTro, 'CHUTRO');
 
-    // 2. Google OAuth Consent + Dev Callback preserves existing CHUTRO role & links GoogleId
     const gConsent = await fetch(`${baseUrl}/api/auth/oauth/google`);
     assert.strictEqual(gConsent.status, 200);
     const gHtml = await gConsent.text();
@@ -1099,7 +990,6 @@ async function run() {
     assert.strictEqual(meOauth.data.user.VaiTro, 'CHUTRO', 'Existing landlord role must be preserved on Google OAuth');
     assert.strictEqual(meOauth.data.user.googleLinked, true);
 
-    // 3. Facebook OAuth creates a brand-new SINHVIEN (Customer) account and allows setting password
     const fbConsent = await fetch(`${baseUrl}/api/auth/oauth/facebook`);
     const fbHtml = await fbConsent.text();
     const fbState = fbHtml.match(/name="state"\s+value="([^"]+)"/)[1];
@@ -1117,7 +1007,6 @@ async function run() {
     assert.strictEqual(fbMe.data.user.hasPassword, false);
     createdIds.users.push(fbMe.data.user.MaNguoiDung);
 
-    // Set initial password on OAuth-created account
     const setPwd = await apiReq('/api/auth/password', {
       method: 'PUT',
       token: fbJwt,
@@ -1125,7 +1014,6 @@ async function run() {
     });
     assert.strictEqual(setPwd.status, 200);
 
-    // 4. Customer reports room #1 -> Admin sees report & notification -> Admin resolves -> Customer gets notification
     const rep = await apiReq('/api/rooms/1/report', {
       method: 'POST',
       token: fbJwt,
@@ -1151,7 +1039,6 @@ async function run() {
     const custNotifs = await apiReq('/api/notifications', { token: fbJwt });
     assert.ok(custNotifs.data.notifications.some((n) => n.TieuDe.includes(String(targetRep.MaBaoCao))));
 
-    // Clean up report row
     const pool = await getPool();
     await pool.request().input('id', sql.Int, targetRep.MaBaoCao).query('DELETE FROM BAOCAOVIPHAM WHERE MaBaoCao = @id');
   });

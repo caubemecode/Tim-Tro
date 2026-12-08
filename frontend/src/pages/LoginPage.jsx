@@ -48,6 +48,7 @@ export function FacebookLogoIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+// Đăng nhập bằng tài khoản, số điện thoại, Google hoặc Facebook
 export default function LoginPage() {
   const { login, completeOAuthToken, forgotPassword, resetPassword } = useAuth();
   const navigate = useNavigate();

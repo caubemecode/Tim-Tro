@@ -4,10 +4,7 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-/**
- * 1. GET /api/notifications
- * Shared notification feed for all signed-in roles (Khách hàng, Chủ trọ, Quản trị viên).
- */
+// Thông báo trong ứng dụng
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -44,9 +41,6 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 2. PUT /api/notifications/read-all
- */
 router.put('/read-all', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -61,9 +55,6 @@ router.put('/read-all', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 3. PUT /api/notifications/:id/read
- */
 router.put('/:id/read', authenticateToken, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);

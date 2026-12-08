@@ -12,11 +12,12 @@ const {
   isListingPubliclyAvailable,
   canViewListing,
   getListingAvailabilityStatus,
-} = require('../utils/listingVisibility');
+} = require('../utils/roomVisibility');
 const { getActiveVouchersByRoomIds } = require('../services/voucherService');
 
 const router = express.Router();
 
+// Tìm kiếm và lọc danh sách phòng trọ
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const pool = await getPool();
@@ -163,14 +164,12 @@ router.get('/', optionalAuth, async (req, res) => {
     const floodRes = await pool.request().query('SELECT * FROM KHUYENVUNGNGAP WHERE KichHoat = 1');
     const floodPoints = floodRes.recordset;
 
-    // Fetch active first-month vouchers for all matching rooms in one batch
     const roomMap = {};
     rooms.forEach((r) => {
       roomMap[r.MaTin] = r;
     });
     const vouchersByRoom = await getActiveVouchersByRoomIds(pool, roomMap);
 
-    // Fetch saved favorite IDs if user is authenticated
     const favSet = new Set();
     if (req.user) {
       const favRes = await pool
@@ -219,7 +218,7 @@ router.get('/', optionalAuth, async (req, res) => {
 
       return {
         ...room,
-        thumbnail: room.AnhChinh || null, // Never substitute fake Unsplash images!
+        thumbnail: room.AnhChinh || null,
         amenities: roomAmenities,
         distanceToTargetUniversity: distanceInfo,
         floodAssessment,
@@ -290,10 +289,6 @@ router.get('/', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 2. GET /api/rooms/favorites/my
- * Placed BEFORE /:id to prevent any route shadowing.
- */
 router.get('/favorites/my', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -324,10 +319,7 @@ router.get('/favorites/my', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 3. GET /api/rooms/compare?ids=1,2&universityId=1&occupantCount=2&vehicleCount=1&estimatedKwh=100&estimatedM3=2.5
- * Strictly enforces public visibility! Keeps valid IDs and reports unavailableIds cleanly.
- */
+// So sánh chi phí nhiều phòng trọ
 router.get('/compare', optionalAuth, async (req, res) => {
   try {
     const rawIds = String(req.query.ids || '').trim();
@@ -476,10 +468,7 @@ router.get('/compare', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 4. GET /api/rooms/:id/cost-estimate
- * Server-side interactive cost calculator endpoint used by RoomDetailPage so UI never duplicates math.
- */
+// Dự toán chi phí sinh hoạt theo mức sử dụng
 router.get('/:id/cost-estimate', optionalAuth, async (req, res) => {
   try {
     const roomId = parseInt(req.params.id, 10);
@@ -547,11 +536,7 @@ async function checkTenantRecord(pool, maTin, userId) {
   return r.recordset.length > 0;
 }
 
-/**
- * 5. GET /api/rooms/:id
- * Checks unified visibility BEFORE incrementing LuotXem.
- * Returns 404 "Tin không còn hiển thị" if hidden/unapproved/expired/full for unauthorized viewer.
- */
+// Chi tiết phòng trọ
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const roomId = parseInt(req.params.id, 10);
@@ -586,7 +571,6 @@ router.get('/:id', optionalAuth, async (req, res) => {
       return res.status(404).json({ success: false, message: 'Tin không còn hiển thị.' });
     }
 
-    // Increment view count ONLY after visibility check passes AND viewer is not the owner
     const isOwner = req.user && Number(req.user.userId) === Number(room.MaChutro);
     if (isListingPubliclyAvailable(room) && !isOwner) {
       await pool.request().input('id', sql.Int, roomId).query('UPDATE TINDANG SET LuotXem = LuotXem + 1 WHERE MaTin = @id');
@@ -657,7 +641,6 @@ router.get('/:id', optionalAuth, async (req, res) => {
         : null,
     });
 
-    // Check current user's saved state, existing appointments, and voucher claims on this listing
     let isSaved = false;
     let userAppointment = null;
     let userVoucherClaim = null;
@@ -718,7 +701,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
       success: true,
       room: {
         ...room,
-        images: imagesRes.recordset.map((i) => i.DuongDan), // Empty array if no images -> UI shows "Chưa có ảnh"
+        images: imagesRes.recordset.map((i) => i.DuongDan),
         amenities: amRes.recordset,
         reviews: revRes.recordset,
         nearbyUniversities,
@@ -740,11 +723,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 6. POST /api/rooms/:id/reviews
- * Strictly requires completed viewing (DA_HOAN_THANH -> DA_XEM_PHONG) OR confirmed voucher/rental (DA_DUNG -> DA_THUE).
- * Canceled appointments NEVER grant review rights!
- */
+// Đánh giá, lưu phòng yêu thích và gửi phản ánh
 router.post('/:id/reviews', authenticateToken, async (req, res) => {
   try {
     const roomId = parseInt(req.params.id, 10);
@@ -838,9 +817,6 @@ router.post('/:id/reviews', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 7. POST /api/rooms/:id/favorite
- */
 router.post('/:id/favorite', authenticateToken, async (req, res) => {
   try {
     const roomId = parseInt(req.params.id, 10);
@@ -870,10 +846,6 @@ router.post('/:id/favorite', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 8. POST /api/rooms/:id/report
- * Signed-in users (Khách hàng or Chủ trọ) report inaccurate/rented/fraudulent listings -> Admin queue.
- */
 router.post('/:id/report', authenticateToken, async (req, res) => {
   try {
     const roomId = parseInt(req.params.id, 10);

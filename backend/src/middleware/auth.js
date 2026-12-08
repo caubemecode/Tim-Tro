@@ -4,10 +4,7 @@ require('dotenv').config();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'SafeStay_SuperSecretKey_2026_HaUI_FullStack_System';
 
-/**
- * Resolve live user record from SQL Server so role changes & account locks take
- * effect immediately on existing sessions without trusting stale JWT claims.
- */
+// Kiểm tra trạng thái tài khoản trực tiếp từ cơ sở dữ liệu
 async function loadLiveUser(userId) {
   const pool = await getPool();
   const result = await pool
@@ -22,10 +19,7 @@ async function loadLiveUser(userId) {
   return result.recordset[0] || null;
 }
 
-/**
- * Mandatory JWT authentication middleware.
- * Returns 401 when missing/invalid/expired, 403 when account is locked.
- */
+// Xác thực JWT bắt buộc
 async function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -94,11 +88,7 @@ async function authenticateToken(req, res, next) {
   }
 }
 
-/**
- * Optional authentication for public endpoints (room search, chatbot, etc.).
- * Invalid or locked tokens degrade to guest instead of breaking public reads,
- * EXCEPT if explicitly checked by callers.
- */
+// Xác thực tùy chọn cho trang công khai
 async function optionalAuth(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -132,9 +122,7 @@ async function optionalAuth(req, res, next) {
   return next();
 }
 
-/**
- * Role-based authorization middleware (strictly checks live DB VaiTro).
- */
+// Phân quyền theo vai trò
 function requireRoles(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {

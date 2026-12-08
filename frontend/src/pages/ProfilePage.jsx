@@ -39,6 +39,7 @@ const APPT_LABELS = {
   TU_CHOI: { label: 'Chủ trọ từ chối', cls: 'bg-rose-50 text-rose-700' },
 };
 
+// Hồ sơ cá nhân, lịch xem, tin nhắn và đăng ký làm chủ trọ
 export default function ProfilePage() {
   const {
     user,

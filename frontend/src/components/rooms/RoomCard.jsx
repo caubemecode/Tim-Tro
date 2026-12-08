@@ -17,6 +17,7 @@ export function formatVndPrice(amount) {
   return `${Math.round(Number(amount)).toLocaleString('vi-VN')} đ`;
 }
 
+// Thẻ tóm tắt thông tin phòng trọ
 export default function RoomCard({ room, onAddToCompare, isInCompare = false, onSaveChange }) {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();

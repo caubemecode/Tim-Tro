@@ -1,9 +1,5 @@
--- =====================================================================
--- SAFESTAY SYSTEM - DATABASE CREATION SCRIPT
 -- Project: "Tìm trọ an tâm – Ở ghép phù hợp"
--- Group: Kỹ thuật phần mềm - Đại học Công nghiệp Hà Nội (HaUI)
--- Target RDBMS: Microsoft SQL Server 2022
--- =====================================================================
+-- Group: Kỹ thuật phần mềm - Đại học Công nghiệp Hà Nội
 
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'SafeStay')
 BEGIN

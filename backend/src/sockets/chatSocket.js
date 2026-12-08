@@ -15,10 +15,7 @@ async function isConversationMember(pool, conversationId, userId) {
   return res.recordset.length > 0;
 }
 
-/**
- * Real-time Socket.IO chat handler with strict JWT auth and membership checks.
- * Never trusts client-supplied senderId or userId.
- */
+// Xử lý nhắn tin trực tiếp qua Socket.IO
 function initChatSocket(io) {
   io.use(async (socket, next) => {
     try {
@@ -115,7 +112,6 @@ function initChatSocket(io) {
           return;
         }
 
-        // Ignore any client-supplied senderId! Always verify membership with authUserId.
         const allowed = await isConversationMember(pool, conversationId, authUserId);
         if (!allowed) {
           const err = { success: false, code: 403, message: 'Bạn không có quyền gửi tin vào hội thoại này.' };

@@ -1,15 +1,7 @@
--- =====================================================================
--- SAFESTAY SYSTEM - SEED DATA SCRIPT
--- Description: Realistic initial data around Hanoi University of Industry (HaUI)
--- RDBMS: Microsoft SQL Server 2022
--- Default test account password: SafeStay@2026
--- Bcrypt Hash: $2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq
--- =====================================================================
-
 USE [SafeStay];
 GO
 
--- 1. CẤU HÌNH HỆ THỐNG
+-- CẤU HÌNH HỆ THỐNG
 MERGE INTO [dbo].[CAUHINHHETHONG] AS Target
 USING (VALUES 
     ('AI_DAILY_LIMIT_KHACH', '10', N'Giới hạn câu hỏi AI mỗi ngày cho khách vãng lai'),
@@ -30,7 +22,7 @@ WHEN NOT MATCHED THEN
     VALUES (Source.[MaCauHinh], Source.[GiaTri], Source.[MoTa]);
 GO
 
--- 2. DANH MỤC KHU VỰC QUANH HAUI
+-- DANH MỤC KHU VỰC QUANH HAUI
 SET IDENTITY_INSERT [dbo].[KHUVUC] ON;
 MERGE INTO [dbo].[KHUVUC] AS Target
 USING (VALUES 
@@ -50,7 +42,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[KHUVUC] OFF;
 GO
 
--- 3. DANH MỤC TRƯỜNG ĐẠI HỌC (Tọa độ thực tế phục vụ tính khoảng cách)
+-- DANH MỤC TRƯỜNG ĐẠI HỌC
 SET IDENTITY_INSERT [dbo].[TRUONGDAIHOC] ON;
 MERGE INTO [dbo].[TRUONGDAIHOC] AS Target
 USING (VALUES 
@@ -68,7 +60,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[TRUONGDAIHOC] OFF;
 GO
 
--- 4. DANH MỤC LOẠI PHÒNG
+-- DANH MỤC LOẠI PHÒNG
 SET IDENTITY_INSERT [dbo].[LOAIPHONG] ON;
 MERGE INTO [dbo].[LOAIPHONG] AS Target
 USING (VALUES 
@@ -86,7 +78,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[LOAIPHONG] OFF;
 GO
 
--- 5. DANH MỤC TIỆN ÍCH
+-- DANH MỤC TIỆN ÍCH
 SET IDENTITY_INSERT [dbo].[TIENICH] ON;
 MERGE INTO [dbo].[TIENICH] AS Target
 USING (VALUES 
@@ -110,8 +102,6 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[TIENICH] OFF;
 GO
 
--- 6. TÀI KHOẢN NGƯỜI DÙNG MẪU (Mật khẩu chung: SafeStay@2026)
--- Bcrypt Hash: $2a$10$CSnI/FQ8jzqJnPdcBKQTVOy8F5a6llx8km9p0BclfkLffHaSc/LNq
 SET IDENTITY_INSERT [dbo].[NGUOIDUNG] ON;
 MERGE INTO [dbo].[NGUOIDUNG] AS Target
 USING (VALUES 
@@ -132,7 +122,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[NGUOIDUNG] OFF;
 GO
 
--- 7. CHI TIẾT BẢNG SINH VIÊN, CHỦ TRỌ, ADMIN
+-- CHI TIẾT BẢNG SINH VIÊN, CHỦ TRỌ, ADMIN
 MERGE INTO [dbo].[QUANTRIVIEN] AS Target
 USING (VALUES (1, N'Trưởng ban Kiểm duyệt', N'Vận hành & Hỗ trợ sinh viên HaUI')) AS Source ([MaNguoiDung], [CapBac], [BoPhan])
 ON Target.[MaNguoiDung] = Source.[MaNguoiDung]
@@ -161,7 +151,7 @@ WHEN NOT MATCHED THEN
     VALUES (Source.[MaNguoiDung], Source.[MaSinhVien], Source.[TruongHoc], Source.[NganhHoc], Source.[NamHoc], Source.[TheSinhVienAnh], Source.[DaXacMinh], Source.[NgayXacMinh]);
 GO
 
--- 8. CÁC ĐIỂM CẢNH BÁO NGẬP LỤT QUANH KHU VỰC HAUI & BẮC TỪ LIÊM
+-- CÁC ĐIỂM CẢNH BÁO NGẬP LỤT QUANH KHU VỰC HAUI & BẮC TỪ LIÊM
 SET IDENTITY_INSERT [dbo].[KHUYENVUNGNGAP] ON;
 MERGE INTO [dbo].[KHUYENVUNGNGAP] AS Target
 USING (VALUES 
@@ -177,7 +167,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[KHUYENVUNGNGAP] OFF;
 GO
 
--- 9. TIN ĐĂNG PHÒNG TRỌ THẬT QUANH HAUI
+-- TIN ĐĂNG PHÒNG TRỌ THẬT QUANH HAUI
 SET IDENTITY_INSERT [dbo].[TINDANG] ON;
 MERGE INTO [dbo].[TINDANG] AS Target
 USING (VALUES 
@@ -205,7 +195,7 @@ USING (VALUES
      3, 3, 2, N'Số 42 ngõ 89 đường Tây Tựu, Bắc Từ Liêm, Hà Nội',
      21.05920, 105.71980, 30.0, 3200000, 3200000, 3800, 28000, 120000, 50000, N'Xe điện sạc 50k/tháng', 2, 1, 1, 0, 1, 'DA_DUYET', NULL, 285, 39, 8, '2024-03-10', '2026-12-31', '2024-03-10', NULL),
 
-    -- Tin 5: Ký túc xá Sleepbox cao cấp Hồ Tùng Mậu (gần TMU và xe bus tới HaUI)
+    -- Tin 5: Ký túc xá Sleepbox cao cấp Hồ Tùng Mậu
     (5, N'Sleepbox cao cấp trọn gói điện nước máy lạnh 24/7 mặt ngõ Hồ Tùng Mậu', 
      N'Mô hình hộp ngủ riêng tư cao cấp (Sleepbox). Mỗi buồng ngủ có rèm chắn riêng tư, đệm cao su non, đèn đọc sách, bàn gấp, ổ cắm sạc, tủ để đồ có khóa riêng. Giá thuê ĐÃ BAO GỒM TRỌN GÓI: tiền điện, nước, điều hòa bật 24/24, máy giặt, máy sấy quần áo, wifi tốc độ cao. Dọn dẹp phòng sinh hoạt chung 3 lần/tuần.',
      2, 5, 7, N'Số 8 ngõ 20 đường Hồ Tùng Mậu, Mai Dịch, Cầu Giấy, Hà Nội',
@@ -218,16 +208,13 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[TINDANG] OFF;
 GO
 
--- 10. GÁN TIỆN ÍCH CHO PHÒNG TRỌ
+-- GÁN TIỆN ÍCH CHO PHÒNG TRỌ
 MERGE INTO [dbo].[TINDANG_TIENICH] AS Target
 USING (VALUES 
-    -- Tin 1: Điều hòa, Nóng lạnh, Kệ bếp, Chỗ để xe, Giờ tự do, Khóa vân tay, Wifi
     (1, 1), (1, 2), (1, 5), (1, 6), (1, 7), (1, 8), (1, 11),
-    -- Tin 2: Điều hòa, Nóng lạnh, Máy giặt, Tủ lạnh, Kệ bếp, Để xe, Giờ tự do, Khóa vân tay, Ban công, Wifi, Thang máy
     (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8), (2, 10), (2, 11), (2, 12),
     -- Tin 3: Nóng lạnh, Kệ bếp, Để xe, Giờ tự do, Khóa vân tay, Wifi
     (3, 2), (3, 5), (3, 6), (3, 7), (3, 8), (3, 11),
-    -- Tin 4: Điều hòa, Nóng lạnh, Tủ lạnh, Kệ bếp, Để xe, Giờ tự do, Ban công, Wifi
     (4, 1), (4, 2), (4, 4), (4, 5), (4, 6), (4, 7), (4, 10), (4, 11),
     -- Tin 5: Điều hòa, Nóng lạnh, Máy giặt, Giờ tự do, Khóa vân tay, Wifi
     (5, 1), (5, 2), (5, 3), (5, 7), (5, 8), (5, 11)
@@ -237,7 +224,7 @@ WHEN NOT MATCHED THEN
     INSERT ([MaTin], [MaTienIch]) VALUES (Source.[MaTin], Source.[MaTienIch]);
 GO
 
--- 11. HÌNH ẢNH MẪU CHO PHÒNG TRỌ (Hình ảnh thật, rõ nét từ Unsplash)
+-- HÌNH ẢNH MẪU CHO PHÒNG TRỌ
 SET IDENTITY_INSERT [dbo].[HINHANHTIN] ON;
 MERGE INTO [dbo].[HINHANHTIN] AS Target
 USING (VALUES 
@@ -266,7 +253,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[HINHANHTIN] OFF;
 GO
 
--- 12. HỒ SƠ Ở GHÉP MẪU CỦA SINH VIÊN HAUI
+-- HỒ SƠ Ở GHÉP MẪU CỦA SINH VIÊN HAUI
 SET IDENTITY_INSERT [dbo].[HOSOOGHEP] ON;
 MERGE INTO [dbo].[HOSOOGHEP] AS Target
 USING (VALUES 
@@ -292,7 +279,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[HOSOOGHEP] OFF;
 GO
 
--- 13. KHO TRI THỨC AI (Hỗ trợ chatbot Gemini trả lời chính xác, tránh bịa đặt)
+-- KHO TRI THỨC AI
 SET IDENTITY_INSERT [dbo].[KHOTRITHUC] ON;
 MERGE INTO [dbo].[KHOTRITHUC] AS Target
 USING (VALUES 
@@ -313,7 +300,7 @@ WHEN NOT MATCHED THEN
 SET IDENTITY_INSERT [dbo].[KHOTRITHUC] OFF;
 GO
 
--- 14. PHẢN ÁNH CỘNG ĐỒNG MẪU (Bao gồm phản ánh thông thường và phản ánh ẩn danh)
+-- PHẢN ÁNH CỘNG ĐỒNG MẪU
 SET IDENTITY_INSERT [dbo].[PHANANHCONGDONG] ON;
 MERGE INTO [dbo].[PHANANHCONGDONG] AS Target
 USING (VALUES 

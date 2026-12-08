@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 
+// Khởi tạo cơ sở dữ liệu và chạy các bản cập nhật bảng
 async function initDatabase() {
   const includeSampleData =
     process.argv.includes('--with-sample-data') || process.env.SEED_SAMPLE_DATA === 'true';
@@ -75,7 +76,7 @@ async function initDatabase() {
 
     await runSqlFile('database/schema.sql', 'Database Schema');
     await runSqlFile('database/indexes.sql', 'Performance Indexes');
-    await runSqlFile('database/seed_reference.sql', 'Reference Seed Data (no shared demo accounts)');
+    await runSqlFile('database/seed_categories.sql', 'Reference Seed Data (no shared demo accounts)');
 
     if (includeSampleData) {
       console.log('\n[NOTICE] --with-sample-data / SEED_SAMPLE_DATA=true detected. Loading dev sample dataset...');
@@ -86,7 +87,6 @@ async function initDatabase() {
       console.log('       For local dev fixtures, run: npm run seed-test (with NODE_ENV=test or ALLOW_TEST_FIXTURES=true).');
     }
 
-    // Apply all forward migrations
     const migrationsDir = path.join(__dirname, '../../../database/migrations');
     if (fs.existsSync(migrationsDir)) {
       const files = fs

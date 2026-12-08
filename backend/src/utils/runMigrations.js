@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 
+// Chạy lần lượt các file cập nhật SQL trong thư mục migrations
 async function runMigrations() {
   const config = {
     user: process.env.DB_USER || 'sa',

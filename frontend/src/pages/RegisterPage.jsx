@@ -16,6 +16,7 @@ import {
 import { useAuth, resolveSafeReturnPath } from '../context/AuthContext';
 import { GoogleLogoIcon, FacebookLogoIcon } from './LoginPage';
 
+// Đăng ký tài khoản mới và kích hoạt mã OTP
 export default function RegisterPage() {
   const { register, verifyOtp, resendOtp, completeOAuthToken } = useAuth();
   const navigate = useNavigate();

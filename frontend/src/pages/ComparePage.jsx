@@ -13,6 +13,7 @@ import {
 import api from '../services/api';
 import { formatVndPrice } from '../components/rooms/RoomCard';
 
+// Bảng so sánh chi tiết từ 2 đến 4 phòng trọ
 export default function ComparePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawIds = (searchParams.get('ids') || '').trim();

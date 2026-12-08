@@ -24,10 +24,6 @@ router.post('/deposit', authenticateToken, async (req, res) => {
   });
 });
 
-/**
- * 2. POST /api/transactions/mock-confirm
- * Strictly disabled outside test flag so simulated records can never mark a room paid or rented.
- */
 router.post('/mock-confirm', authenticateToken, async (req, res) => {
   if (!isSimulatedDepositAllowed()) {
     return res.status(410).json({
@@ -42,10 +38,7 @@ router.post('/mock-confirm', authenticateToken, async (req, res) => {
   });
 });
 
-/**
- * 3. GET /api/transactions/my
- * Preserves read-only historical DATCOC records without claiming simulated entries are paid/rented.
- */
+// Tra cứu lịch sử biên nhận
 router.get('/my', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();

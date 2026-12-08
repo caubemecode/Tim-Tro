@@ -46,6 +46,7 @@ function renderFormattedText(rawText) {
   });
 }
 
+// Tư vấn tìm phòng, đối chiếu chi phí và gắn khóa Gemini
 export default function ChatbotPage() {
   const { user, isAuthenticated } = useAuth();
   const [messages, setMessages] = useState([INTRO_MESSAGE]);

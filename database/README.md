@@ -1,43 +1,31 @@
-# HƯỚNG DẪN CƠ SỞ DỮ LIỆU SAFESTAY (MICROSOFT SQL SERVER 2022)
+# Hướng dẫn cơ sở dữ liệu SafeStay (SQL Server 2022)
 
-## 1. Thông tin cấu hình mặc định
-- **Database Engine:** Microsoft SQL Server 2022
-- **Tên Database:** `SafeStay`
-- **Cổng kết nối:** `1433`
-- **Tài khoản SA mặc định:**
-  - **User:** `sa`
-  - **Password:** `SafeStay@2026`
-- **Collation:** `Vietnamese_CI_AS` (Hỗ trợ tiếng Việt không phân biệt hoa thường và tìm kiếm chuẩn xác)
+## Thông số kết nối mặc định
 
-## 2. Các tệp SQL trong thư mục
-- `create_database.sql`: Tạo cơ sở dữ liệu `SafeStay` với collation chuẩn tiếng Việt.
-- `schema.sql`: Định nghĩa toàn bộ 39 bảng quan hệ (30 bảng BTL6 + 9 bảng mở rộng: Auth providers, WebAuthn Passkeys, Cảnh báo ngập, Phản ánh cộng đồng 48h, Đặt cọc, Giao dịch QR, Hợp đồng, Audit log).
-- `indexes.sql`: Tạo các chỉ mục Non-clustered tối ưu tìm kiếm theo giá, tọa độ địa lý (HaUI), lịch xem và hồ sơ ở ghép.
-- `seed.sql`: Khởi tạo dữ liệu mẫu thực tế tại khu vực Trường Đại học Công nghiệp Hà Nội (HaUI - Nhổn, Minh Khai, Tây Tựu, Cầu Diễn), tài khoản demo và kiến thức an toàn cho AI.
+- **Hệ quản trị CSDL**: Microsoft SQL Server 2022
+- **Tên Database**: `SafeStay`
+- **Cổng kết nối**: `1433`
+- **Tài khoản mặc định**: `sa` / `SafeStay@2026`
+- **Bảng mã**: `Vietnamese_CI_AS`
 
-## 3. Cách chạy bằng Node.js script (Khuyên dùng - Tự động 100%)
-Tại thư mục `backend`:
-```bash
+## Danh sách tệp trong thư mục `database/`
+
+- `create_database.sql`: Khởi tạo database `SafeStay`.
+- `schema.sql`: Tạo cấu trúc các bảng nghiệp vụ.
+- `indexes.sql`: Tạo chỉ mục tối ưu tìm kiếm theo giá, khu vực, tọa độ và lịch hẹn.
+- `seed_categories.sql`: Khởi tạo danh mục loại phòng và tiện ích cơ bản.
+- `seed.sql`: Dữ liệu mẫu ban đầu và tài khoản dùng thử.
+- `migrations/`:
+  - `001_init_schema.sql`: Cấu trúc bảng nền tảng.
+  - `002_vouchers_chat.sql`: Mở rộng hệ thống mã giảm giá tháng đầu, đối chiếu hai chiều và nhật ký trạng thái.
+  - `003_oauth_login.sql`: Mở rộng đăng nhập Google, Facebook và đăng nhập bằng số điện thoại / tên tài khoản.
+  - `004_universities_admin.sql`: Mở rộng danh mục 162 trường đại học 3 miền, cờ nội trú Quân đội / Công an và quản trị vận hành.
+
+## Khởi tạo và đồng bộ bằng dòng lệnh
+
+Từ thư mục `backend`:
+
+```powershell
 npm run init-db
+npm run sync-data
 ```
-Script sẽ tự động:
-1. Kết nối đến SQL Server 2022 qua thư viện `mssql`.
-2. Tạo database `SafeStay` nếu chưa có.
-3. Thực thi `schema.sql`, `indexes.sql` và `seed.sql`.
-4. Báo cáo trạng thái bảng và số lượng bản ghi đã khởi tạo.
-
-## 4. Cách chạy bằng SQL Server Management Studio (SSMS)
-1. Mở SSMS, kết nối đến Server `localhost,1433` với Authentication là **SQL Server Authentication**, đăng nhập bằng `sa` / `SafeStay@2026`.
-2. Mở file `create_database.sql` và nhấn **Execute (F5)**.
-3. Mở file `schema.sql` và nhấn **Execute (F5)**.
-4. Mở file `indexes.sql` và nhấn **Execute (F5)**.
-5. Mở file `seed.sql` và nhấn **Execute (F5)**.
-
-## 5. Tài khoản demo được tạo sẵn trong `seed.sql`
-| Vai trò | Email | Mật khẩu | Ghi chú |
-|---|---|---|---|
-| Quản trị viên (Admin) | `admin@safestay.vn` | `SafeStay@2026` | Quản trị toàn quyền, kiểm duyệt tin & báo cáo |
-| Chủ trọ (Landlord) | `landlord.an@safestay.vn` | `SafeStay@2026` | Đã xác minh CCCD, có 3 phòng trọ quanh HaUI |
-| Chủ trọ (Landlord) | `landlord.binh@safestay.vn` | `SafeStay@2026` | Đã xác minh CCCD, có 2 phòng trọ quanh HaUI |
-| Sinh viên (Student) | `sinhvien.minh@safestay.vn` | `SafeStay@2026` | Sinh viên HaUI K17 (Tìm phòng & Ở ghép) |
-| Sinh viên (Student) | `sinhvien.trang@safestay.vn` | `SafeStay@2026` | Sinh viên HaUI K18 (Tìm phòng & Ở ghép) |

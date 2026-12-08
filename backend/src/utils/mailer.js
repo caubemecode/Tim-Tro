@@ -2,8 +2,6 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 require('dotenv').config();
 
-// In-memory capture ONLY active when explicitly running automated tests.
-// Never printed to stdout/console and never returned to normal HTTP responses.
 const testOtpStore = new Map();
 
 function isTestOtpCaptureEnabled() {
@@ -51,6 +49,7 @@ function createTransporter() {
   return null;
 }
 
+// Gửi mã xác thực OTP qua email
 async function sendOtpEmail(toEmail, otpCode, purpose = 'DANG_KY') {
   if (isTestOtpCaptureEnabled()) {
     testOtpStore.set(String(toEmail || '').toLowerCase(), {
@@ -62,7 +61,6 @@ async function sendOtpEmail(toEmail, otpCode, purpose = 'DANG_KY') {
 
   const transporter = createTransporter();
   if (!transporter) {
-    // Do NOT log plaintext OTP to stdout/logs!
     console.log(`[SafeStay Mailer] SMTP chưa cấu hình; đã tạo yêu cầu gửi mã xác minh (${purpose}).`);
     return { delivered: false, transport: 'unconfigured' };
   }

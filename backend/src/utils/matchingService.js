@@ -1,7 +1,3 @@
-/**
- * MatchingService: Calculate roommate compatibility score (0 - 100)
- * Uses configurable weights and provides detailed human-readable explanation
- */
 function calculateRoommateMatch(profileA, profileB, weights = null) {
   const w = weights || {
     budget: 0.25,
@@ -45,7 +41,6 @@ function calculateRoommateMatch(profileA, profileB, weights = null) {
 
   const locA = (profileA.KhuVucMongMuon || '').toLowerCase();
   const locB = (profileB.KhuVucMongMuon || '').toLowerCase();
-  // Check common keywords (Nhổn, Minh Khai, Cầu Diễn, Tây Tựu, HaUI, v.v.)
   const keywords = ['nhổn', 'minh khai', 'cầu diễn', 'tây tựu', 'phú diễn', 'phúc diễn', 'mai dịch', 'hồ tùng mậu', 'haui', 'nguyên xá'];
   let matchedLoc = false;
   for (const kw of keywords) {

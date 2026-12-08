@@ -137,6 +137,7 @@ function AppShell() {
   );
 }
 
+// Định tuyến các trang chính của ứng dụng
 export default function App() {
   return (
     <AuthProvider>

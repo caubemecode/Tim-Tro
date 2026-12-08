@@ -1,8 +1,4 @@
-/**
- * SAFESTAY INTEGRATION TEST SUITE (Environment-fixture driven, zero hardcoded demo credentials)
- * Run with: NODE_ENV=test ALLOW_TEST_FIXTURES=true node tests/api.test.js
- */
-const { seedTestFixtures, DEFAULT_TEST_PASSWORD } = require('../backend/src/utils/seedTestFixtures');
+const { seedTestFixtures, DEFAULT_TEST_PASSWORD } = require('../backend/src/utils/seedTest');
 
 const BASE_URL = process.env.API_URL || 'http://localhost:5000/api';
 
@@ -26,7 +22,6 @@ async function runTestSuite() {
     }
   }
 
-  // Ensure isolated test fixtures exist when running in test mode
   let fixturePassword = DEFAULT_TEST_PASSWORD;
   if (process.env.NODE_ENV === 'test' || process.env.ALLOW_TEST_FIXTURES === 'true') {
     const seeded = await seedTestFixtures();

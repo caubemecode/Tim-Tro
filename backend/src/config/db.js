@@ -36,11 +36,6 @@ async function getPool() {
   return pool;
 }
 
-/**
- * Execute parameterized query safely (anti SQL Injection)
- * @param {string} queryText 
- * @param {Object} params Object with key-value or { value, type }
- */
 async function query(queryText, params = {}) {
   const p = await getPool();
   const request = p.request();

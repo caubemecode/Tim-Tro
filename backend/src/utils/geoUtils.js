@@ -7,9 +7,6 @@ function isValidCoord(lat, lng) {
   return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a !== 0 || b !== 0);
 }
 
-/**
- * Haversine straight-line distance in kilometers. Returns null if coordinates missing.
- */
 function calculateDistanceKm(lat1, lon1, lat2, lon2) {
   if (!isValidCoord(lat1, lon1) || !isValidCoord(lat2, lon2)) return null;
   const R = 6371;
@@ -33,9 +30,6 @@ function formatStraightLineDistance(distanceKm, targetName = 'trường') {
   return `Cách ${targetName} khoảng ${formatted} km theo đường thẳng`;
 }
 
-/**
- * Shortest distance from point P to segment AB (in km, approximate local projection).
- */
 function distanceToSegmentKm(pLat, pLng, aLat, aLng, bLat, bLng) {
   const distAP = calculateDistanceKm(aLat, aLng, pLat, pLng);
   const distBP = calculateDistanceKm(bLat, bLng, pLat, pLng);
@@ -51,10 +45,6 @@ function distanceToSegmentKm(pLat, pLng, aLat, aLng, bLat, bLng) {
   return calculateDistanceKm(pLat, pLng, projLat, projLng);
 }
 
-/**
- * Reports recorded flood points near a room or along the straight-line corridor to a campus.
- * Never claims "tuyến hôm nay an toàn".
- */
 function assessFloodRecordsNearby(roomLat, roomLng, uniLat, uniLng, floodPoints = []) {
   if (!isValidCoord(roomLat, roomLng)) {
     return {

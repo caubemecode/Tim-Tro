@@ -1,7 +1,7 @@
 const express = require('express');
 const { getPool, sql } = require('../config/db');
 const { authenticateToken } = require('../middleware/auth');
-const { isListingPubliclyAvailable } = require('../utils/listingVisibility');
+const { isListingPubliclyAvailable } = require('../utils/roomVisibility');
 
 const router = express.Router();
 
@@ -14,10 +14,7 @@ const BOOKING_RULES = {
   slotConflictMinutes: 30,
 };
 
-/**
- * Parses a Vietnam-local date ("YYYY-MM-DD") and time ("HH:mm") into a UTC Date object
- * independently of the server's OS timezone (works identically whether server is UTC or +07:00).
- */
+// Chuẩn hóa ngày giờ hẹn theo múi giờ Việt Nam
 function parseVietnamDateTime(dateStr, timeStr, nowDate = new Date()) {
   const cleanDate = String(dateStr || '').trim();
   const cleanTime = String(timeStr || '').trim().slice(0, 5);
@@ -43,7 +40,6 @@ function parseVietnamDateTime(dateStr, timeStr, nowDate = new Date()) {
     return { valid: false, message: 'Ngày giờ hẹn không hợp lệ.' };
   }
 
-  // Verify calendar rollover (e.g. 2026-02-31)
   const checkVN = new Date(utcDate.getTime() + 7 * 60 * 60 * 1000);
   const checkDateStr = checkVN.toISOString().slice(0, 10);
   if (checkDateStr !== cleanDate) {
@@ -64,19 +60,11 @@ function parseVietnamDateTime(dateStr, timeStr, nowDate = new Date()) {
   return { valid: true, utcDate, cleanDate, cleanTime: `${cleanTime}:00` };
 }
 
-/**
- * 1. GET /api/appointments/rules
- * Public rules endpoint so UI can display rules before submit.
- */
 router.get('/rules', (req, res) => {
   return res.json({ success: true, rules: BOOKING_RULES });
 });
 
-/**
- * 2. POST /api/appointments
- * Transactional appointment creation checking availability, approval, expiry, ownership,
- * duplicate active booking, and slot conflict.
- */
+// Tạo mới và quản lý lịch hẹn xem phòng (07:00 - 20:00)
 router.post('/', authenticateToken, async (req, res) => {
   let tx;
   try {
@@ -139,7 +127,6 @@ router.post('/', authenticateToken, async (req, res) => {
       });
     }
 
-    // Prevent duplicate active appointment for same tenant on same room
     const dupRes = await new sql.Request(tx)
       .input('maTin', sql.Int, maTin)
       .input('uid', sql.Int, req.user.userId)
@@ -233,7 +220,6 @@ router.post('/', authenticateToken, async (req, res) => {
       try {
         await tx.rollback();
       } catch {
-        // already rolled back
       }
     }
     console.error('[Create Appointment Error]', err.message);
@@ -244,10 +230,6 @@ router.post('/', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 3. GET /api/appointments/my
- * Returns only the authenticated user's appointments (tenant or landlord view).
- */
 router.get('/my', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -275,12 +257,6 @@ router.get('/my', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 4. PUT /api/appointments/:id/status
- * Strict role & state transition validation.
- * Landlord: DA_XAC_NHAN, TU_CHOI (requires reason), DE_XUAT_GIO_KHAC (requires valid new date/time), DA_HOAN_THANH (from DA_XAC_NHAN).
- * Tenant: DA_HUY, CHAP_NHAN_GIO_MOI (from DE_XUAT_GIO_KHAC -> DA_XAC_NHAN).
- */
 router.put('/:id/status', authenticateToken, async (req, res) => {
   try {
     const apptId = parseInt(req.params.id, 10);

@@ -2,20 +2,20 @@ const express = require('express');
 const { getPool, sql } = require('../config/db');
 const { authenticateToken, requireRoles } = require('../middleware/auth');
 const { handleListingViolationForVouchers } = require('../services/voucherService');
-const { syncDatabaseAndAiData } = require('../../scripts/syncDatabaseAndAiData');
+const { syncDatabaseAndAiData } = require('../../scripts/syncData');
 const {
   isGoogleApiKeyConfigured,
   getGoogleConfigSummary,
   generateChatCompletion,
-} = require('../services/llmAdapter');
-const { saveGoogleApiKeyToConfigFile } = require('../config/googleAiKey');
-const { CHATBOT_PERSONA_AND_TONE } = require('../ai/safestayAiTrainingData');
+} = require('../services/geminiClient');
+const { saveGoogleApiKeyToConfigFile } = require('../config/gemini');
+const { CHATBOT_PERSONA_AND_TONE } = require('../data/seedData');
 
 const router = express.Router();
 
 router.use(authenticateToken, requireRoles('QUANTRIVIEN'));
 
-// 1. DANH SÁCH & KIỂM DUYỆT TIN ĐĂNG PHÒNG TRỌ
+// Duyệt và quản lý tin đăng phòng trọ
 router.get('/listings', async (req, res) => {
   try {
     const pool = await getPool();
@@ -184,7 +184,7 @@ router.put('/listings/:id/moderate', async (req, res) => {
   }
 });
 
-// 2. XÁC MINH HỒ SƠ CHỦ TRỌ
+// Xét duyệt hồ sơ đăng ký làm chủ trọ
 router.get('/landlord-requests', async (req, res) => {
   try {
     const pool = await getPool();
@@ -328,7 +328,7 @@ router.put('/landlord-requests/:id', async (req, res) => {
   }
 });
 
-// 3. QUẢN LÝ TÀI KHOẢN THÀNH VIÊN
+// Quản lý tài khoản thành viên
 router.get('/users', async (req, res) => {
   try {
     const pool = await getPool();
@@ -425,7 +425,7 @@ router.put('/users/:id/status', async (req, res) => {
   }
 });
 
-// 4. TIẾP NHẬN BÁO CÁO VI PHẠM & NGƯỠNG ƯU TIÊN
+// Xử lý báo cáo vi phạm
 router.get('/reports', async (req, res) => {
   try {
     const pool = await getPool();
@@ -539,7 +539,7 @@ router.put('/reports/:id', async (req, res) => {
   }
 });
 
-// 5. QUẢN LÝ TRƯỜNG ĐẠI HỌC 3 MIỀN & QUY ĐỊNH NỘI TRÚ QUÂN ĐỘI / CÔNG AN
+// Quản lý danh mục trường đại học 3 miền
 router.get('/universities', async (req, res) => {
   try {
     const pool = await getPool();
@@ -634,7 +634,7 @@ router.put('/universities/:id', async (req, res) => {
   }
 });
 
-// 6. QUẢN LÝ KHU VỰC & ĐIỂM NGẬP
+// Quản lý khu vực và điểm ngập
 router.get('/areas', async (req, res) => {
   try {
     const pool = await getPool();
@@ -671,7 +671,7 @@ router.post('/areas', async (req, res) => {
   }
 });
 
-// 7. KHO TRI THỨC TƯ VẤN (TRAIN CHATBOT) & ĐỒNG BỘ DỮ LIỆU
+// Cấu hình Gemini API và kho tri thức tư vấn
 router.get('/knowledge', async (req, res) => {
   try {
     const pool = await getPool();
@@ -680,8 +680,8 @@ router.get('/knowledge', async (req, res) => {
       success: true,
       googleKeyActive: isGoogleApiKeyConfigured(),
       googleConfig: getGoogleConfigSummary(),
-      keyFileHint: 'backend/src/config/googleAiKey.js',
-      trainFileHint: 'backend/src/ai/safestayAiTrainingData.js',
+      keyFileHint: 'backend/src/config/gemini.js',
+      trainFileHint: 'backend/src/data/seedData.js',
       articles: kb.recordset,
     });
   } catch (err) {
@@ -704,8 +704,8 @@ router.put('/gemini-config', async (req, res) => {
       googleKeyActive: summary.configured,
       googleConfig: summary,
       message: summary.configured
-        ? `Đã lưu Gemini API Key (${summary.maskedKey}) vào googleAiKey.js và kích hoạt ngay cho Chatbot.`
-        : 'Đã xóa khóa Gemini khỏi googleAiKey.js (Chatbot chuyển sang bộ trả lời huấn luyện nội bộ).',
+        ? `Đã lưu Gemini API Key (${summary.maskedKey}) vào gemini.js và kích hoạt ngay cho Chatbot.`
+        : 'Đã xóa khóa Gemini khỏi gemini.js (Chatbot chuyển sang bộ trả lời huấn luyện nội bộ).',
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Chưa lưu được cấu hình Gemini API Key.' });
@@ -833,7 +833,7 @@ router.post('/sync-training-data', async (req, res) => {
   }
 });
 
-// 8. CẤU HÌNH HẠN MỨC & THAM SỐ HỆ THỐNG (KIỂM TRA SỐ NGUYÊN DƯƠNG CHẶT CHẼ)
+// Thiết lập hạn mức và quy định vận hành
 router.get('/configs', async (req, res) => {
   try {
     const pool = await getPool();
@@ -906,7 +906,6 @@ router.put('/configs', async (req, res) => {
   }
 });
 
-// 9. NHẬT KÝ CA TRỰC
 router.get('/audit-logs', async (req, res) => {
   try {
     const pool = await getPool();
@@ -922,7 +921,7 @@ router.get('/audit-logs', async (req, res) => {
   }
 });
 
-// 10. THỐNG KÊ VẬN HÀNH (TOÀN THỜI GIAN · THÁNG NÀY · LỌC KHOẢNG NGÀY)
+// Tổng hợp số liệu thống kê toàn hệ thống
 router.get('/statistics', async (req, res) => {
   try {
     const { fromDate, toDate } = req.query;

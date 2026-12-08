@@ -9,9 +9,6 @@ export function getDefaultRouteForRole(role) {
   return '/';
 }
 
-/**
- * Validates that a return URL is strictly internal and permitted for the signed-in role.
- */
 export function resolveSafeReturnPath(nextParam, role) {
   if (!nextParam || typeof nextParam !== 'string') {
     return getDefaultRouteForRole(role);
@@ -38,6 +35,7 @@ export function getRoleDisplayLabel(role) {
   return 'Khách hàng';
 }
 
+// Quản lý trạng thái đăng nhập và thông tin người dùng
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [landlordRequest, setLandlordRequest] = useState(null);

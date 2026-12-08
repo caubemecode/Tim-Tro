@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { query } = require('../config/db');
-const { REGION_META } = require('../ai/vietnamUniversitiesData');
+const { REGION_META } = require('../data/universities');
 
 router.get('/all', async (req, res) => {
   try {

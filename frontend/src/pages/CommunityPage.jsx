@@ -13,6 +13,7 @@ const TYPE_LABELS = {
   KHAC: { label: 'Phản ánh khác', color: 'bg-[#ebe8df] text-[#14201b] border-[rgba(20,32,27,0.1)]' },
 };
 
+// Phản ánh tình hình khu vực và cảnh báo ngập
 export default function CommunityPage() {
   const { user, isAuthenticated, isAdmin } = useAuth();
   const [posts, setPosts] = useState([]);

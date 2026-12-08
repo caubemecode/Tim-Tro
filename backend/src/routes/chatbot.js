@@ -8,13 +8,12 @@ const {
   buildDeterministicReply,
   buildSystemPrompt,
   verifyGroundedReply,
-} = require('../services/aiService');
-const { generateChatCompletion, isGoogleApiKeyConfigured } = require('../services/llmAdapter');
+} = require('../services/chatService');
+const { generateChatCompletion, isGoogleApiKeyConfigured } = require('../services/geminiClient');
 
 const router = express.Router();
 
 function getVietnamDateString(nowDate = new Date()) {
-  // Always compute daily quota boundary in Asia/Ho_Chi_Minh (UTC+7)
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
@@ -41,11 +40,7 @@ function verifyGuestToken(token) {
   return guestId;
 }
 
-/**
- * Resolves owner identity for chatbot sessions & daily quotas.
- * - Authenticated user -> user:{userId}
- * - Guest -> signed guest token (server-issued; cannot spoof another guest)
- */
+// Xác định người dùng và hạn mức hỏi đáp trong ngày
 function resolveChatOwner(req) {
   if (req.user && req.user.userId) {
     return {
@@ -98,7 +93,6 @@ async function getDailyQuotaLimits(pool) {
       }
     }
   } catch {
-    // use defaults below
   }
 
   return {
@@ -154,11 +148,7 @@ async function incrementQuotaAtomic(pool, owner, maxLimit) {
   return { allowed: true, used, remaining: Math.max(0, maxLimit - used) };
 }
 
-/**
- * 1. POST /api/chatbot/chat
- * Full grounded flow: parse -> query public SQL -> compute cost/vouchers -> LlmAdapter -> verify grounding.
- * Server creates & binds sessionId to owner; enforces real guest + tenant daily quota with retry idempotency.
- */
+// Xử lý hội thoại tư vấn và đối chiếu phòng trọ
 router.post('/chat', optionalAuth, async (req, res) => {
   try {
     const message = String(req.body.message || '').trim();
@@ -281,7 +271,6 @@ router.post('/chat', optionalAuth, async (req, res) => {
       degraded = !llmRes.ok;
       degradedReason = llmRes.errorCode || (llmRes.ok ? 'GROUNDING_FALLBACK' : 'PROVIDER_UNAVAILABLE');
       if (degraded && degradedReason !== 'MISSING_KEY') {
-        // Log sanitized technical error without API key or user personal data
         console.warn(`[Chatbot LlmAdapter] Degraded (${llmRes.provider}): ${degradedReason}`);
       }
       const notice =
@@ -346,7 +335,6 @@ router.post('/chat', optionalAuth, async (req, res) => {
               INSERT INTO CHATBOT_IDEMPOTENCY (KhoaChuSoHuu, RequestId, ResponseJSON) VALUES (@key, @rid, @json)
           `);
       } catch {
-        // non-fatal
       }
     }
 
@@ -360,9 +348,6 @@ router.post('/chat', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 2. GET /api/chatbot/quota
- */
 router.get('/quota', optionalAuth, async (req, res) => {
   try {
     const pool = await getPool();
@@ -379,10 +364,7 @@ router.get('/quota', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 3. GET /api/chatbot/history
- * Strictly verifies session ownership so user B can NEVER read user A's chat history (D3).
- */
+// Lịch sử cuộc trò chuyện cá nhân
 router.get('/history', optionalAuth, async (req, res) => {
   try {
     const pool = await getPool();
@@ -407,7 +389,6 @@ router.get('/history', optionalAuth, async (req, res) => {
         return res.status(403).json({ success: false, message: 'Bạn không có quyền đọc lịch sử hội thoại của người khác.' });
       }
     } else {
-      // Load most recent active session for this owner
       const latestReq = pool.request();
       let latestQuery;
       if (!owner.isGuest) {
@@ -451,10 +432,6 @@ router.get('/history', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 4. DELETE /api/chatbot/history
- * Deletes personal chat history ONLY for sessions owned by the caller (D3).
- */
 router.delete('/history', optionalAuth, async (req, res) => {
   try {
     const pool = await getPool();
@@ -483,7 +460,6 @@ router.delete('/history', optionalAuth, async (req, res) => {
       return res.json({ success: true, message: 'Đã xóa lịch sử hỏi đáp.' });
     }
 
-    // Clear all sessions owned by caller
     if (!owner.isGuest) {
       await pool
         .request()

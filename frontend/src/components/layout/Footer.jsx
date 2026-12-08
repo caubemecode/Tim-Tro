@@ -31,6 +31,7 @@ const HOT_AREAS = [
   { label: 'TP.HCM & Cần Thơ: Làng ĐH Thủ Đức, Bình Thạnh, Ninh Kiều', to: '/rooms?region=NAM' },
 ];
 
+// Chân trang và liên kết khu vực
 export default function Footer() {
   return (
     <footer className="bg-[#0e3a2c] text-white/75 mt-16">

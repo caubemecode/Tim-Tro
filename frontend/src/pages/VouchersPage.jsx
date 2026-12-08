@@ -111,7 +111,6 @@ export function VoucherCatalogSection({ embedded = false }) {
 
   return (
     <div className="space-y-5">
-      {/* Thanh lọc gọn */}
       <div className="bg-white rounded-2xl border border-[rgba(20,32,27,0.1)] p-4 sm:p-5 space-y-3.5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
@@ -177,7 +176,6 @@ export function VoucherCatalogSection({ embedded = false }) {
         </div>
       </div>
 
-      {/* Lưới thẻ mã giảm giá dạng vé gọn đẹp */}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 animate-pulse">
           <div className="h-36 rounded-2xl bg-slate-200" />
@@ -218,7 +216,6 @@ export function VoucherCatalogSection({ embedded = false }) {
                 key={vc.maUuDai}
                 className="bg-white rounded-2xl border border-[rgba(20,32,27,0.12)] hover:border-[#0e3a2c] transition-all shadow-sm overflow-hidden flex items-stretch"
               >
-                {/* Cuống vé bên trái */}
                 <div className="w-28 sm:w-32 shrink-0 bg-[#0e3a2c] text-white px-3 py-4 flex flex-col items-center justify-center text-center border-r border-dashed border-white/30">
                   <span className="font-display font-bold text-2xl sm:text-[26px] text-[#c4f26a] leading-none tracking-tight">
                     {stub.big}
@@ -228,7 +225,6 @@ export function VoucherCatalogSection({ embedded = false }) {
                   </span>
                 </div>
 
-                {/* Nội dung vé bên phải */}
                 <div className="flex-1 min-w-0 p-4 flex flex-col justify-between gap-2.5">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -297,7 +293,6 @@ export function VoucherCatalogSection({ embedded = false }) {
         </div>
       )}
 
-      {/* Hộp thoại Chi tiết, Thể lệ & Danh sách nhà trọ áp dụng */}
       {activeVoucherModal && (
         <div
           role="dialog"
@@ -310,7 +305,6 @@ export function VoucherCatalogSection({ embedded = false }) {
             className="bg-white rounded-2xl border border-[rgba(20,32,27,0.14)] shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Đầu hộp thoại */}
             <div className="px-5 py-4 bg-[#0e3a2c] text-white flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -335,9 +329,7 @@ export function VoucherCatalogSection({ embedded = false }) {
               </button>
             </div>
 
-            {/* Thân hộp thoại cuộn được */}
             <div className="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-              {/* Khối Thể lệ */}
               <div className="p-4 rounded-xl bg-[#f4f2ec] border border-[rgba(20,32,27,0.1)] space-y-2">
                 <h3 className="font-bold text-[#14201b] text-sm flex items-center gap-1.5">
                   <FileText className="w-4 h-4 text-[#0e3a2c]" />
@@ -384,7 +376,6 @@ export function VoucherCatalogSection({ embedded = false }) {
                 )}
               </div>
 
-              {/* Khối Danh sách nhà trọ áp dụng */}
               <div className="space-y-3">
                 <h3 className="font-bold text-[#14201b] text-sm flex items-center gap-1.5">
                   <Building2 className="w-4 h-4 text-[#0e3a2c]" />
@@ -439,7 +430,6 @@ export function VoucherCatalogSection({ embedded = false }) {
               </div>
             </div>
 
-            {/* Chân hộp thoại */}
             <div className="px-5 py-3 border-t border-slate-200 bg-[#faf9f5] flex items-center justify-between gap-2">
               <button
                 type="button"
@@ -471,6 +461,7 @@ export function VoucherCatalogSection({ embedded = false }) {
   );
 }
 
+// Kho mã giảm giá tiền thuê tháng đầu cho sinh viên
 export default function VouchersPage() {
   return (
     <div className="ss-wrap py-6 sm:py-8 space-y-6">

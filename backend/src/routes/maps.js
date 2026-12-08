@@ -5,7 +5,7 @@ const {
   formatStraightLineDistance,
   assessFloodRecordsNearby,
 } = require('../utils/geoUtils');
-const { publicListingSqlCondition } = require('../utils/listingVisibility');
+const { publicListingSqlCondition } = require('../utils/roomVisibility');
 
 const router = express.Router();
 
@@ -95,9 +95,6 @@ router.get('/map-data', async (req, res) => {
   }
 });
 
-/**
- * 2. GET /api/maps/flood-points
- */
 router.get('/flood-points', async (req, res) => {
   try {
     const pool = await getPool();

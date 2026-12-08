@@ -1,19 +1,3 @@
-/**
- * SafeStay Single-Source-of-Truth Cost & First-Month Voucher Calculator
- *
- * Rules:
- * - Integer VND math everywhere.
- * - Strictly distinguishes 0 (valid zero) vs null/undefined (missing) vs invalid negative/NaN.
- * - Explicit units per listing:
- *   - DonViDien: THEO_KWH | MIEN_PHI | CHUA_RO
- *   - DonViNuoc: THEO_M3 | THEO_NGUOI | THEO_PHONG | MIEN_PHI | CHUA_RO
- *   - DonViPhiDichVu: THEO_PHONG | THEO_NGUOI | MIEN_PHI | CHUA_RO
- *   - DonViGuiXe: THEO_XE | THEO_PHONG | MIEN_PHI | CHUA_RO
- * - Vehicle count is independent of occupant count.
- * - Missing fees are NEVER silently converted to 0; they are reported in missingFees.
- * - First-month rent vouchers apply ONLY to first-month base rent (never utilities, fees, or deposit).
- *   Percentage discounts floor after multiplication, then apply cap, then cap at first-month rent.
- */
 
 const VALID_ELECTRIC_UNITS = ['THEO_KWH', 'MIEN_PHI', 'CHUA_RO'];
 const VALID_WATER_UNITS = ['THEO_M3', 'THEO_NGUOI', 'THEO_PHONG', 'MIEN_PHI', 'CHUA_RO'];
@@ -30,10 +14,6 @@ const UNIT_LABELS = {
   CHUA_RO: 'Chưa rõ đơn vị',
 };
 
-/**
- * Parses a numeric value while preserving 0 and rejecting negatives/NaN.
- * Returns { value: number | null, isValid: boolean, isMissing: boolean }
- */
 function parseNonNegativeNumber(raw) {
   if (raw === null || raw === undefined || raw === '') {
     return { value: null, isValid: true, isMissing: true };
@@ -56,6 +36,7 @@ function resolveUnit(rawUnit, allowed, fallback = 'CHUA_RO') {
   return fallback;
 }
 
+// Tính số tiền giảm giá tiền thuê tháng đầu
 function calculateVoucherDiscount(baseRentRaw, voucher) {
   const rentParsed = parseIntVnd(baseRentRaw);
   if (!rentParsed.isValid || rentParsed.isMissing || rentParsed.value <= 0) {
@@ -108,9 +89,7 @@ function calculateVoucherDiscount(baseRentRaw, voucher) {
   };
 }
 
-/**
- * Full transparent monthly & move-in cost calculation for a room listing.
- */
+// Tính tổng chi phí thuê trọ và điện nước hàng tháng
 function calculateMonthlyCost(room, options = {}) {
   const errors = [];
 
@@ -406,7 +385,6 @@ function calculateMonthlyCost(room, options = {}) {
         note: deposit === null ? 'Chưa ghi rõ tiền cọc' : 'Tiền cọc hoàn lại (không áp dụng ưu đãi)',
       },
     },
-    // Backward-compatible breakdown field
     breakdown: {
       rent: baseRent,
       electric: electric.amount,

@@ -5,10 +5,7 @@ const { isConversationMember } = require('../sockets/chatSocket');
 
 const router = express.Router();
 
-/**
- * 1. GET /api/messages/conversations
- * Returns only conversations the authenticated user belongs to.
- */
+// Danh sách hội thoại và tin nhắn giữa người thuê với chủ trọ
 router.get('/conversations', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -41,10 +38,6 @@ router.get('/conversations', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 2. GET /api/messages/conversations/:id
- * Strictly verifies membership before returning messages (blocks IDOR).
- */
 router.get('/conversations/:id', authenticateToken, async (req, res) => {
   try {
     const convId = parseInt(req.params.id, 10);
@@ -83,12 +76,6 @@ router.get('/conversations/:id', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 3. POST /api/messages/start
- * Start or find existing conversation with:
- * - A listing's landlord (via maTin), OR
- * - An accepted roommate match (via peerUserId when LOIMOIKETNOI = DA_DONG_Y).
- */
 router.post('/start', authenticateToken, async (req, res) => {
   try {
     const uid = req.user.userId;

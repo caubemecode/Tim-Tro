@@ -5,9 +5,6 @@ const { calculateRoommateMatch } = require('../utils/matchingService');
 
 const router = express.Router();
 
-/**
- * Helper: Returns Set of peer user IDs with whom currentUser has an ACCEPTED roommate connection.
- */
 async function getAcceptedPeerIds(pool, userId) {
   if (!userId) return new Set();
   const res = await pool
@@ -25,9 +22,7 @@ async function getAcceptedPeerIds(pool, userId) {
   return peers;
 }
 
-/**
- * 1. GET /api/roommates/profile/my
- */
+// Hồ sơ tìm bạn ở ghép cá nhân
 router.get('/profile/my', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -45,9 +40,6 @@ router.get('/profile/my', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 2. POST /api/roommates/profile
- */
 router.post('/profile', authenticateToken, async (req, res) => {
   try {
     const {
@@ -142,6 +134,7 @@ router.post('/profile', authenticateToken, async (req, res) => {
   }
 });
 
+// Gợi ý người ở ghép phù hợp và gửi lời mời kết nối
 router.get('/matches', optionalAuth, async (req, res) => {
   try {
     const pool = await getPool();
@@ -194,7 +187,6 @@ router.get('/matches', optionalAuth, async (req, res) => {
       const isConnected = acceptedPeers.has(cand.MaNguoiDung);
       const canSeeContact = Boolean(isConnected && cand.ChiaSeThongTin);
 
-      // Strip sensitive contact details unless both agreed AND privacy allows
       const { Email, SoDienThoai, ...publicCand } = cand;
 
       let matchInfo = {
@@ -244,9 +236,6 @@ router.get('/matches', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * 4. POST /api/roommates/invitations
- */
 router.post('/invitations', authenticateToken, async (req, res) => {
   try {
     const receiverId = parseInt(req.body.receiverId, 10);
@@ -328,16 +317,11 @@ router.post('/invitations', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 5. GET /api/roommates/invitations
- * Contact details (phone/email) are ONLY revealed for ACCEPTED invitations where the peer enables ChiaSeThongTin = 1.
- */
 router.get('/invitations', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
     const uid = req.user.userId;
 
-    // Auto-expire overdue pending invitations
     await pool.request().query(`
       UPDATE LOIMOIKETNOI
       SET TrangThai = 'HET_HAN', NgayCapNhat = GETDATE()
@@ -386,13 +370,10 @@ router.get('/invitations', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 6. PUT /api/roommates/invitations/:id/respond
- */
 router.put('/invitations/:id/respond', authenticateToken, async (req, res) => {
   try {
     const invId = parseInt(req.params.id, 10);
-    const { action } = req.body; // ACCEPT | REJECT
+    const { action } = req.body;
     if (!['ACCEPT', 'REJECT'].includes(action)) {
       return res.status(400).json({ success: false, message: 'Hành động không hợp lệ.' });
     }

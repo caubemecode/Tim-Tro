@@ -75,10 +75,11 @@ const EMPTY_FORM = {
   hinhAnhUrls: [],
 };
 
+// Kênh chủ trọ đăng tin, quản lý phòng trống và xác nhận lịch hẹn
 export default function LandlordDashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('overview'); // overview | listings | appointments | vouchers | form
+  const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState(null);
   const [listings, setListings] = useState([]);
   const [appointments, setAppointments] = useState([]);
@@ -93,7 +94,7 @@ export default function LandlordDashboardPage() {
   const [uploadingImgs, setUploadingImgs] = useState(false);
   const [submittingForm, setSubmittingForm] = useState(false);
 
-  const [apptActionTarget, setApptActionTarget] = useState(null); // { id, type: 'TU_CHOI' | 'DE_XUAT_GIO_KHAC' }
+  const [apptActionTarget, setApptActionTarget] = useState(null);
   const [apptReason, setApptReason] = useState('');
   const [proposeDate, setProposeDate] = useState('');
   const [proposeTime, setProposeTime] = useState('10:00');

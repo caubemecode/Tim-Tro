@@ -13,6 +13,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { formatVndPrice } from '../components/rooms/RoomCard';
 
+// Hồ sơ tìm bạn ở ghép và gợi ý độ phù hợp
 export default function RoommatesPage() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();

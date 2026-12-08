@@ -78,7 +78,6 @@ function validateListingPayload(body, isSubmittingForReview) {
       errors.push('Khi gửi duyệt, tin đăng bắt buộc có từ 3 đến 10 ảnh thật của phòng.');
     }
   } else {
-    // Draft (NHAP) allows missing photos & incomplete fields!
     if (!tieuDe) errors.push('Vui lòng nhập ít nhất tiêu đề ngắn để lưu bản nháp.');
   }
 
@@ -116,9 +115,7 @@ function validateListingPayload(body, isSubmittingForReview) {
   };
 }
 
-/**
- * 1. POST /api/landlord/upload-images
- */
+// Tải ảnh phòng trọ lên máy chủ
 router.post('/upload-images', (req, res) => {
   upload.array('images', 10)(req, res, (err) => {
     if (err) {
@@ -133,10 +130,7 @@ router.post('/upload-images', (req, res) => {
   });
 });
 
-/**
- * 2. GET /api/landlord/listings
- * Strictly scoped to req.user.userId (C5 IDOR protection).
- */
+// Quản lý danh sách tin đăng của chủ trọ
 router.get('/listings', async (req, res) => {
   try {
     const pool = await getPool();
@@ -191,11 +185,6 @@ router.get('/listings', async (req, res) => {
   }
 });
 
-/**
- * 3. POST /api/landlord/listings
- * Supports saving NHAP (allows missing photos) OR submitting CHO_DUYET (enforces 3-10 real photos).
- * NEVER lets landlord self-approve (DA_DUYET) and NEVER injects fake Unsplash URLs.
- */
 router.post('/listings', async (req, res) => {
   try {
     const requestedStatus = req.body.trangThai === 'NHAP' ? 'NHAP' : 'CHO_DUYET';
@@ -324,7 +313,6 @@ router.put('/listings/:id', async (req, res) => {
     const wantSubmit = req.body.trangThai === 'CHO_DUYET' || existing.TrangThai === 'DA_DUYET';
     const nextStatus = req.body.trangThai === 'NHAP' && existing.TrangThai === 'NHAP' ? 'NHAP' : 'CHO_DUYET';
 
-    // Load current images if client didn't send hinhAnhUrls
     let bodyWithImages = { ...req.body };
     if (!Array.isArray(req.body.hinhAnhUrls)) {
       const curImgs = await pool
@@ -427,11 +415,7 @@ router.put('/listings/:id', async (req, res) => {
   }
 });
 
-/**
- * 5. PATCH /api/landlord/listings/:id/availability
- * Quick toggle PhongTrong (0 = hết phòng, 1 = còn phòng).
- * When marked out of stock (0), notifies tenants who have active appointments WITHOUT marking them viewed!
- */
+// Cập nhật tình trạng phòng trống và trạng thái tin
 router.patch('/listings/:id/availability', async (req, res) => {
   try {
     const maTin = parseInt(req.params.id, 10);
@@ -501,10 +485,6 @@ router.patch('/listings/:id/availability', async (req, res) => {
   }
 });
 
-/**
- * 6. PUT /api/landlord/listings/:id/status
- * Landlord can ONLY toggle TAM_AN or resubmit CHO_DUYET (NEVER self-approve DA_DUYET!).
- */
 router.put('/listings/:id/status', async (req, res) => {
   try {
     const maTin = parseInt(req.params.id, 10);
@@ -575,9 +555,7 @@ router.put('/listings/:id/status', async (req, res) => {
   }
 });
 
-/**
- * 7. GET /api/landlord/appointments
- */
+// Lịch hẹn xem phòng và thống kê của chủ trọ
 router.get('/appointments', async (req, res) => {
   try {
     const pool = await getPool();
@@ -604,9 +582,6 @@ router.get('/appointments', async (req, res) => {
   }
 });
 
-/**
- * 8. GET /api/landlord/statistics
- */
 router.get('/statistics', async (req, res) => {
   try {
     const pool = await getPool();

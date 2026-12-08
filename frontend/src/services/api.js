@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+// Cấu hình client gọi REST API
 const api = axios.create({
   baseURL: '/api',
   timeout: 15000,

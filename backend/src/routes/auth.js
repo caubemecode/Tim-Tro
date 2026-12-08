@@ -384,9 +384,6 @@ async function validateAndConsumeOtp(pool, email, loaiOTP, otpCode) {
   return { ok: true, record };
 }
 
-/**
- * 0. OAUTH 2.0 ENDPOINTS (Google & Facebook + Dev Consent Sandbox when keys unset)
- */
 router.get('/oauth/providers', (req, res) => {
   return res.json({
     success: true,
@@ -441,7 +438,6 @@ router.get('/oauth/:provider', async (req, res) => {
       );
   }
 
-  // Development OAuth Consent Window so developers/testers can sign in or link real DB roles locally
   const isGoogle = provider === 'google';
   const brandTitle = isGoogle ? 'Google' : 'Facebook';
   const accentColor = isGoogle ? '#1a73e8' : '#1877f2';
@@ -650,7 +646,6 @@ router.get('/oauth/:provider/callback', async (req, res) => {
   }
 });
 
-// Direct token verification endpoints for Google/Facebook SDK clients
 router.post('/google', async (req, res) => {
   try {
     const idToken = String(req.body.idToken || req.body.credential || '').trim();
@@ -710,10 +705,7 @@ router.post('/facebook', async (req, res) => {
   }
 });
 
-/**
- * 1. POST /api/auth/register
- * Public registration ALWAYS creates a SINHVIEN ("Khách hàng") account.
- */
+// Đăng ký tài khoản và xác thực OTP
 router.post('/register', async (req, res) => {
   try {
     const hoTen = String(req.body.hoTen || '').trim();
@@ -866,9 +858,6 @@ router.post('/register', async (req, res) => {
   }
 });
 
-/**
- * 2. POST /api/auth/verify-otp
- */
 router.post('/verify-otp', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -920,9 +909,6 @@ router.post('/verify-otp', async (req, res) => {
   }
 });
 
-/**
- * 3. POST /api/auth/resend-otp
- */
 router.post('/resend-otp', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -969,6 +955,7 @@ router.post('/resend-otp', async (req, res) => {
   }
 });
 
+// Đăng nhập và cấp phiên làm việc
 router.post('/login', async (req, res) => {
   try {
     const rawIdentifier = String(req.body.taiKhoan || req.body.email || '').trim();
@@ -1084,9 +1071,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-/**
- * 5. POST /api/auth/forgot-password
- */
+// Khôi phục mật khẩu qua OTP
 router.post('/forgot-password', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -1118,9 +1103,6 @@ router.post('/forgot-password', async (req, res) => {
   }
 });
 
-/**
- * 6. POST /api/auth/reset-password
- */
 router.post('/reset-password', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -1185,9 +1167,7 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-/**
- * 7. GET /api/auth/me
- */
+// Thông tin cá nhân và đổi mật khẩu
 router.get('/me', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -1235,9 +1215,6 @@ router.get('/me', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 8. PUT /api/auth/profile
- */
 router.put('/profile', authenticateToken, async (req, res) => {
   try {
     const hoTen = String(req.body.hoTen || '').trim();
@@ -1340,11 +1317,6 @@ router.put('/profile', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 8b. PUT /api/auth/password
- * Allows any signed-in user (Khách hàng, Chủ trọ, Quản trị viên) to change password
- * or set an initial password if they signed up via Google/Facebook.
- */
 router.put('/password', authenticateToken, async (req, res) => {
   try {
     const matKhauHienTai = String(req.body.matKhauHienTai || '');
@@ -1397,9 +1369,7 @@ router.put('/password', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 9. POST /api/auth/request-landlord
- */
+// Gửi hồ sơ đăng ký mở quyền chủ trọ
 router.post('/request-landlord', authenticateToken, async (req, res) => {
   try {
     if (req.user.VaiTro === 'CHUTRO') {
@@ -1461,7 +1431,6 @@ router.post('/request-landlord', authenticateToken, async (req, res) => {
         VALUES (@uid, 'CHUTRO', 'CHO_DUYET', @fullName, @cccd, @phone, @address, @note)
       `);
 
-    // Notify admins so they see it immediately in their notification bell
     const admins = await pool.request().query("SELECT MaNguoiDung FROM NGUOIDUNG WHERE VaiTro = 'QUANTRIVIEN' AND TrangThai = 'HOAT_DONG'");
     for (const adm of admins.recordset) {
       await pool
@@ -1487,9 +1456,6 @@ router.post('/request-landlord', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 10. GET /api/auth/landlord-request
- */
 router.get('/landlord-request', authenticateToken, async (req, res) => {
   try {
     const pool = await getPool();
@@ -1513,9 +1479,6 @@ router.get('/landlord-request', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * Test-only helper endpoint strictly gated behind NODE_ENV=test / ENABLE_TEST_OTP_CAPTURE=true.
- */
 router.get('/_test/last-otp', (req, res) => {
   if (process.env.NODE_ENV !== 'test' && process.env.ENABLE_TEST_OTP_CAPTURE !== 'true') {
     return res.status(404).json({ success: false, message: 'Not found' });

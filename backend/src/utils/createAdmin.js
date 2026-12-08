@@ -1,12 +1,9 @@
-/**
- * Production-safe CLI utility to create or promote an administrator account.
- * Usage: ADMIN_EMAIL=... ADMIN_PASSWORD=... ADMIN_NAME=... node src/utils/createAdmin.js
- */
 const bcrypt = require('bcryptjs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 const { getPool, sql } = require('../config/db');
 
+// Tạo hoặc cấp quyền tài khoản quản trị viên
 async function createAdmin() {
   const email = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const password = String(process.env.ADMIN_PASSWORD || '');

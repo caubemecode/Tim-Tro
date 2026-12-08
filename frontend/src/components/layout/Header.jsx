@@ -30,6 +30,7 @@ const NAV_ITEMS = [
   { label: 'Hỏi về phòng', to: '/chatbot' },
 ];
 
+// Thanh điều hướng chính và thông báo
 export default function Header() {
   const { user, isAuthenticated, isTenant, isLandlord, isAdmin, logout } = useAuth();
   const location = useLocation();

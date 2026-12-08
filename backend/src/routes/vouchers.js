@@ -2,7 +2,7 @@ const express = require('express');
 const { getPool, sql } = require('../config/db');
 const { authenticateToken, requireRoles } = require('../middleware/auth');
 const { calculateVoucherDiscount } = require('../utils/costCalculator');
-const { isListingPubliclyAvailable } = require('../utils/listingVisibility');
+const { isListingPubliclyAvailable } = require('../utils/roomVisibility');
 const {
   appendVoucherAudit,
   expireOverdueVoucherHolds,
@@ -12,10 +12,7 @@ const {
 
 const router = express.Router();
 
-/**
- * 0. GET /api/vouchers/public
- * Public catalog of active first-month discount vouchers with exact %, amount, quota, areas, and rooms.
- */
+// Danh sách mã giảm giá công khai cho người thuê
 router.get('/public', async (req, res) => {
   try {
     await expireOverdueVoucherHolds();
@@ -140,10 +137,6 @@ router.get('/public', async (req, res) => {
   }
 });
 
-/**
- * 1. GET /api/vouchers/room/:roomId
- * Public endpoint returning active approved first-month voucher(s) for a room.
- */
 router.get('/room/:roomId', async (req, res) => {
   try {
     const roomId = parseInt(req.params.roomId, 10);
@@ -176,10 +169,7 @@ router.get('/room/:roomId', async (req, res) => {
   }
 });
 
-/**
- * 2. POST /api/vouchers/claim
- * Tenant explicitly reserves a first-month rent discount hold (idempotent + atomic).
- */
+// Giữ mã, hủy giữ và xác nhận đối chiếu giảm giá
 router.post('/claim', authenticateToken, async (req, res) => {
   try {
     const { maTin, maUuDai, maCode, idempotencyKey } = req.body;
@@ -215,10 +205,6 @@ router.post('/claim', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 3. GET /api/vouchers/my
- * Tenant views their own voucher holds, reconciliation receipts, and disputes.
- */
 router.get('/my', authenticateToken, async (req, res) => {
   try {
     await expireOverdueVoucherHolds();
@@ -247,10 +233,6 @@ router.get('/my', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 4. GET /api/vouchers/claims/:id
- * Strictly accessible ONLY by the claim's tenant, landlord, or admin (IDOR protected).
- */
 router.get('/claims/:id', authenticateToken, async (req, res) => {
   try {
     const claimId = parseInt(req.params.id, 10);
@@ -310,10 +292,6 @@ router.get('/claims/:id', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 5. POST /api/vouchers/claims/:id/cancel
- * Tenant cancels unconfirmed DANG_GIU hold and atomically returns 1 slot.
- */
 router.post('/claims/:id/cancel', authenticateToken, async (req, res) => {
   const claimId = parseInt(req.params.id, 10);
   if (!Number.isInteger(claimId) || claimId <= 0) {
@@ -385,17 +363,11 @@ router.post('/claims/:id/cancel', authenticateToken, async (req, res) => {
     try {
       await tx.rollback();
     } catch {
-      // ignore
     }
     return res.status(500).json({ success: false, message: 'Chưa hủy được yêu cầu ưu đãi.' });
   }
 });
 
-/**
- * 6. POST /api/vouchers/claims/:id/confirm
- * Dual confirmation by landlord AND tenant matching frozen amount & PhienBanSoTien.
- * Admin is FORBIDDEN from impersonating either side.
- */
 router.post('/claims/:id/confirm', authenticateToken, async (req, res) => {
   if (req.user.VaiTro === 'QUANTRIVIEN') {
     return res.status(403).json({
@@ -451,7 +423,6 @@ router.post('/claims/:id/confirm', authenticateToken, async (req, res) => {
     }
 
     const now = new Date();
-    // If unconfirmed and past hold expiry -> expire cleanly
     if (
       claim.TrangThai === 'DANG_GIU' &&
       !claim.ChuTroXacNhanLuc &&
@@ -467,7 +438,6 @@ router.post('/claims/:id/confirm', authenticateToken, async (req, res) => {
       });
     }
 
-    // Validate amount version match
     const clientVersion = req.body.phienBanSoTien !== undefined ? parseInt(req.body.phienBanSoTien, 10) : claim.PhienBanSoTien;
     if (clientVersion !== claim.PhienBanSoTien) {
       await tx.rollback();
@@ -555,7 +525,6 @@ router.post('/claims/:id/confirm', authenticateToken, async (req, res) => {
       chiTiet: { confirmedAmount, phienBanSoTien: claim.PhienBanSoTien },
     });
 
-    // Notify counterpart
     const counterpartId = isLandlord ? claim.MaNguoiThue : claim.MaChutro;
     await new sql.Request(tx)
       .input('uid', sql.Int, counterpartId)
@@ -586,17 +555,12 @@ router.post('/claims/:id/confirm', authenticateToken, async (req, res) => {
     try {
       await tx.rollback();
     } catch {
-      // ignore
     }
     console.error('[Confirm Voucher Error]', err.message);
     return res.status(500).json({ success: false, message: 'Chưa xác nhận được ưu đãi. Vui lòng thử lại.' });
   }
 });
 
-/**
- * 7. POST /api/vouchers/claims/:id/dispute
- * Report "Số tiền chưa đúng" -> opens TRANH_CHAP for admin (never releases slot automatically).
- */
 router.post('/claims/:id/dispute', authenticateToken, async (req, res) => {
   try {
     const claimId = parseInt(req.params.id, 10);
@@ -664,11 +628,6 @@ router.post('/claims/:id/dispute', authenticateToken, async (req, res) => {
   }
 });
 
-/**
- * 8. POST /api/vouchers/campaigns
- * Landlord creates campaign for own rooms (auto opted-in, status CHO_DUYET).
- * Admin creates campaign targeting rooms (landlords MUST opt in per room!).
- */
 router.post('/campaigns', authenticateToken, requireRoles('CHUTRO', 'QUANTRIVIEN'), async (req, res) => {
   try {
     const isAdmin = req.user.VaiTro === 'QUANTRIVIEN';
@@ -722,7 +681,6 @@ router.post('/campaigns', authenticateToken, requireRoles('CHUTRO', 'QUANTRIVIEN
 
     const pool = await getPool();
 
-    // Verify room ownership when landlord creates
     if (!isAdmin) {
       const ownReq = pool.request().input('uid', sql.Int, uid);
       const ph = roomIds.map((id, i) => {
@@ -811,10 +769,7 @@ router.post('/campaigns', authenticateToken, requireRoles('CHUTRO', 'QUANTRIVIEN
   }
 });
 
-/**
- * 9. GET /api/vouchers/landlord/overview
- * Strictly CHUTRO only (Admin cannot use landlord workspace).
- */
+// Kênh chủ trọ quản lý phòng tham gia mã giảm giá
 router.get('/landlord/overview', authenticateToken, requireRoles('CHUTRO'), async (req, res) => {
   try {
     await expireOverdueVoucherHolds();
@@ -878,10 +833,6 @@ router.get('/landlord/overview', authenticateToken, requireRoles('CHUTRO'), asyn
   }
 });
 
-/**
- * 10. POST /api/vouchers/landlord/opt-in
- * Landlord explicitly approves or declines an admin-created campaign for one of their own rooms.
- */
 router.post('/landlord/opt-in', authenticateToken, requireRoles('CHUTRO'), async (req, res) => {
   try {
     const maUuDai = parseInt(req.body.maUuDai, 10);
@@ -931,9 +882,7 @@ router.post('/landlord/opt-in', authenticateToken, requireRoles('CHUTRO'), async
   }
 });
 
-/**
- * 11. GET /api/vouchers/admin/overview
- */
+// Quản trị viên thêm, sửa, xóa và cấp số lượng mã giảm giá
 router.get('/admin/overview', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     await expireOverdueVoucherHolds();
@@ -1034,10 +983,6 @@ router.get('/admin/overview', authenticateToken, requireRoles('QUANTRIVIEN'), as
   }
 });
 
-/**
- * 12. PUT /api/vouchers/admin/campaigns/:id/status
- * Approve, pause, reject, or resume campaign with mandatory reason & audit log.
- */
 router.put('/admin/campaigns/:id/status', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const cid = parseInt(req.params.id, 10);
@@ -1089,13 +1034,9 @@ router.put('/admin/campaigns/:id/status', authenticateToken, requireRoles('QUANT
   }
 });
 
-/**
- * 13. PUT /api/vouchers/admin/claims/:id/resolve
- * Admin resolves a TRANH_CHAP claim (DA_DUNG or DA_HUY) with mandatory resolution note & audit log.
- */
 router.put('/admin/claims/:id/resolve', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   const claimId = parseInt(req.params.id, 10);
-  const { resolution, note } = req.body; // resolution: 'DA_DUNG' | 'DA_HUY'
+  const { resolution, note } = req.body;
   const cleanNote = String(note || '').trim();
 
   if (!['DA_DUNG', 'DA_HUY'].includes(resolution)) {
@@ -1184,16 +1125,11 @@ router.put('/admin/claims/:id/resolve', authenticateToken, requireRoles('QUANTRI
     try {
       await tx.rollback();
     } catch {
-      // ignore
     }
     return res.status(500).json({ success: false, message: 'Chưa xử lý được tranh chấp.' });
   }
 });
 
-/**
- * 14. GET /api/vouchers/admin/export-csv
- * Export voucher reconciliation report for date range.
- */
 router.get('/admin/export-csv', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const pool = await getPool();
@@ -1243,10 +1179,6 @@ router.get('/admin/export-csv', authenticateToken, requireRoles('QUANTRIVIEN'), 
   }
 });
 
-/**
- * 15. POST /api/vouchers/expire-holds
- * Admin or test-callable idempotent expiry trigger.
- */
 router.post('/expire-holds', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const result = await expireOverdueVoucherHolds();
@@ -1256,10 +1188,6 @@ router.post('/expire-holds', authenticateToken, requireRoles('QUANTRIVIEN'), asy
   }
 });
 
-/**
- * 16. POST /api/vouchers/admin/campaigns
- * Admin creates a voucher campaign directly from CMS, assigning rooms/areas & initial quota.
- */
 router.post('/admin/campaigns', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const uid = req.user.userId;
@@ -1379,10 +1307,6 @@ router.post('/admin/campaigns', authenticateToken, requireRoles('QUANTRIVIEN'), 
   }
 });
 
-/**
- * 17. PUT /api/vouchers/admin/campaigns/:id
- * Admin updates voucher details, discount %, amount, total quota, validity, and applied rooms.
- */
 router.put('/admin/campaigns/:id', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const cid = parseInt(req.params.id, 10);
@@ -1508,10 +1432,6 @@ router.put('/admin/campaigns/:id', authenticateToken, requireRoles('QUANTRIVIEN'
   }
 });
 
-/**
- * 18. PATCH /api/vouchers/admin/campaigns/:id/quota
- * Quick grant/adjust slot quantity (+5, +10, or exact tongSoSuat).
- */
 router.patch('/admin/campaigns/:id/quota', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const cid = parseInt(req.params.id, 10);
@@ -1559,10 +1479,6 @@ router.patch('/admin/campaigns/:id/quota', authenticateToken, requireRoles('QUAN
   }
 });
 
-/**
- * 19. DELETE /api/vouchers/admin/campaigns/:id
- * Deletes a voucher campaign if no active/confirmed claims exist; blocks if in active reconciliation.
- */
 router.delete('/admin/campaigns/:id', authenticateToken, requireRoles('QUANTRIVIEN'), async (req, res) => {
   try {
     const cid = parseInt(req.params.id, 10);

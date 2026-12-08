@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const { getPool, sql } = require('../config/db');
 const { calculateMonthlyCost, calculateVoucherDiscount } = require('../utils/costCalculator');
-const { isListingPubliclyAvailable } = require('../utils/listingVisibility');
+const { isListingPubliclyAvailable } = require('../utils/roomVisibility');
 
 function generateReferenceCode() {
   const token = crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -24,12 +24,7 @@ async function appendVoucherAudit(txOrPool, { loaiDoiTuong, maDoiTuong, trangTha
     `);
 }
 
-/**
- * Idempotent expiry sweep for overdue voucher holds.
- * - Unconfirmed DANG_GIU past HetHanGiuLuc -> HET_HAN & releases EXACTLY 1 slot (guarded by DaHoanSuat = 0).
- * - One-side-confirmed DANG_GIU past HetHanGiuLuc -> CHO_DOI_SOAT with 72h reconcile window (does NOT release slot).
- * - Never auto-releases TRANH_CHAP.
- */
+// Thu hồi lượt giữ mã giảm giá đã quá hạn
 async function expireOverdueVoucherHolds(existingTx = null, campaignIdFilter = null, nowDate = new Date()) {
   const pool = existingTx ? null : await getPool();
   const tx = existingTx || new sql.Transaction(pool);
@@ -112,22 +107,16 @@ async function expireOverdueVoucherHolds(existingTx = null, campaignIdFilter = n
       try {
         await tx.rollback();
       } catch {
-        // ignore
       }
     }
     throw err;
   }
 }
 
-/**
- * Returns active, approved, landlord-opted-in vouchers for a list of room IDs.
- * Never returns unapproved, paused, expired, out-of-slots, or non-opted-in campaigns.
- */
 async function getActiveVouchersByRoomIds(pool, roomMap, nowDate = new Date()) {
   const roomIds = Object.keys(roomMap).map((k) => parseInt(k, 10)).filter((n) => Number.isInteger(n));
   if (roomIds.length === 0) return {};
 
-  // Ensure expired unconfirmed holds release their slots before computing availability
   try {
     await expireOverdueVoucherHolds(null, null, nowDate);
   } catch (e) {
@@ -196,7 +185,6 @@ async function getActiveVouchersByRoomIds(pool, roomMap, nowDate = new Date()) {
     byRoom[row.MaTin].push(item);
   }
 
-  // Sort each room's vouchers by highest actual VND discount first
   for (const rid of Object.keys(byRoom)) {
     byRoom[rid].sort((a, b) => b.discountAmount - a.discountAmount);
   }
@@ -216,7 +204,6 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
   const cleanIdem = idempotencyKey ? String(idempotencyKey).trim().slice(0, 100) : null;
 
   try {
-    // concurrent claims per campaign cleanly without SQL Server SERIALIZABLE range-lock deadlocks.
     await tx.begin(sql.ISOLATION_LEVEL.READ_COMMITTED);
 
     const campReq = new sql.Request(tx);
@@ -260,10 +247,8 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
       }
     }
 
-    // Expire any overdue holds for this campaign inside the same lock
     await expireOverdueVoucherHolds(tx, campaign.MaUuDai, nowDate);
 
-    // Reload campaign counts after expiry sweep
     const refreshedCamp = await new sql.Request(tx)
       .input('cid', sql.Int, campaign.MaUuDai)
       .query('SELECT * FROM CHUONGTRINHUUDAI WITH (UPDLOCK, ROWLOCK, HOLDLOCK) WHERE MaUuDai = @cid');
@@ -386,7 +371,6 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
     const fixedFees = costSnapshot.totals.fixedMonthlyFees;
     const deposit = costSnapshot.totals.deposit;
 
-    // Hold duration (default 24h) capped at campaign KetThucLuc
     const holdMillis = (campaign.ThoiGianGiuGio || 24) * 60 * 60 * 1000;
     const holdUntilRaw = new Date(nowDate.getTime() + holdMillis);
     const campaignEnd = new Date(campaign.KetThucLuc);
@@ -460,7 +444,6 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
       },
     });
 
-    // Notify landlord immediately
     await new sql.Request(tx)
       .input('uid', sql.Int, room.MaChutro)
       .input('tieuDe', sql.NVarChar, 'Có yêu cầu áp dụng ưu đãi tháng đầu')
@@ -489,10 +472,8 @@ async function claimVoucher({ userId, userRole, maTin, maUuDai, maCode, idempote
     try {
       await tx.rollback();
     } catch {
-      // ignore if already rolled back
     }
 
-    // Handle SQL unique constraint race for idempotency or duplicate user claim gracefully
     if (err.number === 2601 || err.number === 2627) {
       if (cleanIdem) {
         const retryRes = await pool
@@ -575,7 +556,6 @@ async function handleListingViolationForVouchers(pool, maTin, adminUserId, reaso
     try {
       await tx.rollback();
     } catch {
-      // ignore
     }
     throw err;
   }

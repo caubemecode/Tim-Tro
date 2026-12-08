@@ -41,6 +41,7 @@ const LISTING_STATUS_TEXT = {
   NHAP: 'Bản nháp',
 };
 
+// Chi tiết phòng trọ, tính chi phí, giữ mã ưu đãi và đặt lịch xem
 export default function RoomDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();

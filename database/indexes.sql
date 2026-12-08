@@ -1,14 +1,9 @@
--- =====================================================================
--- SAFESTAY SYSTEM - PERFORMANCE INDEXES DEFINITION
--- Description: Indexes for speeding up room search, geo-distance calculations,
---              booking schedules, roommate matching, and community flood points.
--- RDBMS: Microsoft SQL Server 2022
--- =====================================================================
+-- booking schedules, roommate matching, and community flood points.
 
 USE [SafeStay];
 GO
 
--- 1. Index tối ưu tìm kiếm phòng trọ theo trạng thái và bộ lọc giá/khu vực
+-- Index tối ưu tìm kiếm phòng trọ theo trạng thái và bộ lọc giá/khu vực
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_TINDANG_TimKiem' AND object_id = OBJECT_ID('dbo.TINDANG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_TINDANG_TimKiem] 
@@ -18,7 +13,7 @@ BEGIN
 END
 GO
 
--- 2. Index tối ưu định vị tọa độ phòng trọ (phục vụ tính khoảng cách theo HaUI và các trường ĐH)
+-- Index tối ưu định vị tọa độ phòng trọ
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_TINDANG_ToaDo' AND object_id = OBJECT_ID('dbo.TINDANG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_TINDANG_ToaDo] 
@@ -28,7 +23,7 @@ BEGIN
 END
 GO
 
--- 3. Index tối ưu quản lý tin của chủ trọ
+-- Index tối ưu quản lý tin của chủ trọ
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_TINDANG_ChuTro' AND object_id = OBJECT_ID('dbo.TINDANG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_TINDANG_ChuTro] 
@@ -37,7 +32,7 @@ BEGIN
 END
 GO
 
--- 4. Index tối ưu lịch hẹn xem phòng
+-- Index tối ưu lịch hẹn xem phòng
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_LICHXEMPHONG_NguoiDung' AND object_id = OBJECT_ID('dbo.LICHXEMPHONG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_LICHXEMPHONG_NguoiDung] 
@@ -46,7 +41,6 @@ BEGIN
 END
 GO
 
--- 5. Index chống đặt lịch trùng lặp cùng người, cùng phòng khi đang chờ xử lý
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_LICHXEMPHONG_TrungLap' AND object_id = OBJECT_ID('dbo.LICHXEMPHONG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_LICHXEMPHONG_TrungLap]
@@ -56,7 +50,7 @@ BEGIN
 END
 GO
 
--- 6. Index tối ưu thuật toán tìm người ở ghép
+-- Index tối ưu thuật toán tìm người ở ghép
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_HOSOOGHEP_Matching' AND object_id = OBJECT_ID('dbo.HOSOOGHEP'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_HOSOOGHEP_Matching]
@@ -66,7 +60,7 @@ BEGIN
 END
 GO
 
--- 7. Index tối ưu cảnh báo ngập lụt & phản ánh cộng đồng 48h
+-- Index tối ưu cảnh báo ngập lụt & phản ánh cộng đồng 48h
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_PHANANHCONGDONG_48h' AND object_id = OBJECT_ID('dbo.PHANANHCONGDONG'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_PHANANHCONGDONG_48h] 
@@ -76,7 +70,7 @@ BEGIN
 END
 GO
 
--- 8. Index tối ưu các điểm ngập chính thức
+-- Index tối ưu các điểm ngập chính thức
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_KHUYENVUNGNGAP_ToaDo' AND object_id = OBJECT_ID('dbo.KHUYENVUNGNGAP'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_KHUYENVUNGNGAP_ToaDo] 
@@ -86,7 +80,7 @@ BEGIN
 END
 GO
 
--- 9. Index tối ưu tra cứu tin nhắn & phiên chat AI
+-- Index tối ưu tra cứu tin nhắn & phiên chat AI
 IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_TINNHANCHATBOT_Phien' AND object_id = OBJECT_ID('dbo.TINNHANCHATBOT'))
 BEGIN
     CREATE NONCLUSTERED INDEX [IX_TINNHANCHATBOT_Phien] 

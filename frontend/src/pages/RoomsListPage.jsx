@@ -15,6 +15,7 @@ import {
 import api from '../services/api';
 import RoomCard from '../components/rooms/RoomCard';
 
+// Danh sách phòng trọ và bộ lọc đa tiêu chí
 export default function RoomsListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -381,7 +382,6 @@ export default function RoomsListPage() {
           </span>
         </div>
 
-        {/* 3-Region Quick Switch Pills */}
         <div className="flex flex-wrap items-center gap-2">
           {[
             { code: '', label: 'Cả 3 miền' },

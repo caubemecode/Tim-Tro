@@ -9,6 +9,7 @@ import {
 import api from '../services/api';
 import { formatVndPrice } from '../components/rooms/RoomCard';
 
+// Bản đồ trực quan vị trí phòng trọ, trường học và điểm ngập
 export default function MapPage() {
   const [universities, setUniversities] = useState([]);
   const [selectedRegion, setSelectedRegion] = useState('BAC');

@@ -67,6 +67,113 @@ const CAMPAIGN_STATUS_LABELS = {
   KET_THUC: 'Đã kết thúc',
 };
 
+const CONFIG_HUMAN_META = {
+  AI_DAILY_LIMIT_KHACH: {
+    group: 'Hỏi đáp & Tư vấn tìm phòng',
+    title: 'Số lượt hỏi mỗi ngày (Khách chưa đăng nhập)',
+    desc: 'Số lần khách ghé xem web chưa tạo tài khoản được nhắn hỏi và tra phòng trong một ngày.',
+    unit: 'lượt/ngày',
+  },
+  AI_DAILY_LIMIT_SINHVIEN: {
+    group: 'Hỏi đáp & Tư vấn tìm phòng',
+    title: 'Số lượt hỏi mỗi ngày (Thành viên đã đăng nhập)',
+    desc: 'Số lần người thuê đã đăng nhập được hỏi tư vấn và kẻ bảng so sánh phòng trong ngày.',
+    unit: 'lượt/ngày',
+  },
+  TINDANG_EXPIRATION_DAYS: {
+    group: 'Tin cho thuê, Báo cáo & Bảng tin',
+    title: 'Thời hạn mở hiển thị tin phòng',
+    desc: 'Số ngày tin cho thuê tự động đóng hiển thị nếu chủ nhà chưa bấm gia hạn.',
+    unit: 'ngày',
+  },
+  REPORT_PRIORITY_THRESHOLD: {
+    group: 'Tin cho thuê, Báo cáo & Bảng tin',
+    title: 'Mốc phản ánh cần kiểm tra gấp',
+    desc: 'Khi một phòng hoặc tài khoản bị phản ánh chạm ngưỡng này, hồ sơ tự nổi đỏ lên đầu ca trực.',
+    unit: 'phản ánh',
+  },
+  ANONYMOUS_REPORT_HOURS: {
+    group: 'Tin cho thuê, Báo cáo & Bảng tin',
+    title: 'Thời gian lưu bài phản ánh ẩn danh',
+    desc: 'Số giờ bài chia sẻ ẩn danh hiển thị trên bảng phản ánh khu vực.',
+    unit: 'giờ',
+  },
+  VOUCHER_HOLD_HOURS: {
+    group: 'Mã giảm giá & Giá điện nước tham khảo',
+    title: 'Thời gian giữ mã giảm giá sau khi nhận',
+    desc: 'Số giờ hệ thống giữ mã đã lưu để khách qua xem phòng trực tiếp và chốt với chủ nhà.',
+    unit: 'giờ',
+  },
+  VOUCHER_RECONCILE_HOURS: {
+    group: 'Mã giảm giá & Giá điện nước tham khảo',
+    title: 'Hạn hai bên xác nhận tiền giảm tháng đầu',
+    desc: 'Số giờ chờ bên còn lại bấm xác nhận khớp số tiền giảm sau khi một bên đã xác nhận.',
+    unit: 'giờ',
+  },
+  PRICE_REF_ELECTRIC: {
+    group: 'Mã giảm giá & Giá điện nước tham khảo',
+    title: 'Giá điện sinh hoạt tham khảo',
+    desc: 'Đơn giá điện trung bình dùng làm mốc đối chiếu khi xem bảng tính chi phí hàng tháng.',
+    unit: 'đ/kWh',
+  },
+  PRICE_REF_WATER_M3: {
+    group: 'Mã giảm giá & Giá điện nước tham khảo',
+    title: 'Giá nước sạch tham khảo',
+    desc: 'Đơn giá nước máy theo đồng hồ dùng làm mốc tham khảo cho người đi thuê.',
+    unit: 'đ/m³',
+  },
+  INVITATION_EXPIRATION_DAYS: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Thời hạn lời mời ở ghép tự đóng',
+    desc: 'Số ngày lời mời làm quen ở ghép tự hết hạn nếu người nhận chưa phản hồi.',
+    unit: 'ngày',
+  },
+  WEIGHT_ROOMMATE_BUDGET: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Tầm tiền thuê hàng tháng',
+    desc: 'Tỷ trọng so khớp mức tiền phòng có thể chi trả mỗi người khi gợi ý bạn ở ghép.',
+    unit: '%',
+  },
+  WEIGHT_ROOMMATE_LOCATION: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Khu vực & trường học',
+    desc: 'Tỷ trọng so khớp khu vực muốn thuê và trường đại học gần nhau.',
+    unit: '%',
+  },
+  WEIGHT_ROOMMATE_SCHEDULE: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Giờ giấc đi ngủ & sinh hoạt',
+    desc: 'Tỷ trọng so khớp thói quen ngủ sớm, thức khuya hoặc đi làm ca.',
+    unit: '%',
+  },
+  WEIGHT_ROOMMATE_CLEANLINESS: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Nếp sống gọn gàng, sạch sẽ',
+    desc: 'Tỷ trọng so khớp thói quen dọn dẹp phòng và khu sinh hoạt chung.',
+    unit: '%',
+  },
+  WEIGHT_ROOMMATE_SMOKING: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Thói quen hút thuốc lá',
+    desc: 'Tỷ trọng so khớp yêu cầu phòng không khói thuốc giữa hai người.',
+    unit: '%',
+  },
+  WEIGHT_ROOMMATE_OTHERS: {
+    group: 'Ghép bạn ở chung phòng',
+    title: 'Độ ưu tiên: Nấu ăn, thú cưng & bạn đến chơi',
+    desc: 'Tỷ trọng so khớp việc nấu cơm tại phòng, nuôi mèo/chó và dẫn bạn về phòng.',
+    unit: '%',
+  },
+};
+
+const CONFIG_GROUP_ORDER = [
+  'Hỏi đáp & Tư vấn tìm phòng',
+  'Tin cho thuê, Báo cáo & Bảng tin',
+  'Mã giảm giá & Giá điện nước tham khảo',
+  'Ghép bạn ở chung phòng',
+  'Tham số vận hành khác',
+];
+
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -97,7 +204,6 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
-  // Filters & Forms
   const [roomSearch, setRoomSearch] = useState('');
   const [roomStatusFilter, setRoomStatusFilter] = useState('');
   const [roomRegionFilter, setRoomRegionFilter] = useState('');
@@ -270,7 +376,6 @@ export default function AdminDashboardPage() {
   const currentMenuTitle =
     MENU_SECTIONS.flatMap((s) => s.items).find((i) => i.id === activeNav)?.label || 'Bảng điều khiển';
 
-  // Handlers
   const handleModerateRoom = async (maTin, action) => {
     const reason = (reasonInputs[`room-${maTin}`] || '').trim();
     if (action !== 'APPROVE' && reason.length < 3) {
@@ -665,7 +770,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Filtered subsets
   const visibleModerationRooms = listings.filter((r) => r.TrangThai === 'CHO_DUYET');
   const filteredAllRooms = listings.filter((r) => {
     if (roomStatusFilter && r.TrangThai !== roomStatusFilter) return false;
@@ -808,7 +912,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen flex bg-[#f3f5f8] text-[#14201b]">
-      {/* Desktop Left Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 ${
           sidebarCollapsed ? 'w-[68px]' : 'w-[256px]'
@@ -817,7 +920,6 @@ export default function AdminDashboardPage() {
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
@@ -825,9 +927,7 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Right Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top White Admin Header */}
         <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -878,7 +978,6 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        {/* Workspace Content */}
         <div className="p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
           {feedback.text && (
             <div
@@ -896,7 +995,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 1. OVERVIEW DASHBOARD (MATCHING UPLOADED SCREENSHOT LAYOUT) */}
+          {/* Bảng tổng quan vận hành */}
           {activeNav === 'overview' && (
             <div className="space-y-5">
               <div className="bg-white rounded-xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
@@ -944,7 +1043,6 @@ export default function AdminDashboardPage() {
                 </div>
               )}
 
-              {/* 3 rows x 4 columns KPI Grid matching uploaded screenshot */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
                   { label: 'Tổng thành viên đăng ký', val: stats?.users?.total ?? 0, sub: 'Toàn thời gian', color: 'bg-sky-500', icon: Users, nav: 'users' },
@@ -985,7 +1083,6 @@ export default function AdminDashboardPage() {
                 })}
               </div>
 
-              {/* Two Side-by-Side Summary Panels (Toàn thời gian vs Tháng hiện tại) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                   <div className="border-l-4 border-[#0e3a2c] pl-3">
@@ -1074,7 +1171,6 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Distribution across areas */}
               <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
                 <h2 className="font-display font-bold text-sm uppercase tracking-wide text-slate-800">
                   Phân bổ phòng đang mở theo khu vực 3 miền
@@ -1091,7 +1187,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 2. HÀNG CHỜ DUYỆT TIN */}
+          {/* Duyệt tin đăng mới */}
           {activeNav === 'moderation' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1177,7 +1273,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 3. QUẢN LÝ TẤT CẢ PHÒNG TRỌ 3 MIỀN */}
+          {/* Quản lý phòng trọ */}
           {activeNav === 'all-rooms' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1298,7 +1394,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 4. BÁO CÁO VI PHẠM & KHIẾU NẠI */}
+          {/* Báo cáo và khiếu nại */}
           {activeNav === 'reports' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <div>
@@ -1420,7 +1516,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 5. XÁC MINH HỒ SƠ CHỦ TRỌ */}
+          {/* Hồ sơ đăng ký chủ trọ */}
           {activeNav === 'landlords' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <h2 className="font-display font-bold text-base text-slate-900">
@@ -1496,7 +1592,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 6. DANH MỤC THÀNH VIÊN */}
+          {/* Quản lý thành viên */}
           {activeNav === 'users' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1617,7 +1713,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 7. DANH MỤC TRƯỜNG ĐẠI HỌC 3 MIỀN & QUY ĐỊNH NỘI TRÚ QUÂN SỰ */}
+          {/* Danh mục trường đại học 3 miền */}
           {activeNav === 'universities' && (
             <div className="space-y-4">
               <form onSubmit={handleAddUniversity} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
@@ -1769,7 +1865,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 8. KHU VỰC & ĐIỂM NGẬP */}
+          {/* Khu vực và điểm ngập */}
           {activeNav === 'areas' && (
             <div className="space-y-4">
               <form onSubmit={handleAddArea} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
@@ -1850,7 +1946,7 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 9. MÃ GIẢM THÁNG ĐẦU (THÊM, SỬA, CẤP SỐ LƯỢNG, XÓA, GẮN PHÒNG & KHU VỰC) */}
+          {/* Quản lý mã giảm giá */}
           {activeNav === 'vouchers' && (() => {
             const approvedPublicRooms = listings.filter((r) => r.TrangThai === 'DA_DUYET');
             const filteredPickerRooms = approvedPublicRooms.filter((r) => {
@@ -1861,7 +1957,6 @@ export default function AdminDashboardPage() {
 
             return (
               <div className="space-y-4">
-                {/* Biểu mẫu tạo mới / cập nhật mã giảm giá & cấp số lượng */}
                 <form onSubmit={handleSaveVoucher} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -2018,7 +2113,6 @@ export default function AdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Chọn phòng trọ & khu vực áp dụng */}
                   <div className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70 space-y-2.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-slate-800">
@@ -2115,7 +2209,6 @@ export default function AdminDashboardPage() {
                   </div>
                 </form>
 
-                {/* Danh sách quản lý các chương trình giảm giá */}
                 <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display font-bold text-base text-slate-900">
@@ -2239,7 +2332,7 @@ export default function AdminDashboardPage() {
             );
           })()}
 
-          {/* 10. KHO TRI THỨC & FILE TRAIN AI */}
+          {/* Cấu hình Gemini và kho tri thức */}
           {activeNav === 'knowledge' && (
             <div className="space-y-4">
               <form onSubmit={handleSaveGeminiConfig} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
@@ -2260,7 +2353,7 @@ export default function AdminDashboardPage() {
                     </h2>
                     <p className="text-xs text-slate-600">
                       Dán mã key từ Google AI Studio (<code className="font-mono">AIza...</code>) vào ô dưới đây để ghi thẳng vào{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-slate-100 font-mono">backend/src/config/googleAiKey.js</code> và kích hoạt tức thì, hoặc mở trực tiếp file đó để sửa.
+                      <code className="px-1.5 py-0.5 rounded bg-slate-100 font-mono">backend/src/config/gemini.js</code> và kích hoạt tức thì, hoặc mở trực tiếp file đó để sửa.
                     </p>
                   </div>
                   <button
@@ -2443,41 +2536,71 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* 11. CẤU HÌNH HẠN MỨC & THAM SỐ */}
-          {activeNav === 'configs' && (
-            <form onSubmit={handleSaveConfigs} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display font-bold text-base text-slate-900">Cấu hình hạn mức & tham số vận hành</h2>
-                  <p className="text-xs text-slate-500">
-                    Các hạn mức lượt hỏi mỗi ngày và ngưỡng ưu tiên báo cáo bắt buộc là số nguyên dương.
-                  </p>
-                </div>
-                <button type="submit" className="h-9 px-4 rounded-lg bg-[#0e3a2c] text-white text-xs font-semibold">
-                  Lưu thay đổi
-                </button>
-              </div>
+          {/* Thiết lập hạn mức hệ thống */}
+          {activeNav === 'configs' && (() => {
+            const grouped = {};
+            for (const cfg of configs) {
+              const meta = CONFIG_HUMAN_META[cfg.MaCauHinh];
+              const grp = meta?.group || 'Tham số vận hành khác';
+              if (!grouped[grp]) grouped[grp] = [];
+              grouped[grp].push({
+                ...cfg,
+                humanTitle: meta?.title || cfg.MoTa || cfg.MaCauHinh,
+                humanDesc: meta?.desc || cfg.MoTa || '',
+                unit: meta?.unit || '',
+              });
+            }
 
-              <div className="divide-y divide-slate-100 text-xs">
-                {configs.map((cfg) => (
-                  <div key={cfg.MaCauHinh} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <p className="font-mono font-bold text-slate-800">{cfg.MaCauHinh}</p>
-                      <p className="text-slate-500">{cfg.MoTa}</p>
+            return (
+              <form onSubmit={handleSaveConfigs} className="space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display font-bold text-base text-slate-900">Thiết lập hạn mức & quy định vận hành</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Điều chỉnh thời hạn tin đăng, số lượt hỏi tư vấn trong ngày, thời gian giữ mã giảm giá và tỷ trọng ghép bạn cùng phòng.
+                    </p>
+                  </div>
+                  <button type="submit" className="h-9 px-4 rounded-lg bg-[#0e3a2c] hover:bg-[#17503e] text-white text-xs font-semibold">
+                    Lưu thiết lập
+                  </button>
+                </div>
+
+                {CONFIG_GROUP_ORDER.filter((g) => grouped[g]?.length > 0).map((grpName) => (
+                  <div key={grpName} className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+                    <h3 className="font-display font-bold text-sm text-[#0e3a2c] border-b border-slate-100 pb-2">
+                      {grpName}
+                    </h3>
+                    <div className="divide-y divide-slate-100 text-xs">
+                      {grouped[grpName].map((item) => (
+                        <div key={item.MaCauHinh} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-0.5 max-w-2xl">
+                            <p className="font-semibold text-[13.5px] text-slate-900">{item.humanTitle}</p>
+                            {item.humanDesc && <p className="text-slate-500 leading-relaxed">{item.humanDesc}</p>}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <input
+                              type="number"
+                              min={1}
+                              value={draftConfigs[item.MaCauHinh] ?? ''}
+                              onChange={(e) => setDraftConfigs((p) => ({ ...p, [item.MaCauHinh]: e.target.value }))}
+                              className="w-28 h-9 px-3 rounded-lg border border-slate-300 font-mono font-semibold text-right text-slate-900"
+                            />
+                            {item.unit && (
+                              <span className="w-20 text-[11.5px] text-slate-500 font-medium">
+                                {item.unit}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <input
-                      type="text"
-                      value={draftConfigs[cfg.MaCauHinh] ?? ''}
-                      onChange={(e) => setDraftConfigs((p) => ({ ...p, [cfg.MaCauHinh]: e.target.value }))}
-                      className="w-full sm:w-44 h-9 px-3 rounded-lg border border-slate-300 font-mono text-right"
-                    />
                   </div>
                 ))}
-              </div>
-            </form>
-          )}
+              </form>
+            );
+          })()}
 
-          {/* 12. NHẬT KÝ CA TRỰC */}
+          {/* Nhật ký thao tác */}
           {activeNav === 'logs' && (
             <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
               <h2 className="font-display font-bold text-base text-slate-900">
@@ -2520,7 +2643,6 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Fullscreen Evidence Image Modal (BS-084) */}
       {zoomImage && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onClick={() => setZoomImage(null)}>
           <div className="relative max-w-3xl max-h-[90vh] bg-white rounded-2xl p-3 overflow-auto" onClick={(e) => e.stopPropagation()}>

@@ -3,15 +3,11 @@ const router = express.Router();
 const { query } = require('../config/db');
 const { optionalAuth, authenticateJWT } = require('../middleware/auth');
 
-/**
- * GET /api/community/posts - Get community reports & feedback
- * Automatically filters out anonymous posts expired after 48 hours
- */
+// Bản tin phản ánh khu vực từ cộng đồng
 router.get('/posts', optionalAuth, async (req, res) => {
   try {
     const { type } = req.query;
 
-    // Filter: if LaAnDanh = 1, only show if HetHanLuc > GETDATE()
     let sqlQuery = `
       SELECT p.*, nd.AnhDaiDien,
              (SELECT COUNT(*) FROM [dbo].[XACNHANPHANANH] x WHERE x.MaPhanAnh = p.MaPhanAnh AND x.DongY = 1) AS LuotDongY
@@ -41,9 +37,7 @@ router.get('/posts', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * POST /api/community/posts - Create report (authenticated or anonymous)
- */
+// Đăng phản ánh mới và xác nhận thông tin
 router.post('/posts', optionalAuth, async (req, res) => {
   try {
     const {
@@ -65,7 +59,6 @@ router.post('/posts', optionalAuth, async (req, res) => {
     const isAnonymous = Boolean(laAnDanh || !userId);
     const authorName = isAnonymous ? (tenNguoiGui || 'Thành viên ẩn danh SafeStay') : (req.user.HoTen || 'Thành viên SafeStay');
 
-    // Rule: Anonymous posts expire after 48 hours
     let expiresAt = null;
     if (isAnonymous) {
       expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
@@ -109,9 +102,6 @@ router.post('/posts', optionalAuth, async (req, res) => {
   }
 });
 
-/**
- * POST /api/community/posts/:id/verify - Confirm post accuracy
- */
 router.post('/posts/:id/verify', authenticateJWT, async (req, res) => {
   try {
     const postId = parseInt(req.params.id, 10);
@@ -147,10 +137,6 @@ router.post('/posts/:id/verify', authenticateJWT, async (req, res) => {
   }
 });
 
-/**
- * DELETE /api/community/posts/:id
- * Author or QUANTRIVIEN can hide/remove inaccurate or spam feedback posts.
- */
 router.delete('/posts/:id', authenticateJWT, async (req, res) => {
   try {
     const postId = parseInt(req.params.id, 10);
